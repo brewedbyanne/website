@@ -350,38 +350,106 @@
         };
     })();
 
-    // ---------- Saying words out loud (the iPad's own voice) ----------
+    // ---------- Saying words out loud ----------
+    //
+    // Every word and sentence is recorded in a natural voice (resources/audio/word-mine, made by
+    // tools/voices/make_voices.py) and played through the same audio as the sound effects. A
+    // line that hasn't been recorded yet is read by the iPad's own voice instead.
+
+    // Seconds of quiet between the word, the sentence and the word again, so he can tell them
+    // apart. (The recordings are trimmed to the speech, so this is the whole gap he hears.)
+    const PAUSE = 0.9;
+
+    // The recording's file name: the words made into a slug, then a hash of them. This has to
+    // match clip_name in tools/voices/make_voices.py.
+    function clipName(text) {
+        let hash = 0x811c9dc5; // 32-bit FNV-1a over the UTF-8 bytes
+        new TextEncoder().encode(text).forEach(byte => {
+            hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+        });
+        const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
+        return slug + '-' + hash.toString(16).padStart(8, '0');
+    }
 
     const speech = (function () {
         const synth = window.speechSynthesis;
         if (synth) {
             synth.getVoices(); // starts the list loading
         }
+        const clips = new Map(); // text: a promise of its decoded recording (null if there isn't one)
+        let playing = [];
+        let turn = 0; // so a new line cuts off whatever was being said
 
-        function voice() {
+        function load(text, audio) {
+            if (!clips.has(text)) {
+                clips.set(text, fetch(`resources/audio/word-mine/${clipName(text)}.m4a`)
+                    .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status)))
+                    // The callback form, for older iPads
+                    .then(data => new Promise((ok, fail) => audio.decodeAudioData(data, ok, fail)))
+                    .catch(() => null));
+            }
+            return clips.get(text);
+        }
+
+        function stop() {
+            playing.forEach(source => {
+                try {
+                    source.stop();
+                } catch (e) { }
+            });
+            playing = [];
+            if (synth) {
+                synth.cancel();
+            }
+        }
+
+        // The iPad's own voice, for when a recording is missing
+        function sayWithDevice(lines) {
+            if (!synth) {
+                return;
+            }
             const voices = synth.getVoices();
             const american = voices.filter(v => /^en[-_]US/i.test(v.lang));
-            return american.find(v => /Samantha|Karen|Moira|Google US English/.test(v.name))
+            const picked = american.find(v => /Samantha|Karen|Moira|Google US English/.test(v.name))
                 || american[0] || voices.find(v => /^en/i.test(v.lang)) || null;
+            lines.forEach(text => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                if (picked) {
+                    utterance.voice = picked;
+                }
+                synth.speak(utterance);
+            });
         }
 
         return {
-            works: Boolean(synth),
-            // Say each line in turn, a little slower than usual
+            // Say each line in turn, with a pause between them
             say(lines) {
-                if (!synth) {
+                const mine = ++turn;
+                stop();
+                const audio = sound.wake();
+                if (!audio) {
+                    sayWithDevice(lines);
                     return;
                 }
-                synth.cancel();
-                const picked = voice();
-                lines.forEach(text => {
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'en-US';
-                    utterance.rate = 0.8;
-                    if (picked) {
-                        utterance.voice = picked;
+                Promise.all(lines.map(text => load(text, audio))).then(recordings => {
+                    if (mine !== turn) {
+                        return;
                     }
-                    synth.speak(utterance);
+                    if (recordings.some(recording => !recording)) {
+                        sayWithDevice(lines);
+                        return;
+                    }
+                    let at = audio.currentTime + 0.05;
+                    recordings.forEach(recording => {
+                        const source = audio.createBufferSource();
+                        source.buffer = recording;
+                        source.connect(audio.destination);
+                        source.start(at);
+                        playing.push(source);
+                        at += recording.duration + PAUSE;
+                    });
                 });
             },
         };

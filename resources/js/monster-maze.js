@@ -468,9 +468,23 @@
         };
     })();
 
-    // Saying a monster's name out loud when it's found
-    function speak(text) {
-        if (state.muted || !window.speechSynthesis) {
+    // Saying a monster's name out loud when it's found. Each line is recorded in a natural voice
+    // (resources/audio/monster-maze, made by tools/voices/make_voices.py); a line that hasn't
+    // been recorded yet is read by the iPad's own voice instead.
+
+    // The recording's file name: the words made into a slug, then a hash of them. This has to
+    // match clip_name in tools/voices/make_voices.py.
+    function clipName(text) {
+        let hash = 0x811c9dc5; // 32-bit FNV-1a over the UTF-8 bytes
+        new TextEncoder().encode(text).forEach(byte => {
+            hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+        });
+        const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
+        return slug + '-' + hash.toString(16).padStart(8, '0');
+    }
+
+    function speakWithDevice(text) {
+        if (!window.speechSynthesis) {
             return;
         }
         speechSynthesis.cancel();
@@ -483,6 +497,27 @@
         words.rate = 0.9;
         words.pitch = 1.1;
         speechSynthesis.speak(words);
+    }
+
+    function speak(text) {
+        if (state.muted) {
+            return;
+        }
+        const audio = sound.wake();
+        if (!audio) {
+            speakWithDevice(text);
+            return;
+        }
+        fetch(`resources/audio/monster-maze/${clipName(text)}.m4a`)
+            .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status)))
+            .then(data => new Promise((ok, fail) => audio.decodeAudioData(data, ok, fail)))
+            .then(recording => {
+                const source = audio.createBufferSource();
+                source.buffer = recording;
+                source.connect(audio.destination);
+                source.start();
+            })
+            .catch(() => speakWithDevice(text));
     }
 
     // ---------- Words ----------
@@ -1060,7 +1095,8 @@
             words.classList.add('mm-reveal-words--shown');
             sound.reveal(monster.rarity);
             confetti();
-            speak((shine ? shine + ' ' : '') + title);
+            // Said with a cheer in front, which the voice says with more excitement
+            speak((isNew ? 'Wow! ' : 'Yay! ') + (shine ? shine + ' ' : '') + title);
             el.panel.querySelector('.mm-go').focus();
         }, shakes ? 1300 : 150));
     }
