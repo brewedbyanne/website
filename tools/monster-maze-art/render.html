@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Monster Maze art</title>
+    <!--
+        Draws one picture for render.sh to save as a PNG, or all of them at once to look at:
+          render.html?what=bloop&size=512   one monster (any id from monster-maze-monsters.js)
+          render.html?what=box&size=512     the mystery box
+          render.html?what=icon&size=512    the app icon
+          render.html?what=sheet            every monster with its name, on one page
+          render.html                       everything, for checking how they look
+    -->
+    <style>
+        html,
+        body {
+            margin: 0;
+            background: transparent;
+        }
+
+        .all {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px;
+            background: #fff7e8;
+        }
+
+        .all figure {
+            margin: 0;
+            font: bold 20px "Arial Rounded MT Bold", Arial, sans-serif;
+            text-align: center;
+        }
+
+        .sheet {
+            display: grid;
+            grid-template-columns: repeat(4, 300px);
+            gap: 10px 20px;
+            width: 1280px;
+            padding: 30px 40px;
+            box-sizing: border-box;
+            background: #fff7e8;
+            font: bold 28px "Arial Rounded MT Bold", Arial, sans-serif;
+            color: #4a2b5e;
+            text-align: center;
+        }
+
+        .sheet h1 {
+            grid-column: 1 / -1;
+            margin: 0 0 10px;
+            font-size: 52px;
+        }
+
+        .sheet figure {
+            margin: 0;
+        }
+
+        .sheet small {
+            display: block;
+            color: #9a6bd8;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="../../resources/js/monster-maze-monsters.js"></script>
+    <script src="art.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const what = params.get('what');
+        const size = Number(params.get('size')) || 512;
+        const { monsters, series } = window.MONSTER_MAZE_MONSTERS;
+
+        function iconSvg(size) {
+            // A bit of maze on a mint tile, with the mystery box and Bloop
+            const walls = ['M40,40 H472 V472 H40 Z', 'M40,150 H140', 'M372,40 V120', 'M472,330 H400', 'M120,472 V400']
+                .map(d => `<path d="${d}" fill="none" stroke="#7fcfb4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+            const box = MonsterArt.boxSvg(330).replace('<svg ', '<svg x="160" y="90" ');
+            const bloop = MonsterArt.monsterSvg('bloop', 270).replace('<svg ', '<svg x="40" y="200" ');
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}">
+                <rect width="512" height="512" fill="#d4f5e6"/>
+                ${walls}${box}${bloop}
+            </svg>`;
+        }
+
+        if (what === 'box') {
+            document.body.innerHTML = MonsterArt.boxSvg(size);
+        } else if (what === 'icon') {
+            document.body.innerHTML = iconSvg(size);
+        } else if (what === 'sheet') {
+            document.body.innerHTML = `<div class="sheet"><h1>Monster Maze: ${series}</h1>` + monsters.map(m => `
+                <figure>${MonsterArt.monsterSvg(m.id, 300)}<figcaption>${m.name}${m.rarity !== 'common' ? `<small>${m.rarity}</small>` : ''}</figcaption></figure>`).join('') + '</div>';
+        } else if (what) {
+            document.body.innerHTML = MonsterArt.monsterSvg(what, size);
+        } else {
+            document.body.innerHTML = '<div class="all">' + monsters.map(m => `<figure>${MonsterArt.monsterSvg(m.id, 230)}<figcaption>${m.name}</figcaption></figure>`).join('') +
+                `<figure>${MonsterArt.boxSvg(230)}<figcaption>Box</figcaption></figure><figure>${iconSvg(230)}<figcaption>Icon</figcaption></figure></div>`;
+        }
+        // Each <svg> uses the same gradient and filter ids; give every one its own so they don't share
+        document.querySelectorAll('svg svg, body > svg, .all svg, .sheet svg').forEach((svg, i) => {
+            svg.querySelectorAll('[id]').forEach(node => {
+                const old = node.id;
+                node.id = old + '-' + i;
+                svg.querySelectorAll('*').forEach(el => {
+                    ['fill', 'filter', 'stroke'].forEach(attr => {
+                        if (el.getAttribute(attr) === `url(#${old})`) {
+                            el.setAttribute(attr, `url(#${old}-${i})`);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

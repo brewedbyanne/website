@@ -1,0 +1,15 @@
+{
+    "name": "Monster Maze",
+    "short_name": "Monster Maze",
+    "description": "Find your way through the maze to a mystery box with a monster inside.",
+    "start_url": "monster-maze.html",
+    "scope": "monster-maze",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#c8f2df",
+    "theme_color": "#c8f2df",
+    "icons": [
+        { "src": "resources/img/monster-maze-icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "resources/img/monster-maze-icon-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}

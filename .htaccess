@@ -6,7 +6,7 @@
     RewriteRule ^games$ games.html [L]
 </IfModule>
 
-# The "Add to Home Screen" app files for Make Way! and Word Mine (*.webmanifest)
+# The "Add to Home Screen" app files for Make Way!, Word Mine and Monster Maze (*.webmanifest)
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
 </IfModule>

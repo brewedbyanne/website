@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <!-- Sized like an app: no pinch-zoom or double-tap zoom getting in the way of little fingers -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+    <!-- "Add to Home Screen" on an iPad opens this full screen, like an app -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Monster Maze">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#c8f2df">
+    <link rel="manifest" href="monster-maze.webmanifest">
+    <link rel="apple-touch-icon" href="resources/img/monster-maze-icon-180.png">
+    <link rel="icon" type="image/png" href="resources/img/monster-maze-icon-180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="resources/css/monster-maze.css">
+
+    <title>Monster Maze</title>
+</head>
+
+<body>
+    <!-- Everything inside is built by resources/js/monster-maze.js -->
+    <div id="monster-maze" class="monster-maze">
+        <noscript>Monster Maze needs JavaScript to play.</noscript>
+    </div>
+
+    <script src="resources/js/monster-maze-monsters.js"></script>
+    <script src="resources/js/monster-maze.js"></script>
+</body>
+
+</html>
