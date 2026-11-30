@@ -28,6 +28,8 @@
     const SLIME_STEP_MS = 750;
 
     const MIN_CELL = 46; // a maze is never made with squares smaller than a fingertip
+    // A computer with a mouse, where the arrow keys are mentioned (they work everywhere)
+    const KEYBOARD = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const KEYS = [
         { name: 'gold', color: '#ffc928', dark: '#a86b00' },
         { name: 'blue', color: '#4dc3ff', dark: '#1a6c9c' },
@@ -733,7 +735,7 @@
             return withName(`Grab the key${m.keys.length > 1 ? 's' : ''}, then find the box{, name}!`);
         }
         if (state.level === 1) {
-            return `Drag ${buddyName()} to the mystery box!`;
+            return KEYBOARD ? `Drag ${buddyName()} to the mystery box, or use the arrow keys!` : `Drag ${buddyName()} to the mystery box!`;
         }
         return withName(randomItem(['Find the mystery box{, name}!', 'Which way to the box?', `Let's go, ${buddyName()}!`]));
     }
@@ -956,7 +958,8 @@
         const nextTo = STEPS.some(s => neighbor(state.maze, h, s) === cell && canPass(state.maze, h, s));
         if (onTrail < 0 && !nextTo) {
             // Too far from the buddy to pick it up
-            say(`Start from ${buddyName()}! Put your finger on ${buddyName()} and drag.`);
+            say(KEYBOARD ? `Start from ${buddyName()}! Drag ${buddyName()}, or use the arrow keys.`
+                : `Start from ${buddyName()}! Put your finger on ${buddyName()} and drag.`);
             const buddy = el.maze.querySelector('.mm-buddy');
             if (!reduceMotion) {
                 buddy.animate([{ scale: '1' }, { scale: '1.35' }, { scale: '1' }], { duration: 400 });
@@ -984,6 +987,49 @@
         el.maze.addEventListener(type, () => {
             state.dragging = false;
         });
+    });
+
+    // ---------- Arrow keys (or W, A, S and D), for playing on a computer ----------
+    //
+    // Each press moves the buddy one square; holding a key down walks it along. Going back the
+    // way it came rubs out the trail, just like dragging back.
+
+    const KEY_STEPS = {
+        ArrowUp: STEPS[0], ArrowRight: STEPS[1], ArrowDown: STEPS[2], ArrowLeft: STEPS[3],
+        w: STEPS[0], d: STEPS[1], s: STEPS[2], a: STEPS[3],
+    };
+    let lastKeyStep = 0;
+
+    document.addEventListener('keydown', ev => {
+        const step = KEY_STEPS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
+        // Not while a panel is open (the name box needs its letters), or with a shortcut key held
+        if (!step || !state.maze || state.busy || !el.overlay.hidden || ev.metaKey || ev.ctrlKey || ev.altKey) {
+            return;
+        }
+        ev.preventDefault(); // the arrow keys would otherwise scroll
+        // A key held down repeats very fast: keep it to a steady walk the buddy can keep up with
+        const now = performance.now();
+        if (now - lastKeyStep < 90) {
+            return;
+        }
+        lastKeyStep = now;
+        sound.wake();
+        clearHints();
+        restartHintTimer();
+        const m = state.maze, h = head();
+        if (!canPass(m, h, step)) {
+            bumped(h, step);
+            return;
+        }
+        const next = neighbor(m, h, step);
+        const back = state.trail.indexOf(next);
+        if (back >= 0) {
+            state.trail.length = back + 1;
+        } else {
+            state.trail.push(next);
+            stepped(next);
+        }
+        drawTrail();
     });
 
     // ---------- Hints: a sparkly trail shows the next few steps ----------
@@ -1216,7 +1262,8 @@
             <h2 id="mm-panel-title" class="mm-panel-title">Grown-ups</h2>
             <p class="mm-note">Mazes grow a little every few levels and get more side paths. Challenges start one at a time and then mix:
                 locked doors with keys hidden in side paths (level 6), dark caves (8), portals (10) and slimes that slide out of side paths onto the way (12).
-                If he's stuck, a sparkly trail shows the way after a little while, or right away with Hint.</p>
+                If he's stuck, a sparkly trail shows the way after a little while, or right away with Hint.
+                On a computer, the arrow keys (or W, A, S and D) move the buddy too.</p>
             <div class="mm-level-pick">
                 <button type="button" class="mm-button" data-action="level" data-change="-5">−5</button>
                 <button type="button" class="mm-button" data-action="level" data-change="-1">−1</button>
