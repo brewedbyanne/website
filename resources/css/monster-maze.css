@@ -11,7 +11,112 @@
     --grape-soft: #9a6bd8;
     --floor: #fff8ec;
     --gold: #ffd23f;
+    --gold-dark: #c99a00;
     --font: 'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif;
+}
+
+/*
+ * Maze themes, bought in the Shop (monster-maze-shop.js lists them). The body carries the one
+ * being played as data-theme; each Shop card carries its own, so its little maze shows off
+ * its colors. Candy Forest is the free one everyone starts with.
+ */
+:root,
+[data-theme="candy"] {
+    --page-bg:
+        radial-gradient(circle, rgba(255, 255, 255, .55) 3px, transparent 4px) 0 0 / 36px 36px,
+        linear-gradient(160deg, var(--mint), var(--pink-soft));
+    --floor-bg: var(--floor);
+    --wall: var(--mint-dark);
+    --wall-shadow: var(--mint-deep);
+    --frame: #fff;
+    --trail: var(--pink);
+}
+
+/* Bubbles in the water, coral walls and a sandy frame */
+[data-theme="ocean"] {
+    --page-bg:
+        radial-gradient(circle, rgba(255, 255, 255, .7) 0 3px, rgba(255, 255, 255, .25) 4px 6px, transparent 7px) 0 0 / 54px 70px,
+        radial-gradient(circle, rgba(255, 255, 255, .5) 0 2px, transparent 3px) 27px 35px / 54px 70px,
+        linear-gradient(180deg, #8edcff, #3a8fd6);
+    --floor-bg: radial-gradient(circle, rgba(77, 170, 230, .14) 2px, transparent 3px) 0 0 / 22px 22px, #eaf8ff;
+    --wall: #ff7f6e;
+    --wall-shadow: #c9503f;
+    --frame: #fff1c2;
+    --trail: #ff4fa0;
+}
+
+/* Falling snow, icy blue walls */
+[data-theme="snow"] {
+    --page-bg:
+        radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 30px 30px,
+        radial-gradient(circle, rgba(255, 255, 255, .8) 1.5px, transparent 2.5px) 15px 15px / 30px 30px,
+        linear-gradient(180deg, #a9d4ff, #e8f4ff);
+    --floor-bg: #fff;
+    --wall: #5e9be0;
+    --wall-shadow: #34649e;
+    --frame: #dff0ff;
+    --trail: #ff7eb6;
+}
+
+/* Leafy hedges in a wooden frame */
+[data-theme="jungle"] {
+    --page-bg:
+        radial-gradient(ellipse 14px 7px, rgba(255, 255, 255, .22) 60%, transparent 63%) 0 0 / 46px 40px,
+        radial-gradient(ellipse 10px 5px, rgba(20, 80, 30, .25) 60%, transparent 63%) 23px 20px / 46px 40px,
+        linear-gradient(160deg, #9be06b, #2f8a45);
+    --floor-bg: #f4f8dc;
+    --wall: #3f9b3a;
+    --wall-shadow: #24611f;
+    --frame: #a0703f;
+    --trail: #ff9a3c;
+}
+
+/* Sand and sandstone */
+[data-theme="desert"] {
+    --page-bg:
+        radial-gradient(circle, rgba(160, 90, 20, .18) 1.5px, transparent 2.5px) 0 0 / 18px 18px,
+        linear-gradient(180deg, #ffd27a, #f0934a);
+    --floor-bg: radial-gradient(circle, rgba(201, 138, 60, .16) 1.5px, transparent 2.5px) 0 0 / 16px 16px, #fff3d1;
+    --wall: #c98a3c;
+    --wall-shadow: #8f5c22;
+    --frame: #fffaf0;
+    --trail: #1fa3c9;
+}
+
+/* Glowing embers, dark rock walls */
+[data-theme="lava"] {
+    --page-bg:
+        radial-gradient(circle, rgba(255, 230, 140, .6) 2px, transparent 3px) 0 0 / 40px 40px,
+        radial-gradient(circle, rgba(255, 200, 80, .4) 1.5px, transparent 2.5px) 20px 26px / 40px 40px,
+        linear-gradient(160deg, #ffb347, #d6362c);
+    --floor-bg: #fff0e2;
+    --wall: #5a3d48;
+    --wall-shadow: #2e1f26;
+    --frame: #ffcf70;
+    --trail: #ff3d2e;
+}
+
+/* Stars all around, and a night-sky floor */
+[data-theme="space"] {
+    --page-bg:
+        radial-gradient(circle, #fff 1px, transparent 2px) 0 0 / 50px 50px,
+        radial-gradient(circle, rgba(255, 255, 255, .7) 1px, transparent 2px) 25px 30px / 70px 70px,
+        linear-gradient(160deg, #20154f, #4b2f8f);
+    --floor-bg: radial-gradient(circle, rgba(255, 255, 255, .45) 1px, transparent 1.6px) 0 0 / 26px 26px, #2a1f5c;
+    --wall: #c6a3ff;
+    --wall-shadow: #6b3fd1;
+    --frame: #5a46b0;
+    --trail: #4dffd2;
+}
+
+/* Rainbow walls (a gradient drawn by monster-maze.js; this purple is only a stand-in) */
+[data-theme="rainbow"] {
+    --page-bg: linear-gradient(135deg, #ffd6ea, #fff1b8, #d4f7d4, #d1ecff, #e6dbff);
+    --floor-bg: #fff;
+    --wall: #a98bff;
+    --wall-shadow: rgba(74, 43, 94, .3);
+    --frame: #fff;
+    --trail: #ff7eb6;
 }
 
 * {
@@ -33,9 +138,7 @@ body {
 }
 
 body {
-    background:
-        radial-gradient(circle, rgba(255, 255, 255, .55) 3px, transparent 4px) 0 0 / 36px 36px,
-        linear-gradient(160deg, var(--mint), var(--pink-soft));
+    background: var(--page-bg);
     color: var(--grape);
     font-family: var(--font);
 }
@@ -136,6 +239,51 @@ body {
     box-shadow: 0 2px 0 #2e8a3c;
 }
 
+.mm-button--gold {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    background-color: var(--gold);
+    color: var(--grape);
+    box-shadow: 0 4px 0 var(--gold-dark);
+}
+
+.mm-button--gold:active {
+    box-shadow: 0 1px 0 var(--gold-dark);
+}
+
+.mm-button--gold .mm-coin-svg {
+    width: 1.35em;
+    height: 1.35em;
+    margin-top: -.1em;
+}
+
+/* The coin button opens the Shop; a dot means there's a new maze he can afford */
+.mm-coins {
+    position: relative;
+    min-width: 4.2em;
+    justify-content: center;
+}
+
+.mm-coins--new::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background-color: var(--pink);
+    animation: mm-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes mm-pulse {
+    to {
+        scale: 1.3;
+    }
+}
+
 @media (hover: hover) {
     .mm-button:hover {
         filter: brightness(1.05);
@@ -163,7 +311,8 @@ body {
     width: calc(var(--cols) * var(--cell));
     height: calc(var(--rows) * var(--cell));
     border-radius: calc(var(--cell) * .25);
-    box-shadow: 0 0 0 12px #fff, 0 10px 0 12px rgba(74, 43, 94, .14);
+    background: var(--floor-bg);
+    box-shadow: 0 0 0 12px var(--frame), 0 10px 0 12px rgba(74, 43, 94, .14);
     /* The finger drags the buddy, so don't scroll or zoom when it moves */
     touch-action: none;
 }
@@ -178,10 +327,6 @@ body {
     pointer-events: none;
 }
 
-.mm-floor {
-    fill: var(--floor);
-}
-
 .mm-start {
     fill: var(--gold);
     opacity: .6;
@@ -189,7 +334,7 @@ body {
 
 .mm-trail {
     fill: none;
-    stroke: var(--pink);
+    stroke: var(--trail);
     stroke-width: .34;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -205,12 +350,12 @@ body {
 }
 
 .mm-walls {
-    stroke: var(--mint-dark);
+    stroke: var(--wall);
 }
 
 /* A darker copy just below, so the walls look raised */
 .mm-walls-shadow {
-    stroke: var(--mint-deep);
+    stroke: var(--wall-shadow);
     transform: translateY(.06px);
 }
 
@@ -333,13 +478,101 @@ body {
     }
 }
 
+/* Coins at the ends of side paths (under a dark cave's darkness, so lightning shows them off) */
+.mm-coin {
+    position: absolute;
+    z-index: 2;
+    left: calc((var(--x) + .5) * var(--cell));
+    top: calc((var(--y) + .5) * var(--cell));
+    width: calc(var(--cell) * .5);
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+.mm-coin svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 2px 0 rgba(74, 43, 94, .25));
+    animation: mm-coin-turn 2.4s ease-in-out infinite;
+}
+
+/* Now and then it turns, catching the light */
+@keyframes mm-coin-turn {
+
+    0%,
+    70%,
+    100% {
+        transform: scaleX(1);
+    }
+
+    85% {
+        transform: scaleX(.15);
+    }
+}
+
+/* A pile of treasure in a secret room */
+.mm-coin--pile {
+    width: calc(var(--cell) * .8);
+}
+
+.mm-coin--pile svg {
+    animation: mm-bob 1s ease-in-out infinite alternate;
+}
+
+.mm-coin--got {
+    animation: mm-coin-got .45s ease-in forwards;
+}
+
+@keyframes mm-coin-got {
+    to {
+        translate: -50% -130%;
+        scale: 1.3;
+        opacity: 0;
+    }
+}
+
+/* "+1" floating up where a coin was */
+.mm-float {
+    position: absolute;
+    z-index: 6;
+    left: calc((var(--x) + .5) * var(--cell));
+    top: calc((var(--y) + .3) * var(--cell));
+    translate: -50% -50%;
+    color: var(--gold);
+    font: 800 max(20px, calc(var(--cell) * .45)) / 1 var(--font);
+    text-shadow: 0 2px 0 #a86b00, 0 0 3px #a86b00, 0 0 3px #a86b00;
+    pointer-events: none;
+    animation: mm-float .9s ease-out forwards;
+}
+
+@keyframes mm-float {
+    from {
+        opacity: 0;
+        translate: -50% 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        translate: -50% -140%;
+    }
+}
+
 /* Through a portal: jump straight to the other one instead of sliding across */
 .mm-buddy--zap {
     transition: none;
 }
 
-/* A swirly portal; its twin is somewhere on the other side of the wall */
+/*
+ * A swirly portal; its twin is the other one with the same colors. Each pair in a maze has
+ * its own: purple and rainbow (0) or orange and gold, spinning the other way (1).
+ */
 .mm-portal {
+    --swirl: conic-gradient(#b48cff, #ff7eb6, #4dc3ff, #7ed957, #b48cff);
+    --glow: rgba(180, 140, 255, .95);
     position: absolute;
     z-index: 4;
     left: calc((var(--x) + .5) * var(--cell));
@@ -348,21 +581,29 @@ body {
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 50%;
-    /* A bright middle, swirl arms and rainbow colors, all spinning */
+    /* A bright middle, swirl arms and bright colors, all spinning */
     background:
         radial-gradient(circle, #fff 0 12%, rgba(255, 255, 255, 0) 45%),
         repeating-conic-gradient(rgba(255, 255, 255, .45) 0 18deg, transparent 18deg 60deg),
-        conic-gradient(#b48cff, #ff7eb6, #4dc3ff, #7ed957, #b48cff);
-    box-shadow: 0 0 0 3px #fff, 0 0 calc(var(--cell) * .25) rgba(180, 140, 255, .95);
+        var(--swirl);
+    box-shadow: 0 0 0 3px #fff, 0 0 calc(var(--cell) * .25) var(--glow);
     animation: mm-spin 1.6s linear infinite;
     pointer-events: none;
+}
+
+.mm-portal--1 {
+    --swirl: conic-gradient(#ff8a00, #ffd84a, #ff5a5a, #ffb020, #ff8a00);
+    --glow: rgba(255, 150, 30, .95);
+    animation-direction: reverse;
 }
 
 .mm-portal--big {
     position: static;
     display: inline-block;
     width: 110px;
+    margin: 0 .4rem;
     translate: none;
+    vertical-align: middle;
 }
 
 /* Slimes slide one square at a time */
@@ -416,30 +657,135 @@ body {
     opacity: .2;
 }
 
+/*
+ * Lightning: every few seconds the darkness lifts with a flicker, stays away for a moment,
+ * then slowly comes back, and a white flash goes over the maze. (With less motion asked for,
+ * the darkness simply lifts for the same moment.)
+ */
+.mm-maze--flash .mm-dark {
+    opacity: .06;
+    animation: mm-lightning 1.8s ease-out both;
+}
+
+@keyframes mm-lightning {
+    0% {
+        opacity: 1;
+    }
+
+    4% {
+        opacity: .02;
+    }
+
+    9% {
+        opacity: .5;
+    }
+
+    13% {
+        opacity: .02;
+    }
+
+    58% {
+        opacity: .06;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.mm-maze--flash::after {
+    content: "";
+    position: absolute;
+    z-index: 6;
+    inset: calc(var(--cell) * -.15);
+    border-radius: calc(var(--cell) * .3);
+    background-color: #f4f1ff;
+    opacity: 0;
+    pointer-events: none;
+    animation: mm-flash 1.8s ease-out both;
+}
+
+@keyframes mm-flash {
+    0% {
+        opacity: 0;
+    }
+
+    4% {
+        opacity: .5;
+    }
+
+    9% {
+        opacity: 0;
+    }
+
+    13% {
+        opacity: .3;
+    }
+
+    24% {
+        opacity: 0;
+    }
+}
+
 .mm-intro-art {
     margin: .25rem 0 .5rem;
 }
 
 .mm-intro-art > svg {
     width: 110px;
+    vertical-align: middle;
 }
 
 .mm-intro-dark {
-    display: inline-block;
+    display: inline-grid;
+    place-items: center;
     width: 120px;
     height: 120px;
     border-radius: 24px;
     background: radial-gradient(circle, #fff8ec 0 22%, rgba(28, 14, 44, .96) 48%);
 }
 
-/* Locked doors: a striped gate across the path, in the color of its key, with a keyhole */
+.mm-intro-dark svg {
+    width: 70px;
+    filter: drop-shadow(0 0 10px #fff6a8);
+}
+
+/*
+ * Locked gates: a striped gate across the path, in the color of its key, with a keyhole. It's
+ * two halves that swing open once the key is found, and stay open, so he can see where it was.
+ */
 .mm-door {
     position: absolute;
     z-index: 4;
+    display: flex;
+}
+
+.mm-door > i {
+    flex: 1;
+    border: 3px solid var(--dark);
     border-radius: 999px;
     background: repeating-linear-gradient(45deg, var(--color) 0 6px, var(--dark) 6px 9px);
-    box-shadow: 0 0 0 3px var(--dark);
-    transition: scale .45s ease-in, opacity .45s ease-in;
+    transition: transform .6s cubic-bezier(.5, 0, .3, 1.3);
+}
+
+/* A round post at each end, where the halves hang (the second one is a shadow copy) */
+.mm-door::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: calc(var(--cell) * .24);
+    height: calc(var(--cell) * .24);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background-color: var(--dark);
+    box-shadow: 0 calc(var(--cell) * .88) 0 var(--dark);
+}
+
+.mm-door--h::before {
+    left: 0;
+    top: 50%;
+    box-shadow: calc(var(--cell) * .88) 0 0 var(--dark);
 }
 
 .mm-door::after {
@@ -453,17 +799,27 @@ body {
     border-radius: 50%;
     background-color: var(--grape);
     box-shadow: 0 0 0 3px var(--color);
+    transition: scale .25s ease-in;
 }
 
-/* Standing between two squares side by side */
+/* Standing between two squares side by side, hinged at the top and bottom */
 .mm-door--v {
+    flex-direction: column;
     left: calc(var(--x) * var(--cell) - var(--cell) * .1);
     top: calc(var(--y) * var(--cell) + var(--cell) * .06);
     width: calc(var(--cell) * .2);
     height: calc(var(--cell) * .88);
 }
 
-/* Lying between a square and the one below it */
+.mm-door--v > i:first-child {
+    transform-origin: 50% 0;
+}
+
+.mm-door--v > i:last-child {
+    transform-origin: 50% 100%;
+}
+
+/* Lying between a square and the one below it, hinged at the left and right */
 .mm-door--h {
     left: calc(var(--x) * var(--cell) + var(--cell) * .06);
     top: calc(var(--y) * var(--cell) - var(--cell) * .1);
@@ -471,9 +827,30 @@ body {
     height: calc(var(--cell) * .2);
 }
 
-.mm-door--open {
+.mm-door--h > i:first-child {
+    transform-origin: 0 50%;
+}
+
+.mm-door--h > i:last-child {
+    transform-origin: 100% 50%;
+}
+
+/*
+ * Open: like double doors seen from above, each half swings on its hinge into the square past
+ * the gate (--swing is 1 when that square is to the right or below, -1 to the left or above)
+ */
+.mm-door--open::after {
     scale: 0;
-    opacity: 0;
+}
+
+.mm-door--v.mm-door--open > i:first-child,
+.mm-door--h.mm-door--open > i:last-child {
+    transform: rotate(calc(-65deg * var(--swing)));
+}
+
+.mm-door--v.mm-door--open > i:last-child,
+.mm-door--h.mm-door--open > i:first-child {
+    transform: rotate(calc(65deg * var(--swing)));
 }
 
 /* ---------- The message under the maze ---------- */
@@ -700,7 +1077,96 @@ body {
     pointer-events: none;
 }
 
+/* A box of coins: they burst out all around, and the amount pops up in the middle */
+.mm-burst {
+    position: relative;
+    width: 0;
+    height: 0;
+}
+
+.mm-burst-coin {
+    position: absolute;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    scale: 0;
+}
+
+.mm-burst-coin svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 3px 0 rgba(74, 43, 94, .25));
+}
+
+.mm-reveal--open .mm-burst-coin {
+    animation: mm-coin-burst .8s cubic-bezier(.25, 1.5, .5, 1) var(--delay) forwards;
+}
+
+@keyframes mm-coin-burst {
+    from {
+        translate: 0 0;
+        scale: 0;
+        rotate: 0deg;
+    }
+
+    to {
+        translate: var(--dx) var(--dy);
+        scale: 1;
+        rotate: var(--spin);
+    }
+}
+
+.mm-reveal-amount {
+    margin: 0;
+    color: var(--gold);
+    font: 800 72px/1 var(--font);
+    text-shadow: 0 4px 0 #a86b00, 0 0 4px #a86b00, 0 0 4px #a86b00;
+    scale: 0;
+}
+
+.mm-reveal--open .mm-reveal-amount {
+    animation: mm-monster-in .6s cubic-bezier(.3, 1.6, .5, 1) .25s forwards;
+}
+
 /* ---------- The collection ---------- */
+
+/* A tab for each series: one of its monsters (a shadow until he's found one) and how many he has */
+.mm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .45rem;
+    margin: .2rem 0 .6rem;
+}
+
+.mm-tab {
+    display: grid;
+    justify-items: center;
+    width: 66px;
+    padding: .3rem .2rem .15rem;
+    border: 0;
+    border-radius: 16px;
+    background-color: var(--floor);
+    color: var(--grape);
+    font: 800 15px/1.2 var(--font);
+    box-shadow: inset 0 0 0 3px #f0dcc0;
+    cursor: pointer;
+}
+
+.mm-tab img {
+    width: 46px;
+    height: 46px;
+}
+
+.mm-tab-shadow {
+    filter: brightness(0);
+    opacity: .15;
+}
+
+.mm-tab--on {
+    background-color: var(--pink-soft);
+    box-shadow: inset 0 0 0 3px var(--pink);
+}
 
 .mm-cards {
     display: grid;
@@ -783,6 +1249,162 @@ body {
     width: min(240px, 34vh);
 }
 
+/* ---------- The Shop ---------- */
+
+.mm-shop-coins {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 0 .25rem;
+    padding: .1rem 1rem 0 .6rem;
+    border-radius: 999px;
+    background-color: var(--gold);
+    font: 800 28px var(--font);
+    box-shadow: 0 4px 0 var(--gold-dark);
+}
+
+.mm-shop-coins .mm-coin-svg {
+    width: 34px;
+    margin-top: -.1em;
+}
+
+.mm-themes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .8rem;
+    margin: 0 0 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .mm-themes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* A card for each maze, in its own colors, with a little maze to show it off */
+.mm-theme {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: .35rem;
+    padding: .75rem .55rem .55rem;
+    border: 0;
+    border-radius: 20px;
+    background: var(--page-bg);
+    color: var(--grape);
+    font: 700 17px var(--font);
+    box-shadow: inset 0 0 0 3px rgba(74, 43, 94, .15);
+    cursor: pointer;
+}
+
+.mm-theme--using {
+    box-shadow: inset 0 0 0 4px #5cc76a, 0 0 0 3px #fff;
+}
+
+.mm-theme-maze {
+    position: relative;
+    display: block;
+    width: calc(100% - 12px);
+    margin: 6px;
+    aspect-ratio: 5 / 3;
+    border-radius: 8px;
+    background: var(--floor-bg);
+    box-shadow: 0 0 0 5px var(--frame);
+}
+
+/* The maze's walls overhang its floor a little, like the real one */
+.mm-theme-maze svg {
+    position: absolute;
+    left: -2%;
+    top: -3.33%;
+    width: 104%;
+    height: 106.67%;
+}
+
+.mm-theme-buddy,
+.mm-theme-box {
+    position: absolute;
+    width: 21%;
+    translate: -50% -50%;
+}
+
+.mm-theme-buddy {
+    left: 50%;
+    top: 47%;
+}
+
+.mm-theme-box {
+    left: 90%;
+    top: 83%;
+    width: 17%;
+}
+
+.mm-theme-name {
+    padding: 0 .6rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .9);
+    line-height: 1.5;
+}
+
+.mm-theme-monsters {
+    margin-top: -.2rem;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .75);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mm-theme-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    min-height: 32px;
+    padding: .05rem .8rem 0;
+    border-radius: 999px;
+    background-color: #fff;
+    font-weight: 800;
+    box-shadow: 0 3px 0 rgba(74, 43, 94, .2);
+}
+
+.mm-theme-tag--price {
+    padding-left: .35rem;
+    background-color: var(--gold);
+    box-shadow: 0 3px 0 var(--gold-dark);
+}
+
+.mm-theme-tag--using {
+    background-color: #5cc76a;
+    color: #fff;
+    box-shadow: 0 3px 0 #2e8a3c;
+}
+
+.mm-theme-tag .mm-coin-svg,
+.mm-price .mm-coin-svg {
+    width: 1.3em;
+    height: 1.3em;
+    margin-top: -.1em;
+}
+
+.mm-price {
+    display: inline-flex;
+    align-items: center;
+    gap: .15rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* The big one on the "Buy it?" and "New maze!" panels */
+.mm-theme--big {
+    width: min(300px, 80%);
+    margin: 0 auto .75rem;
+    cursor: default;
+}
+
+.mm-theme--new {
+    animation: mm-monster-in .6s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
 /* ---------- Grown-ups ---------- */
 
 .mm-level-pick {
@@ -829,7 +1451,7 @@ body {
     }
 
     .mm-maze {
-        box-shadow: 0 0 0 8px #fff, 0 7px 0 8px rgba(74, 43, 94, .14);
+        box-shadow: 0 0 0 8px var(--frame), 0 7px 0 8px rgba(74, 43, 94, .14);
     }
 }
 
@@ -846,7 +1468,13 @@ body {
         display: none;
     }
 
-    .mm-reveal--open .mm-reveal-monster {
+    .mm-reveal--open .mm-reveal-monster,
+    .mm-reveal--open .mm-reveal-amount {
+        scale: 1;
+    }
+
+    .mm-reveal--open .mm-burst-coin {
+        translate: var(--dx) var(--dy);
         scale: 1;
     }
 }

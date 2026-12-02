@@ -9,8 +9,8 @@
           render.html?what=bloop&size=512   one monster (any id from monster-maze-monsters.js)
           render.html?what=box&size=512     the mystery box
           render.html?what=icon&size=512    the app icon
-          render.html?what=sheet            every monster with its name, on one page
-          render.html                       everything, for checking how they look
+          render.html?what=sheet&series=ocean   one series' monsters with their names, on one page
+          render.html                           everything, for checking how they look
     -->
     <style>
         html,
@@ -25,6 +25,13 @@
             gap: 12px;
             padding: 12px;
             background: #fff7e8;
+        }
+
+        .all h2 {
+            flex-basis: 100%;
+            margin: 0;
+            font: bold 26px "Arial Rounded MT Bold", Arial, sans-serif;
+            color: #4a2b5e;
         }
 
         .all figure {
@@ -74,6 +81,7 @@
         const what = params.get('what');
         const size = Number(params.get('size')) || 512;
         const { monsters, series } = window.MONSTER_MAZE_MONSTERS;
+        const inSeries = id => monsters.filter(m => m.series === id);
 
         function iconSvg(size) {
             // A bit of maze on a mint tile, with the mystery box and Bloop
@@ -92,13 +100,16 @@
         } else if (what === 'icon') {
             document.body.innerHTML = iconSvg(size);
         } else if (what === 'sheet') {
-            document.body.innerHTML = `<div class="sheet"><h1>Monster Maze: ${series}</h1>` + monsters.map(m => `
+            const one = series.find(s => s.id === params.get('series')) || series[0];
+            document.body.style.background = '#fff7e8'; // so any room left below the sheet matches it
+            document.body.innerHTML = `<div class="sheet"><h1>Monster Maze: ${one.name}</h1>` + inSeries(one.id).map(m => `
                 <figure>${MonsterArt.monsterSvg(m.id, 300)}<figcaption>${m.name}${m.rarity !== 'common' ? `<small>${m.rarity}</small>` : ''}</figcaption></figure>`).join('') + '</div>';
         } else if (what) {
             document.body.innerHTML = MonsterArt.monsterSvg(what, size);
         } else {
-            document.body.innerHTML = '<div class="all">' + monsters.map(m => `<figure>${MonsterArt.monsterSvg(m.id, 230)}<figcaption>${m.name}</figcaption></figure>`).join('') +
-                `<figure>${MonsterArt.boxSvg(230)}<figcaption>Box</figcaption></figure><figure>${iconSvg(230)}<figcaption>Icon</figcaption></figure></div>`;
+            document.body.innerHTML = series.map(s => `<div class="all"><h2>${s.name}</h2>` +
+                inSeries(s.id).map(m => `<figure>${MonsterArt.monsterSvg(m.id, 230)}<figcaption>${m.name}</figcaption></figure>`).join('') + '</div>').join('') +
+                `<div class="all"><figure>${MonsterArt.boxSvg(230)}<figcaption>Box</figcaption></figure><figure>${iconSvg(230)}<figcaption>Icon</figcaption></figure></div>`;
         }
         // Each <svg> uses the same gradient and filter ids; give every one its own so they don't share
         document.querySelectorAll('svg svg, body > svg, .all svg, .sheet svg').forEach((svg, i) => {

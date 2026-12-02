@@ -54,6 +54,7 @@ def load_js(path, name):
 def lines_for_games():
     words = load_js(SITE / 'resources/js/word-mine-words.js', 'WORD_MINE_WORDS')
     monsters = load_js(SITE / 'resources/js/monster-maze-monsters.js', 'MONSTER_MAZE_MONSTERS')
+    shop = load_js(SITE / 'resources/js/monster-maze-shop.js', 'MONSTER_MAZE_SHOP')
     word_mine = set()
     lone_words = set()
     for level in words['levels']:
@@ -65,6 +66,12 @@ def lines_for_games():
     for m in monsters['monsters']:
         shine = {'secret': 'SECRET monster! ', 'rare': 'Rare monster! '}.get(m['rarity'], '')
         monster_maze.update([f"Wow! {shine}You found {m['name']}!", f"Yay! {shine}{m['name']} again!"])
+    # A box of coins (openCoins), and a new maze from the Shop (buyTheme)
+    for box in shop['coinBoxes']:
+        monster_maze.add(f"{'Wow' if box['coins'] >= 30 else 'Yay'}! {box['coins']} coins!")
+    for theme in shop['themes']:
+        if theme['price']:
+            monster_maze.add(f"Yay! You got the {theme['name']} maze!")
     return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze)}, lone_words
 
 
