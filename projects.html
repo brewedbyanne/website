@@ -6,8 +6,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <!-- favicon -->
-    <link rel="icon" type="image/x-icon" href="/resources/img/favicon.ico">
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
 
     <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
     <script src="resources/js/theme.js"></script>

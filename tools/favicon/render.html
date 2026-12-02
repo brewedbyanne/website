@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Favicon render</title>
+    <!-- Draws one icon for make.sh to save as a PNG: render.html?what=drawing|square|pixels&size=512 -->
+    <style>
+        html,
+        body {
+            margin: 0;
+            background: transparent;
+        }
+
+        svg {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="glasses.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const size = Number(params.get('size')) || 512;
+        const what = params.get('what') || 'drawing';
+        let svg = what === 'pixels' ? Glasses.pixelsSvg('classic', size) : Glasses.glassesSvg('classic', size);
+        // The home screen icon fills the whole square: iPhones and iPads round the corners themselves
+        if (what === 'square') {
+            svg = svg.replace('rx="7"', 'rx="0"');
+        }
+        document.body.innerHTML = svg;
+    </script>
+</body>
+
+</html>

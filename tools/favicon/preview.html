@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Favicon options</title>
+    <style>
+        body {
+            margin: 2rem;
+            background: #f4f1ec;
+            color: #2b2b2b;
+            font: 16px system-ui, sans-serif;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1.25rem;
+        }
+
+        section {
+            padding: 1rem 1.25rem 1.25rem;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 3px 0 #e2dccf;
+        }
+
+        h2 {
+            margin: 0 0 .75rem;
+        }
+
+        .big {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+            margin-bottom: 1rem;
+        }
+
+        .big figure {
+            margin: 0;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .checker {
+            background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+            border-radius: 8px;
+        }
+
+        .big svg {
+            display: block;
+            width: 128px;
+            height: 128px;
+            image-rendering: pixelated;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 260px;
+            margin: .4rem 0;
+            padding: 8px 12px;
+            border-radius: 10px 10px 0 0;
+            font-size: 13px;
+        }
+
+        .tab svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+        }
+
+        .light {
+            background: #ffffff;
+            box-shadow: inset 0 0 0 1px #ddd;
+        }
+
+        .dark {
+            background: #2b2b30;
+            color: #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Favicon options</h1>
+    <main id="options"></main>
+    <script src="glasses.js"></script>
+    <script>
+        const names = { classic: 'Classic: white on black (like now)', purple: 'Purple frames', amber: 'Amber frames' };
+        document.getElementById('options').innerHTML = Object.keys(Glasses.STYLES).map(style => `
+            <section>
+                <h2>${names[style]}</h2>
+                <div class="big">
+                    <figure><div class="checker">${Glasses.glassesSvg(style)}</div>Drawing</figure>
+                    <figure><div class="checker">${Glasses.pixelsSvg(style)}</div>16px pixels</figure>
+                </div>
+                <div class="tab light">${Glasses.glassesSvg(style, 16)} Anne Whitman - Home</div>
+                <div class="tab dark">${Glasses.glassesSvg(style, 16)} Anne Whitman - Home</div>
+                <div class="tab light">${Glasses.pixelsSvg(style, 16)} 16px pixel version</div>
+                <div class="tab dark">${Glasses.pixelsSvg(style, 16)} 16px pixel version</div>
+            </section>`).join('');
+    </script>
+</body>
+
+</html>
