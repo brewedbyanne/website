@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Books read vs pages read, year by year, from a Goodreads export. Compare yours with mine.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/books.css'>
+
+    <title>Anne Whitman - Books vs Pages</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='books-page'>
+        <h1 class='page-title'>Books vs Pages</h1>
+
+        <div class='container books-intro'>
+            <p>I'm falling short on my Goodreads Reading Challenge this year, but I swear I've read just as much.
+                The books just got longer! Goodreads only counts books, so this page counts pages too.</p>
+        </div>
+
+        <!-- A visitor's own Goodreads export. books.js reads it in the browser; it's never uploaded. -->
+        <div class='container books-upload'>
+            <h3>How about you?</h3>
+
+            <div class='books-drop' id='books-drop'>
+                <p class='books-drop-title'>Drop your Goodreads export here</p>
+                <p class='books-muted'>or</p>
+                <button type='button' class='books-button game-button' id='books-choose'>Choose your file</button>
+                <input type='file' id='books-file' accept='.csv,text/csv' hidden>
+            </div>
+
+            <div class='books-loaded' id='books-loaded' hidden>
+                <p id='books-loaded-text'></p>
+                <p class='books-loaded-actions'>
+                    <button type='button' class='books-link-button' id='books-replace'>Use a different file</button>
+                    <button type='button' class='books-link-button' id='books-forget'>Forget my file</button>
+                </p>
+            </div>
+
+            <p class='books-error' id='books-error' role='alert' hidden></p>
+
+            <details class='books-howto'>
+                <summary>How do I get my export?</summary>
+                <ol>
+                    <li>On the Goodreads website (the app can't do this), go to
+                        <a href='https://www.goodreads.com/review/import' target='_blank' rel='noopener'>My Books &gt; Import and export</a>.</li>
+                    <li>Click <b>Export Library</b>. A link to your file shows up under the button once it's ready.</li>
+                    <li>Download the file and drop it here.</li>
+                </ol>
+            </details>
+
+            <p class='books-muted books-privacy'>Your file stays on your device. This page reads it right in your browser,
+                doesn't upload it anywhere and only remembers it in this browser, so it's here when you come back.</p>
+        </div>
+
+        <div class='container books-results' id='books-results'>
+            <h3 id='books-year-heading'></h3>
+            <p class='books-headline' id='books-headline'></p>
+
+            <div id='books-tiles'></div>
+
+            <h3>Year by year</h3>
+            <!-- Only shown when there are two people to tell apart -->
+            <ul class='books-legend' id='books-legend' hidden></ul>
+            <div class='books-charts' id='books-charts'>
+                <figure class='books-chart' id='chart-books'>
+                    <figcaption><h4>Books</h4></figcaption>
+                    <div class='bk-plot'></div>
+                </figure>
+                <figure class='books-chart' id='chart-pages'>
+                    <figcaption><h4>Pages</h4></figcaption>
+                    <div class='bk-plot'></div>
+                </figure>
+                <figure class='books-chart' id='chart-avg'>
+                    <figcaption><h4>Average pages per book</h4></figcaption>
+                    <div class='bk-plot'></div>
+                </figure>
+            </div>
+
+            <details class='books-table-wrap'>
+                <summary>See the numbers</summary>
+                <div class='books-table-scroll'>
+                    <table class='books-table' id='books-table'></table>
+                </div>
+            </details>
+
+            <h3>Fine print</h3>
+            <ul class='books-notes' id='books-notes'></ul>
+            <div class='books-fixes' id='books-fixes'></div>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=2"></script>
+
+    <!-- The books page: shared stats code, Anne's yearly totals, then the page itself -->
+    <script src="resources/js/books-stats.js"></script>
+    <script src="resources/js/books-anne-data.js"></script>
+    <script src="resources/js/books.js"></script>
+</body>
+
+</html>

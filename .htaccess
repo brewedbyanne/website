@@ -1,9 +1,12 @@
-# annelwhitman.com/games shows the games page (games.html). /games/ goes to /games, since
-# the page's links are relative and would point inside a games/ folder that isn't there.
+# annelwhitman.com/games shows the games page (games.html) and /books the books page
+# (books.html). /games/ goes to /games (and /books/ to /books), since the pages' links are
+# relative and would point inside a games/ folder that isn't there.
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^games/$ /games [R=301,L]
     RewriteRule ^games$ games.html [L]
+    RewriteRule ^books/$ /books [R=301,L]
+    RewriteRule ^books$ books.html [L]
 </IfModule>
 
 # The "Add to Home Screen" app files for Make Way!, Word Mine and Monster Maze (*.webmanifest)

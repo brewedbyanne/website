@@ -1,0 +1,634 @@
+/*
+ * The books page (books.html): books vs pages by year. Base layout first, then each
+ * theme's colors and touches at the bottom.
+ *
+ * The --bk-* settings are read by the charts in books.js. Each person keeps one color
+ * everywhere (Anne is --bk-anne, a visitor is --bk-you), and every theme's pair was
+ * checked to stay tell-apart-able for colorblind readers and to stand out on that
+ * theme's panels.
+ */
+
+.books-page {
+    --bk-anne: #2a78d6;
+    --bk-you: #eb6834;
+    --bk-muted: #6c757d;
+    --bk-grid: rgba(0, 0, 0, .08);
+    --bk-axis: rgba(0, 0, 0, .3);
+    --bk-highlight: rgba(0, 0, 0, .04);
+    --bk-tip-bg: #fff;
+    --bk-tip-ink: #212529;
+    --bk-tip-border: rgba(0, 0, 0, .15);
+    --bk-error: #b02a37;
+    /* Corner rounding of the columns' tops, in pixels */
+    --bk-radius: 4;
+    --bk-chart-font: inherit;
+    --bk-chart-size: .8rem;
+}
+
+/* Several boxes here are display: flex, which would otherwise beat the hidden attribute */
+.books-page [hidden] {
+    display: none !important;
+}
+
+.books-muted {
+    color: var(--bk-muted);
+}
+
+/* ---------- Upload ---------- */
+
+.books-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    padding: 2rem 1rem;
+    border: 2px dashed var(--bk-axis);
+    border-radius: 12px;
+    text-align: center;
+    transition: background-color .15s, border-color .15s;
+}
+
+.books-drop.is-dragging {
+    border-style: solid;
+    border-color: currentColor;
+    background-color: var(--bk-highlight);
+}
+
+.books-drop p {
+    margin: 0;
+}
+
+.books-drop-title {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+
+/* The video game theme draws its own chunky button (.game-button) */
+:where(:root:not([data-theme="video-game"])) .books-button {
+    padding: .5rem 1.5rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.books-link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.books-loaded p {
+    margin-bottom: .5rem;
+}
+
+.books-loaded-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+}
+
+.books-error {
+    margin: 1rem 0 0;
+    color: var(--bk-error);
+    font-weight: 600;
+}
+
+.books-howto {
+    margin-top: 1.25rem;
+}
+
+.books-page summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.books-howto ol {
+    margin: .5rem 0 0;
+}
+
+.books-privacy {
+    margin: 1rem 0 0;
+    font-size: .9em;
+}
+
+/* ---------- This year ---------- */
+
+.books-headline {
+    font-size: 1.15em;
+}
+
+.books-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+}
+
+.books-legend li,
+.books-who {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.books-swatch {
+    flex: none;
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    border-radius: 3px;
+    background-color: var(--bk-anne);
+}
+
+.books-swatch.bk-you {
+    background-color: var(--bk-you);
+}
+
+.books-tile-row {
+    margin-bottom: 1.75rem;
+}
+
+.books-who {
+    margin-bottom: .75rem;
+}
+
+.books-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .books-tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.books-tile p {
+    margin: 0;
+}
+
+.books-tile-label {
+    color: var(--bk-muted);
+    font-size: .85em;
+}
+
+.books-tile-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.books-tile-unit {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.books-tile-note {
+    color: var(--bk-muted);
+    font-size: .85em;
+}
+
+.books-goal {
+    margin-top: 1rem;
+}
+
+.books-goal-text {
+    margin: .5rem 0 0;
+}
+
+.books-goal-text:empty {
+    display: none;
+}
+
+.books-page input[type="number"] {
+    width: 6em;
+    padding: .25rem .5rem;
+    border: 1px solid var(--bk-axis);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+/* ---------- Charts ---------- */
+
+.books-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.books-chart {
+    min-width: 0;
+    margin: 0;
+}
+
+.books-chart h4 {
+    margin: 0 0 .5rem;
+}
+
+.bk-plot {
+    position: relative;
+    height: 210px;
+}
+
+.bk-plot svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--bk-chart-font);
+    font-size: var(--bk-chart-size);
+}
+
+.bk-grid,
+.bk-axis {
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+}
+
+.bk-grid {
+    stroke: var(--bk-grid);
+}
+
+.bk-axis {
+    stroke: var(--bk-axis);
+}
+
+.bk-label {
+    fill: var(--bk-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.bk-value {
+    fill: currentColor;
+    font-weight: 700;
+}
+
+.bk-bar {
+    fill: var(--bk-anne);
+}
+
+.bk-bar.bk-you {
+    fill: var(--bk-you);
+}
+
+.bk-highlight {
+    fill: var(--bk-highlight);
+    opacity: 0;
+}
+
+.bk-highlight.is-on {
+    opacity: 1;
+}
+
+.bk-hit {
+    fill: transparent;
+}
+
+.bk-tip {
+    position: absolute;
+    z-index: 2;
+    padding: .5rem .7rem;
+    border: 1px solid var(--bk-tip-border);
+    border-radius: 8px;
+    background-color: var(--bk-tip-bg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+    color: var(--bk-tip-ink);
+    font-size: .85rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.bk-tip p {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+}
+
+.bk-tip .bk-tip-year {
+    margin-bottom: .2rem;
+    font-weight: 700;
+}
+
+/* ---------- Table and fine print ---------- */
+
+.books-table-wrap {
+    margin-bottom: 1.5rem;
+}
+
+.books-table-scroll {
+    overflow-x: auto;
+    margin-top: .75rem;
+}
+
+.books-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.books-table th,
+.books-table td {
+    padding: .35rem .6rem;
+    border-bottom: 1px solid var(--bk-grid);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.books-table th[scope="row"],
+.books-table thead th:first-child {
+    text-align: left;
+}
+
+.books-table th[scope="colgroup"] {
+    text-align: center;
+}
+
+.books-notes {
+    padding-left: 1.25rem;
+}
+
+.books-notes li + li {
+    margin-top: .4rem;
+}
+
+.books-fixes ul {
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.books-fixes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--bk-grid);
+}
+
+.books-fix-title {
+    font-weight: 600;
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .books-page {
+    --bk-anne: #c4852f;
+    --bk-you: #4f9bd0;
+    --bk-muted: var(--cafe-muted);
+    --bk-grid: rgba(239, 227, 207, .08);
+    --bk-axis: rgba(239, 227, 207, .28);
+    --bk-highlight: rgba(239, 227, 207, .05);
+    --bk-tip-bg: var(--cafe-surface-raised);
+    --bk-tip-ink: var(--cafe-text);
+    --bk-tip-border: rgba(239, 227, 207, .16);
+    --bk-error: var(--cafe-rose);
+}
+
+:where(:root[data-theme="default"]) {
+    .books-button {
+        border-color: var(--cafe-accent);
+        color: var(--cafe-accent);
+        transition: background-color .2s, color .2s;
+    }
+
+    .books-button:hover {
+        background-color: var(--cafe-accent);
+        color: var(--cafe-bg);
+    }
+
+    .books-tile-label {
+        color: var(--cafe-rose);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .books-tile-value {
+        font-weight: 900;
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .books-page {
+    --bk-anne: #b3312a;
+    --bk-you: #2f5f95;
+    --bk-muted: var(--news-muted);
+    --bk-grid: rgba(28, 27, 25, .12);
+    --bk-axis: var(--news-ink);
+    --bk-highlight: rgba(28, 27, 25, .06);
+    --bk-tip-bg: var(--news-paper);
+    --bk-tip-ink: var(--news-ink);
+    --bk-tip-border: var(--news-ink);
+    --bk-error: var(--news-red);
+    --bk-radius: 0;
+    --bk-chart-font: var(--news-sans);
+    --bk-chart-size: .72rem;
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .books-drop {
+        border-width: 1px;
+        border-color: var(--news-ink);
+        border-radius: 0;
+    }
+
+    .books-button {
+        padding: .45rem 1.1rem;
+        border-width: 1px;
+        border-radius: 0;
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .books-button:hover {
+        background-color: var(--news-ink);
+        color: var(--news-paper);
+    }
+
+    .books-swatch,
+    .bk-tip {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .books-tile-label,
+    .books-legend,
+    .books-who,
+    .books-chart h4,
+    .books-page summary,
+    .books-table thead {
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .books-tile-value {
+        font-size: 2.25rem;
+    }
+
+    .books-tile-row {
+        padding-top: .75rem;
+        border-top: 1px solid var(--news-ink);
+    }
+
+    .books-page input[type="number"] {
+        border-color: var(--news-ink);
+        border-radius: 0;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .books-page {
+    --bk-anne: #e4205c;
+    --bk-you: #2050e0;
+    --bk-muted: #5a5a6e;
+    --bk-grid: rgba(29, 29, 43, .1);
+    --bk-axis: var(--vg-ink);
+    --bk-highlight: rgba(255, 210, 63, .35);
+    --bk-tip-bg: var(--vg-white);
+    --bk-tip-ink: var(--vg-ink);
+    --bk-error: var(--vg-red);
+    --bk-radius: 0;
+    --bk-chart-size: 18px;
+}
+
+:where(:root[data-theme="video-game"]) {
+    .books-drop {
+        border: 4px dashed var(--vg-ink);
+        border-radius: 0;
+    }
+
+    .books-drop-title,
+    .books-tile-value {
+        font-family: var(--vg-pixel-font);
+        font-weight: normal;
+    }
+
+    .books-drop-title {
+        font-size: .8rem;
+        line-height: 1.6;
+    }
+
+    .books-tile-value {
+        margin: .3rem 0;
+        font-size: clamp(.9rem, 2.5vw, 1.3rem);
+        line-height: 1.4;
+    }
+
+    .books-tile-unit {
+        font-family: 'VT323', monospace;
+        font-size: 22px;
+    }
+
+    .books-swatch {
+        border-radius: 0;
+    }
+
+    .bk-tip {
+        border: 0;
+        border-radius: 0;
+        box-shadow:
+            0 -4px 0 0 var(--vg-ink),
+            0 4px 0 0 var(--vg-ink),
+            -4px 0 0 0 var(--vg-ink),
+            4px 0 0 0 var(--vg-ink);
+        font-size: 20px;
+        line-height: 1.1;
+    }
+
+    .books-page input[type="number"] {
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+    }
+
+    .books-page summary,
+    .books-legend,
+    .books-who {
+        font-weight: normal;
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .books-page {
+    --bk-anne: #ff2a6d;
+    --bk-you: #13a9ad;
+    --bk-muted: #a79fbd;
+    --bk-grid: rgba(221, 214, 238, .09);
+    --bk-axis: rgba(221, 214, 238, .3);
+    --bk-highlight: rgba(45, 226, 230, .07);
+    --bk-tip-bg: #120a1c;
+    --bk-tip-ink: var(--ud-text);
+    --bk-tip-border: rgba(255, 42, 109, .6);
+    --bk-error: var(--ud-gold);
+    --bk-chart-size: .78rem;
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .books-drop {
+        border-color: rgba(45, 226, 230, .5);
+    }
+
+    .books-button {
+        border-color: var(--ud-cyan);
+        color: var(--ud-cyan);
+        box-shadow: 0 0 10px rgba(45, 226, 230, .4);
+        text-shadow: 0 0 6px rgba(45, 226, 230, .7);
+        transition: background-color .3s, color .3s;
+    }
+
+    .books-button:hover {
+        background-color: var(--ud-cyan);
+        color: #120a1c;
+        text-shadow: none;
+    }
+
+    .books-tile-label {
+        color: var(--ud-cyan);
+        font-size: .75rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+
+    .books-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+
+    /* The columns glow a little, like the rest of the neon */
+    .bk-bar {
+        filter: drop-shadow(0 0 4px rgba(255, 42, 109, .55));
+    }
+
+    .bk-bar.bk-you {
+        filter: drop-shadow(0 0 4px rgba(19, 169, 173, .55));
+    }
+
+    .bk-tip {
+        box-shadow: 0 0 18px rgba(255, 42, 109, .3);
+    }
+}
