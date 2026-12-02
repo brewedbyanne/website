@@ -18,6 +18,11 @@
 (function () {
     'use strict';
 
+    // Opened at www: one-address.js is taking this game (and its save) to annelwhitman.com
+    if (window.gameMoving) {
+        return;
+    }
+
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const DIRS = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
     const ART = 16; // art pixels per board square

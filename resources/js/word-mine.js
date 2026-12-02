@@ -19,6 +19,11 @@
 (function () {
     'use strict';
 
+    // Opened at www: one-address.js is taking this game (and its save) to annelwhitman.com
+    if (window.gameMoving) {
+        return;
+    }
+
     const WORDS = window.WORD_MINE_WORDS;
     const LEVELS = WORDS.levels;
     const ALL_WORDS = new Map(LEVELS.flatMap(level => level.words.map(entry => [entry[0], entry])));
