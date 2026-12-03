@@ -29,7 +29,13 @@
     --wall: var(--mint-dark);
     --wall-shadow: var(--mint-deep);
     --frame: #fff;
+    /* Trail: a candy cane, pink with white stripes */
     --trail: var(--pink);
+    --trail-opacity: .8;
+    --trail-top: #fff;
+    --trail-top-width: .34;
+    --trail-top-dash: .14 .14;
+    --trail-top-cap: butt;
 }
 
 /* Bubbles in the water, coral walls and a sandy frame */
@@ -42,7 +48,13 @@
     --wall: #ff7f6e;
     --wall-shadow: #c9503f;
     --frame: #fff1c2;
-    --trail: #ff4fa0;
+    /* Trail: blue water with bubbles */
+    --trail: #2fa8e8;
+    --trail-opacity: .6;
+    --trail-top: #fff;
+    --trail-top-width: .15;
+    --trail-top-dash: .001 .5;
+    --trail-top-cap: round;
 }
 
 /* Falling snow, icy blue walls */
@@ -55,7 +67,13 @@
     --wall: #5e9be0;
     --wall-shadow: #34649e;
     --frame: #dff0ff;
-    --trail: #ff7eb6;
+    /* Trail: an icy blue path with a frosty white middle */
+    --trail: #5aaeff;
+    --trail-opacity: .55;
+    --trail-top: #fff;
+    --trail-top-dash: none;
+    --trail-top-width: .12;
+    --trail-top-cap: round;
 }
 
 /* Leafy hedges in a wooden frame */
@@ -68,7 +86,13 @@
     --wall: #3f9b3a;
     --wall-shadow: #24611f;
     --frame: #a0703f;
-    --trail: #ff9a3c;
+    /* Trail: a green vine with leaves along it */
+    --trail: #a5e05a;
+    --trail-opacity: .8;
+    --trail-top: #2e7d32;
+    --trail-top-width: .1;
+    --trail-top-dash: .16 .3;
+    --trail-top-cap: round;
 }
 
 /* Sand and sandstone */
@@ -80,7 +104,13 @@
     --wall: #c98a3c;
     --wall-shadow: #8f5c22;
     --frame: #fffaf0;
-    --trail: #1fa3c9;
+    /* Trail: sunset orange with little suns */
+    --trail: #ff8a5c;
+    --trail-opacity: .65;
+    --trail-top: #ffe066;
+    --trail-top-width: .12;
+    --trail-top-dash: .001 .36;
+    --trail-top-cap: round;
 }
 
 /* Glowing embers, dark rock walls */
@@ -93,7 +123,13 @@
     --wall: #5a3d48;
     --wall-shadow: #2e1f26;
     --frame: #ffcf70;
-    --trail: #ff3d2e;
+    /* Trail: red-hot lava with a glowing yellow middle */
+    --trail: #e8321e;
+    --trail-opacity: .75;
+    --trail-top: #ffb02e;
+    --trail-top-dash: none;
+    --trail-top-width: .13;
+    --trail-top-cap: round;
 }
 
 /* Stars all around, and a night-sky floor */
@@ -106,7 +142,13 @@
     --wall: #c6a3ff;
     --wall-shadow: #6b3fd1;
     --frame: #5a46b0;
+    /* Trail: a glowing comet streak full of stars */
     --trail: #4dffd2;
+    --trail-opacity: .5;
+    --trail-top: #fff;
+    --trail-top-width: .1;
+    --trail-top-dash: .001 .36;
+    --trail-top-cap: round;
 }
 
 /* Rainbow walls (a gradient drawn by monster-maze.js; this purple is only a stand-in) */
@@ -116,7 +158,13 @@
     --wall: #a98bff;
     --wall-shadow: rgba(74, 43, 94, .3);
     --frame: #fff;
+    /* Trail: a rainbow across the maze (drawn by monster-maze.js; this pink is a stand-in), with sparkles */
     --trail: #ff7eb6;
+    --trail-opacity: .8;
+    --trail-top: #fff;
+    --trail-top-width: .1;
+    --trail-top-dash: .001 .42;
+    --trail-top-cap: round;
 }
 
 * {
@@ -332,13 +380,27 @@ body {
     opacity: .6;
 }
 
-.mm-trail {
+/* The buddy's trail: a wide band, and on top of it a thin line or a row of dots (or, with
+   butt ends, stripes), in the colors of the maze's theme */
+.mm-trail,
+.mm-trail-top {
     fill: none;
-    stroke: var(--trail);
-    stroke-width: .34;
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: .55;
+}
+
+.mm-trail {
+    stroke: var(--trail);
+    stroke-width: .34;
+    opacity: var(--trail-opacity, .55);
+}
+
+.mm-trail-top {
+    stroke: var(--trail-top, none);
+    stroke-width: var(--trail-top-width, .12);
+    stroke-dasharray: var(--trail-top-dash, none);
+    stroke-linecap: var(--trail-top-cap, round);
+    opacity: .85;
 }
 
 .mm-walls,

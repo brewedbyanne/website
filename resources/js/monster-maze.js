@@ -23,7 +23,7 @@
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { monsters, series } = window.MONSTER_MAZE_MONSTERS;
-    const { coinBoxes, themes } = window.MONSTER_MAZE_SHOP;
+    const { coinBoxes, themes, pathCoins, treasure } = window.MONSTER_MAZE_SHOP;
     const BY_ID = Object.fromEntries(monsters.map(m => [m.id, m]));
     const SERIES_BY_ID = Object.fromEntries(series.map(s => [s.id, s]));
     const THEME_BY_ID = Object.fromEntries(themes.map(t => [t.id, t]));
@@ -36,18 +36,19 @@
     // comes as new everyday monsters, so a new maze gets going quickly (see drawMonster).
     const WEIGHT = { common: 10, rare: 4, secret: 1.5 };
     const MISSING_BOOST = 3;
-    // Half the boxes at the end of a maze hold a monster and half hold coins (the amounts are in
-    // monster-maze-shop.js), but never more than two coin boxes in a row. Once he has found every
-    // monster that goes with the maze he's in, most boxes hold coins instead, toward the next
-    // maze. Coins only start once he has a few monsters, and the very first coin box pays for
-    // the cheapest maze in the Shop.
+    // Half the boxes at the end of a maze hold a monster and half hold coins, but never more than
+    // two coin boxes in a row. Once he has found every monster that goes with the maze he's in,
+    // most boxes hold coins instead, toward the next maze. Coins only start once he has a few
+    // monsters, and the very first coin box pays for the cheapest maze in the Shop. (How many
+    // coins, and what things cost, is all in monster-maze-shop.js.)
     const MONSTER_CHANCE = 0.5;
     const MONSTER_CHANCE_WHEN_FOUND_ALL = 0.25;
     const MOST_COIN_BOXES_IN_A_ROW = 2;
     const MONSTERS_BEFORE_COINS = 3;
-    const FIRST_COINS = 20;
+    const FIRST_COINS = Math.min(...themes.filter(t => t.price).map(t => t.price));
+    const BIGGEST_COIN_BOX = Math.max(...coinBoxes.map(box => box.coins));
     // A pile of coins in a secret room behind a portal (the coins at the ends of paths are 1 each)
-    const TREASURE = 5;
+    const TREASURE = treasure;
     // How often a slime slides one square
     const SLIME_STEP_MS = 750;
     // Lightning in a dark cave: how long the cave stays lit, and the wait from one flash to the next
@@ -141,6 +142,7 @@
         maze: null,
         trail: [],
         dragging: false,
+        fingerCell: -1, // the square the dragging finger is over (see cellAt)
         hintTimer: null,
         lastBump: 0,
         lastStep: 0,
@@ -225,7 +227,7 @@
             extraPortals: level < 11 ? 0 : portal === 'split' ? (level >= 18 ? 0.5 : 0) : portal === 'pocket' ? (level >= 16 ? 0.4 : 0) : 0.5,
             dark: level >= 8 && level % 3 === 2, // 8, 11, 14...
             slimes: level >= 21 && level % 3 === 0 ? 2 : level >= 12 && level % 3 === 0 ? 1 : 0, // 12, 15, 18...
-            coins: level < 2 ? 0 : level < 6 ? 1 : level < 12 ? 2 : 3,
+            coins: level < 2 ? 0 : level < 6 ? Math.min(1, pathCoins) : pathCoins,
         };
     }
 
@@ -956,18 +958,24 @@
         <path d="M24,3 L9,22 H18.5 L14,37 L31,15 H21.5 Z" fill="#ffe14d" stroke="#c98a00" stroke-width="2.5" stroke-linejoin="round"/>
     </svg>`;
 
-    // The rainbow maze's walls are a gradient: an SVG paint with its own id in each picture
+    // The rainbow maze's walls and trail are gradients: SVG paints with their own ids in each
+    // picture. The walls' rainbow runs corner to corner; the trail's runs left to right across
+    // the whole maze (cols squares wide), so it changes color as the buddy goes.
     const RAINBOW = ['#ff5f8f', '#ffa53c', '#ffd83c', '#5cc76a', '#4da3ff', '#a98bff'];
     let paintCount = 0;
-    function wallsPaint(themeId) {
+    function themePaint(themeId, cols) {
         if (!THEME_BY_ID[themeId] || !THEME_BY_ID[themeId].rainbow) {
-            return { defs: '', style: '' };
+            return { defs: '', walls: '', trail: '' };
         }
         const id = 'mm-rainbow-' + (++paintCount);
         const stops = RAINBOW.map((color, i) => `<stop offset="${i / (RAINBOW.length - 1)}" stop-color="${color}"/>`).join('');
         return {
-            defs: `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>`,
-            style: ` style="stroke: url(#${id})"`,
+            defs: `<defs>
+                <linearGradient id="${id}-walls" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>
+                <linearGradient id="${id}-trail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${cols}" y2="0">${stops}</linearGradient>
+            </defs>`,
+            walls: ` style="stroke: url(#${id}-walls)"`,
+            trail: ` style="stroke: url(#${id}-trail)"`,
         };
     }
 
@@ -1075,17 +1083,20 @@
         const at = cell => ({ x: cell % cols, y: Math.floor(cell / cols) });
         const place = cell => `--x: ${at(cell).x}; --y: ${at(cell).y}`;
         const start = at(m.start);
-        const paint = wallsPaint(state.theme);
+        const paint = themePaint(state.theme, cols);
         el.maze.style.setProperty('--cols', cols);
         el.maze.style.setProperty('--rows', rows);
+        // The trail is two lines along the same path: a wide band, and on top a thin line or a
+        // row of dots, in the colors of the maze's theme (see --trail in monster-maze.css)
         el.maze.innerHTML = `
             <svg class="mm-svg" viewBox="-0.1 -0.1 ${cols + 0.2} ${rows + 0.2}" preserveAspectRatio="none" aria-hidden="true">
                 ${paint.defs}
                 <circle class="mm-start" cx="${start.x + 0.5}" cy="${start.y + 0.5}" r="0.32"/>
                 <g class="mm-hints"></g>
-                <path class="mm-trail" d=""/>
+                <path class="mm-trail" d=""${paint.trail}/>
+                <path class="mm-trail-top" d=""/>
                 <path class="mm-walls-shadow" d="${d}"/>
-                <path class="mm-walls" d="${d}"${paint.style}/>
+                <path class="mm-walls" d="${d}"${paint.walls}/>
             </svg>
             ${m.coins.map((c, i) => c.got ? '' : `<span class="mm-coin${c.value > 1 ? ' mm-coin--pile' : ''}" data-coin="${i}" style="${place(c.cell)}">${c.value > 1 ? PILE_SVG : COIN_SVG}</span>`).join('')}
             ${m.doors.map((door, i) => {
@@ -1115,7 +1126,7 @@
             const joined = i > 0 && (Math.abs(cell - prev) === cols || (Math.abs(cell - prev) === 1 && Math.floor(cell / cols) === Math.floor(prev / cols)));
             d += (joined ? 'L' : 'M') + `${cell % cols + 0.5},${Math.floor(cell / cols) + 0.5}`;
         });
-        el.maze.querySelector('.mm-trail').setAttribute('d', d);
+        el.maze.querySelectorAll('.mm-trail, .mm-trail-top').forEach(line => line.setAttribute('d', d));
         const h = head(), x = h % cols, y = Math.floor(h / cols);
         const buddy = el.maze.querySelector('.mm-buddy');
         buddy.style.setProperty('--x', x);
@@ -1223,26 +1234,34 @@
         return withName(randomItem(['Find the mystery box{, name}!', 'Which way to the box?', `Let's go, ${buddyName()}!`]));
     }
 
-    function cellAt(ev) {
+    // The square under the finger. While dragging it has a little give: the finger counts as
+    // still over the square it was over until it's STICKY of a square past that square's edge, so
+    // a finger wobbling on a line doesn't flick the buddy back and forth.
+    const STICKY = 0.2;
+    function cellAt(ev, sticky = -1) {
         const rect = el.maze.getBoundingClientRect();
         const { cols, rows } = state.maze;
-        const x = Math.floor((ev.clientX - rect.left) / rect.width * cols);
-        const y = Math.floor((ev.clientY - rect.top) / rect.height * rows);
-        return { x: Math.max(0, Math.min(cols - 1, x)), y: Math.max(0, Math.min(rows - 1, y)), inside: x >= 0 && y >= 0 && x < cols && y < rows };
+        const gx = (ev.clientX - rect.left) / rect.width * cols;
+        const gy = (ev.clientY - rect.top) / rect.height * rows;
+        if (sticky >= 0) {
+            const sx = sticky % cols, sy = Math.floor(sticky / cols);
+            if (gx >= sx - STICKY && gx < sx + 1 + STICKY && gy >= sy - STICKY && gy < sy + 1 + STICKY) {
+                return sticky;
+            }
+        }
+        return Math.max(0, Math.min(rows - 1, Math.floor(gy))) * cols + Math.max(0, Math.min(cols - 1, Math.floor(gx)));
     }
 
     const head = () => state.trail[state.trail.length - 1];
 
     // Move the buddy toward the square under the finger, one square at a time along open
-    // paths. It stops at a wall (or a locked gate) until the finger comes back.
+    // paths. It stops at a wall (or a locked gate) until the finger comes back. Going back the
+    // way it came rubs out the trail, a square at a time: the finger landing on the trail
+    // somewhere else (across a wall, say) doesn't jump the buddy back there, since that's
+    // nearly always a slip.
     function walkToward(target) {
         const m = state.maze;
         for (let guard = 0; guard < m.cols * m.rows && head() !== target; guard++) {
-            const back = state.trail.indexOf(target);
-            if (back >= 0) {
-                rewindTo(back); // dragged back over the trail: rub it out
-                break;
-            }
             const h = head();
             const dx = target % m.cols - h % m.cols, dy = Math.floor(target / m.cols) - Math.floor(h / m.cols);
             const wanted = STEPS.filter(s => (s.dx && Math.sign(s.dx) === Math.sign(dx)) || (s.dy && Math.sign(s.dy) === Math.sign(dy)))
@@ -1545,12 +1564,12 @@
             return;
         }
         sound.wake();
-        const { x, y } = cellAt(ev);
-        const cell = y * state.maze.cols + x;
-        const onTrail = state.trail.indexOf(cell);
+        const cell = cellAt(ev);
         const h = head();
         const nextTo = STEPS.some(s => neighbor(state.maze, h, s) === cell && canPass(state.maze, h, s));
-        if (onTrail < 0 && !nextTo) {
+        // Pick the buddy up on its own square or right beside it (not anywhere along the trail,
+        // which used to rub the trail out back to there)
+        if (cell !== h && !nextTo) {
             // Too far from the buddy to pick it up
             say(KEYBOARD ? `Start from ${buddyName()}! Drag ${buddyName()}, or use the arrow keys.`
                 : `Start from ${buddyName()}! Put your finger on ${buddyName()} and drag.`);
@@ -1563,17 +1582,27 @@
         ev.preventDefault();
         el.maze.setPointerCapture(ev.pointerId);
         state.dragging = true;
+        state.fingerCell = cell;
         clearHints();
         restartHintTimer();
-        walkToward(cell);
+        // A tap just ahead takes a step; a finger put down just behind only picks the buddy up
+        if (state.trail.indexOf(cell) < 0) {
+            walkToward(cell);
+        } else {
+            state.fingerCell = h;
+        }
     });
 
     el.maze.addEventListener('pointermove', ev => {
         if (!state.dragging || state.busy) {
             return;
         }
-        const { x, y } = cellAt(ev);
-        walkToward(y * state.maze.cols + x);
+        const cell = cellAt(ev, state.fingerCell);
+        if (cell === state.fingerCell) {
+            return; // still over the same square (give or take a wobble)
+        }
+        state.fingerCell = cell;
+        walkToward(cell);
         restartHintTimer();
     });
 
@@ -1756,7 +1785,7 @@
         state.level++;
         saveProgress();
 
-        const shown = Math.min(12, Math.round(amount / 2.5));
+        const shown = Math.min(12, Math.max(4, amount)); // a coin flying out for each one (up to 12)
         const burst = Array.from({ length: shown }, (_, i) => {
             const angle = i / shown * Math.PI * 2 + Math.random() * 0.4;
             const reach = 90 + Math.random() * 40;
@@ -1768,7 +1797,7 @@
         // Every new maze comes with its own monsters, so that's what the coins are really for
         const note = (first ? 'Coins! Save them up to buy new mazes, with new monsters in them, in the Shop. ' : '') + `You have ${state.coins} coins. ` +
             (canBuy ? (first ? 'That\'s enough for a new maze right now!' : 'You can buy a new maze with new monsters in the Shop!')
-                : next ? `${next.price - state.coins} more for ${next.name} and its monsters!` : '');
+                : next ? `${next.price - state.coins} more for ${next.name} and its monsters!` : '').trim();
         showPanel(`
             <div class="mm-reveal mm-reveal--coins">
                 <div class="mm-rays" aria-hidden="true"></div>
@@ -1789,7 +1818,7 @@
         shakeThenOpen(null, () => {
             sound.coins(Math.min(6, shown));
             confetti(['#ffd23f', '#ffe98a', '#ffb800', '#fff3c4', '#ff9a3c']);
-            speak((amount >= 30 ? 'Wow! ' : 'Yay! ') + amount + ' coins!');
+            speak((amount >= BIGGEST_COIN_BOX ? 'Wow! ' : 'Yay! ') + amount + ' coins!'); // must match make_voices.py
             updateBar();
             bumpCoins();
         });
@@ -1894,14 +1923,16 @@
     // the buddy comes from there) and the box at the end
     function themePreview(theme) {
         const walls = 'M0,0H5V3H0Z M1,0V2 M2,1V3 M3,0V2 M4,1V3';
-        const paint = wallsPaint(theme.id);
+        const trail = 'M0.5,0.5 V2.5 H1.5 V0.5 H2.5 V1.5';
+        const paint = themePaint(theme.id, 5);
         const resident = BY_ID[state.buddy] && BY_ID[state.buddy].series === theme.id ? state.buddy : seriesMonsters(theme.id)[0].id;
         return `<span class="mm-theme-maze" aria-hidden="true">
             <svg viewBox="-0.1 -0.1 5.2 3.2" preserveAspectRatio="none">
                 ${paint.defs}
-                <path class="mm-trail" d="M0.5,0.5 V2.5 H1.5 V0.5 H2.5 V1.5"/>
+                <path class="mm-trail" d="${trail}"${paint.trail}/>
+                <path class="mm-trail-top" d="${trail}"/>
                 <path class="mm-walls-shadow" d="${walls}"/>
-                <path class="mm-walls" d="${walls}"${paint.style}/>
+                <path class="mm-walls" d="${walls}"${paint.walls}/>
             </svg>
             <img class="mm-theme-buddy" src="${picture(resident)}" alt="">
             <img class="mm-theme-box" src="${picture('box')}" alt="">

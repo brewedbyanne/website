@@ -67,8 +67,12 @@ def lines_for_games():
         shine = {'secret': 'SECRET monster! ', 'rare': 'Rare monster! '}.get(m['rarity'], '')
         monster_maze.update([f"Wow! {shine}You found {m['name']}!", f"Yay! {shine}{m['name']} again!"])
     # A box of coins (openCoins), and a new maze from the Shop (buyTheme)
-    for box in shop['coinBoxes']:
-        monster_maze.add(f"{'Wow' if box['coins'] >= 30 else 'Yay'}! {box['coins']} coins!")
+    # (the biggest box gets a "Wow!", and so does the first coin box, which holds the price of the
+    # cheapest maze: FIRST_COINS and BIGGEST_COIN_BOX in monster-maze.js)
+    biggest = max(box['coins'] for box in shop['coinBoxes'])
+    first = min(theme['price'] for theme in shop['themes'] if theme['price'])
+    for coins in [box['coins'] for box in shop['coinBoxes']] + [first]:
+        monster_maze.add(f"{'Wow' if coins >= biggest else 'Yay'}! {coins} coins!")
     for theme in shop['themes']:
         if theme['price']:
             monster_maze.add(f"Yay! You got the {theme['name']} maze!")
