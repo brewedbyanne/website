@@ -60,6 +60,7 @@ PAGES = {
     "/stats": "stats", "/stats.html": "stats",
     "/make-way.html": "make-way", "/monster-maze.html": "monster-maze",
     "/word-mine.html": "word-mine", "/car-coder.html": "car-coder",
+    "/query": "query", "/query.html": "query",
 }
 THEMES = {"default", "journalistic", "video-game", "upside-down"}
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder"}

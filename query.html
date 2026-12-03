@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A small daily SQL puzzle about The Night Owl, a made-up late-night café and bookshop. Monday's easy, Saturday's mean and Sunday's a mystery.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/query.css'>
+
+    <title>Anne Whitman - Query of the Day</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='qotd-page'>
+        <h1 class='page-title'>Query of the Day</h1>
+
+        <div class='container qotd-intro'>
+            <p>A small SQL puzzle every day about The Night Owl, a made-up late-night café and bookshop. Like a
+                crossword, Monday's easy, Saturday's mean and Sunday's a mystery. The database runs right in your
+                browser, so poke around all you like: nothing you type leaves this page.</p>
+        </div>
+
+        <section class='container qotd-puzzle' id='qotd-puzzle' aria-live='polite'>
+            <p class='qotd-loading' id='qotd-loading'>Brewing the database&hellip;</p>
+
+            <div id='qotd-game' hidden>
+                <p class='qotd-meta'>
+                    <span id='qotd-number'></span>
+                    <span id='qotd-weekday'></span>
+                    <span class='qotd-cups' id='qotd-cups'></span>
+                </p>
+                <h3 id='qotd-title'></h3>
+                <p class='qotd-prompt' id='qotd-prompt'></p>
+                <p class='qotd-hint' id='qotd-hint' hidden></p>
+
+                <label class='qotd-label' for='qotd-sql'>Your query</label>
+                <textarea id='qotd-sql' class='qotd-sql' spellcheck='false' autocapitalize='off' autocomplete='off'
+                    rows='6' placeholder='SELECT ...'></textarea>
+
+                <div class='qotd-actions'>
+                    <button type='button' class='qotd-button game-button' id='qotd-run'>Run <span class='qotd-keys' id='qotd-keys'></span></button>
+                    <button type='button' class='qotd-button game-button qotd-primary' id='qotd-submit'>Submit answer</button>
+                    <button type='button' class='qotd-link-button' id='qotd-hint-button'>Hint, please</button>
+                    <button type='button' class='qotd-link-button' id='qotd-give-up' hidden>Show me the answer</button>
+                </div>
+
+                <div class='qotd-tries' id='qotd-tries' aria-label='Your tries'></div>
+                <p class='qotd-feedback' id='qotd-feedback' role='status'></p>
+
+                <div class='qotd-solved' id='qotd-solved' hidden>
+                    <p class='qotd-solved-title' id='qotd-solved-title'></p>
+                    <p id='qotd-solved-text'></p>
+                    <div class='qotd-solution' id='qotd-solution' hidden>
+                        <p class='qotd-label'>One way to write it</p>
+                        <pre><code id='qotd-solution-sql'></code></pre>
+                    </div>
+                    <p class='qotd-actions'>
+                        <button type='button' class='qotd-button game-button' id='qotd-share'>Share my result</button>
+                        <span class='qotd-copied' id='qotd-copied' hidden>Copied!</span>
+                    </p>
+                </div>
+
+                <div class='qotd-results' id='qotd-results'></div>
+            </div>
+        </section>
+
+        <section class='container qotd-schema'>
+            <h3>The Night Owl's tables</h3>
+            <p class='qotd-muted'>Six months of orders, January through June 2026. Click a table to peek at it
+                (peeking never counts as a try).</p>
+            <div class='qotd-tables' id='qotd-tables'></div>
+        </section>
+
+        <section class='container qotd-side'>
+            <div class='qotd-stats'>
+                <h3>Your stats</h3>
+                <div class='qotd-tiles' id='qotd-stats'></div>
+                <p class='qotd-muted'>Kept in this browser only. A streak counts puzzles solved on their own day.</p>
+            </div>
+            <div class='qotd-archive'>
+                <h3>Every puzzle so far</h3>
+                <ol class='qotd-archive-list' id='qotd-archive'></ol>
+            </div>
+        </section>
+
+        <div class='container' id='qotd-error' hidden>
+            <p>The database didn't load. It comes from a CDN, so a blocker or a flaky connection can stop it.
+                Try reloading the page.</p>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=2"></script>
+
+    <!-- The café's data (tools/query/make_data.py), the puzzles, then the game. SQLite itself
+         (sql.js) loads from cdnjs inside the game's worker. -->
+    <script src="resources/js/qotd-data.js"></script>
+    <script src="resources/js/qotd-puzzles.js"></script>
+    <script src="resources/js/query.js"></script>
+</body>
+
+</html>

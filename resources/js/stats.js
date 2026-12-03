@@ -19,6 +19,7 @@
         home: "Home", experience: "Experience", education: "Education", contact: "Contact Me",
         projects: "Projects (hidden)", games: "Games", books: "Books vs Pages", stats: "This page",
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
+        query: "Query of the Day",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down" };

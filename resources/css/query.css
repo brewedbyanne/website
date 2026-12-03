@@ -1,0 +1,583 @@
+/*
+ * Query of the Day (query.html, resources/js/query.js).
+ *
+ * The --qd-* settings, set per theme at the bottom: the theme's accent, muted ink and lines,
+ * the code editor's colors and font, and the three try colors (wrong shape, close, solved).
+ * The tries also carry a text label, so color is never the only clue.
+ */
+
+.qotd-page {
+    --qd-accent: #2a78d6;
+    --qd-accent-ink: #fff;
+    --qd-muted: #6c757d;
+    --qd-line: rgba(0, 0, 0, .15);
+    --qd-chip: rgba(0, 0, 0, .05);
+    --qd-code-bg: #f4f5f7;
+    --qd-code-ink: #212529;
+    --qd-mono: 'Courier Prime', ui-monospace, Menlo, Consolas, monospace;
+    --qd-bad: #c0392b;
+    --qd-warn: #c98a00;
+    --qd-good: #2e8b57;
+    --qd-radius: 8px;
+}
+
+/* hidden wins over the flex and grid layouts below */
+.qotd-page [hidden] {
+    display: none !important;
+}
+
+.qotd-muted {
+    color: var(--qd-muted);
+}
+
+.qotd-page code,
+.qotd-page pre {
+    font-family: var(--qd-mono);
+}
+
+.qotd-page p code,
+.qotd-page li code,
+.qotd-page summary code {
+    padding: 0 .25em;
+    border-radius: 4px;
+    background-color: var(--qd-chip);
+}
+
+/* ---------- The puzzle ---------- */
+
+.qotd-loading {
+    margin: 0;
+    color: var(--qd-muted);
+}
+
+.qotd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    margin: 0 0 .25rem;
+    color: var(--qd-muted);
+    font-size: .9em;
+}
+
+.qotd-meta span:first-child {
+    font-weight: 700;
+}
+
+.qotd-prompt {
+    font-size: 1.1em;
+}
+
+.qotd-hint {
+    padding: .6rem .9rem;
+    border-left: 3px solid var(--qd-accent);
+    border-radius: 0 var(--qd-radius) var(--qd-radius) 0;
+    background-color: var(--qd-chip);
+}
+
+.qotd-label {
+    display: block;
+    margin: 1rem 0 .35rem;
+    font-size: .85em;
+    font-weight: 700;
+}
+
+.qotd-sql {
+    display: block;
+    width: 100%;
+    min-height: 9em;
+    padding: .75rem .9rem;
+    border: 1px solid var(--qd-line);
+    border-radius: var(--qd-radius);
+    background-color: var(--qd-code-bg);
+    color: var(--qd-code-ink);
+    font-family: var(--qd-mono);
+    font-size: 1rem;
+    line-height: 1.45;
+    resize: vertical;
+    tab-size: 4;
+}
+
+.qotd-sql:focus-visible {
+    outline: 2px solid var(--qd-accent);
+    outline-offset: 2px;
+}
+
+.qotd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    align-items: center;
+    margin: .85rem 0 0;
+}
+
+/* The video game theme draws its own chunky button (.game-button) */
+:where(:root:not([data-theme="video-game"])) .qotd-button {
+    padding: .45rem 1.3rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:where(:root:not([data-theme="video-game"])) .qotd-primary {
+    border-color: var(--qd-accent);
+    background-color: var(--qd-accent);
+    color: var(--qd-accent-ink);
+}
+
+.qotd-button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.qotd-button.is-busy {
+    opacity: .6;
+    cursor: progress;
+}
+
+.qotd-keys {
+    margin-left: .3em;
+    opacity: .7;
+    font-size: .85em;
+    font-weight: 400;
+}
+
+.qotd-link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* One square per try */
+.qotd-tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1rem;
+}
+
+.qotd-tries:empty {
+    display: none;
+}
+
+.qotd-try {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 4px;
+}
+
+.qotd-try.is-shape {
+    background-color: var(--qd-bad);
+}
+
+.qotd-try.is-values,
+.qotd-try.is-order {
+    background-color: var(--qd-warn);
+}
+
+.qotd-try.is-solved {
+    background-color: var(--qd-good);
+}
+
+.qotd-feedback {
+    min-height: 1.5em;
+    margin: .75rem 0 0;
+    font-weight: 600;
+}
+
+.qotd-feedback.is-error {
+    color: var(--qd-bad);
+}
+
+.qotd-feedback.is-close {
+    color: var(--qd-warn);
+}
+
+.qotd-feedback.is-solved {
+    color: var(--qd-good);
+}
+
+.qotd-solved {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--qd-good);
+    border-radius: 0 var(--qd-radius) var(--qd-radius) 0;
+    background-color: var(--qd-chip);
+}
+
+.qotd-solved p {
+    margin: 0 0 .5rem;
+}
+
+.qotd-solved-title {
+    font-size: 1.2em;
+    font-weight: 700;
+}
+
+.qotd-solved pre {
+    margin: 0 0 .75rem;
+    padding: .75rem .9rem;
+    overflow-x: auto;
+    border-radius: var(--qd-radius);
+    background-color: var(--qd-code-bg);
+    color: var(--qd-code-ink);
+    font-size: .9rem;
+    white-space: pre-wrap;
+}
+
+.qotd-copied {
+    color: var(--qd-good);
+    font-weight: 700;
+}
+
+/* ---------- Results ---------- */
+
+.qotd-results {
+    margin-top: 1rem;
+}
+
+.qotd-results:empty {
+    display: none;
+}
+
+.qotd-count,
+.qotd-note {
+    margin: 0 0 .4rem;
+    font-size: .9em;
+}
+
+.qotd-note {
+    font-weight: 600;
+}
+
+.qotd-table-scroll {
+    max-height: 26rem;
+    overflow: auto;
+    border: 1px solid var(--qd-line);
+    border-radius: var(--qd-radius);
+}
+
+.qotd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--qd-mono);
+    font-size: .9rem;
+}
+
+.qotd-table th,
+.qotd-table td {
+    padding: .35rem .7rem;
+    border-bottom: 1px solid var(--qd-line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.qotd-table th {
+    position: sticky;
+    top: 0;
+    background-color: var(--qd-code-bg);
+    color: var(--qd-code-ink);
+}
+
+.qotd-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.qotd-null {
+    color: var(--qd-muted);
+    font-style: italic;
+}
+
+/* ---------- The tables ---------- */
+
+/* minmax(0, ...) lets a wide peek scroll inside its box instead of widening the page */
+.qotd-tables {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+}
+
+.qotd-table-info {
+    min-width: 0;
+    padding: .5rem .8rem;
+    border: 1px solid var(--qd-line);
+    border-radius: var(--qd-radius);
+}
+
+.qotd-table-info summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.qotd-table-info[open] summary {
+    margin-bottom: .5rem;
+}
+
+.qotd-table-info p {
+    margin: 0 0 .5rem;
+}
+
+.qotd-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .9rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+    font-size: .9em;
+}
+
+/* ---------- Stats and the archive ---------- */
+
+.qotd-side {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 900px) {
+    .qotd-side {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.qotd-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.qotd-tile p {
+    margin: 0;
+}
+
+.qotd-tile-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.qotd-tile-label {
+    color: var(--qd-muted);
+    font-size: .8em;
+}
+
+.qotd-archive-list {
+    max-height: 17rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.qotd-archive-item {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    padding: .4rem .5rem;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.qotd-archive-item:hover,
+.qotd-archive-item:focus-visible {
+    background-color: var(--qd-chip);
+}
+
+.qotd-archive-item.is-current {
+    background-color: var(--qd-chip);
+    font-weight: 700;
+}
+
+/* A marker for how it went: ✓ solved, ⚑ answer shown, • in progress, ○ not tried */
+.qotd-archive-item::before {
+    flex: none;
+    width: 1.2em;
+    text-align: center;
+}
+
+.qotd-archive-item.is-solved::before {
+    content: "✓";
+    color: var(--qd-good);
+}
+
+.qotd-archive-item.is-gave-up::before {
+    content: "⚑";
+    color: var(--qd-muted);
+}
+
+.qotd-archive-item.is-tried::before {
+    content: "•";
+    color: var(--qd-warn);
+}
+
+.qotd-archive-item.is-new::before {
+    content: "○";
+    color: var(--qd-muted);
+}
+
+.qotd-archive-n {
+    min-width: 2.5em;
+    color: var(--qd-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .qotd-page {
+    --qd-accent: #c4852f;
+    --qd-accent-ink: #1b1613;
+    --qd-muted: var(--cafe-muted);
+    --qd-line: rgba(239, 227, 207, .16);
+    --qd-chip: var(--cafe-surface-raised);
+    --qd-code-bg: #1b1613;
+    --qd-code-ink: var(--cafe-text);
+    --qd-bad: #e58a78;
+    --qd-warn: #e8b04f;
+    --qd-good: #9cc77a;
+}
+
+:where(:root[data-theme="default"]) {
+    .qotd-page h3 {
+        color: var(--cafe-accent);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .qotd-page {
+    --qd-accent: #b3312a;
+    --qd-muted: var(--news-muted);
+    --qd-line: rgba(28, 27, 25, .35);
+    --qd-chip: rgba(28, 27, 25, .06);
+    --qd-code-bg: #ebe4d4;
+    --qd-code-ink: var(--news-ink);
+    --qd-bad: var(--news-red);
+    --qd-warn: #8a6100;
+    --qd-good: #2e6b3a;
+    --qd-radius: 0;
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .qotd-button {
+        border-width: 1px;
+        border-radius: 0;
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .qotd-meta,
+    .qotd-label,
+    .qotd-tile-label,
+    .qotd-table-info summary {
+        font-family: var(--news-sans);
+    }
+
+    .qotd-meta,
+    .qotd-label {
+        font-size: .75rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .qotd-try {
+        border-radius: 0;
+    }
+
+    /* The paper justifies its paragraphs; short lines just get gappy */
+    .qotd-page p {
+        text-align: left;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .qotd-page {
+    --qd-accent: #e4205c;
+    --qd-muted: #5a5a6e;
+    --qd-line: var(--vg-ink);
+    --qd-chip: rgba(29, 29, 43, .07);
+    --qd-code-bg: var(--vg-ink);
+    --qd-code-ink: #e8f6ff;
+    --qd-mono: 'VT323', ui-monospace, monospace;
+    --qd-bad: var(--vg-red);
+    --qd-warn: #e09a00;
+    --qd-good: #2a9d4b;
+    --qd-radius: 0;
+}
+
+:where(:root[data-theme="video-game"]) {
+    .qotd-sql {
+        border-width: 3px;
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    .qotd-table,
+    .qotd-solved pre {
+        font-size: 20px;
+    }
+
+    .qotd-try {
+        border-radius: 0;
+        box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .25);
+    }
+
+    .qotd-tile-value {
+        font-family: var(--vg-pixel-font);
+        font-size: 1.1rem;
+        font-weight: normal;
+        line-height: 1.6;
+    }
+
+    .qotd-primary {
+        background-color: var(--vg-red);
+        color: var(--vg-white);
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .qotd-page {
+    --qd-accent: #ff2a6d;
+    --qd-accent-ink: #120a1c;
+    --qd-muted: #a79fbd;
+    --qd-line: rgba(45, 226, 230, .3);
+    --qd-chip: rgba(45, 226, 230, .07);
+    --qd-code-bg: #0b0612;
+    --qd-code-ink: var(--ud-text);
+    --qd-bad: var(--ud-red);
+    --qd-warn: var(--ud-gold);
+    --qd-good: var(--ud-cyan);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .qotd-sql:focus-visible {
+        box-shadow: 0 0 14px rgba(255, 42, 109, .35);
+    }
+
+    .qotd-primary {
+        box-shadow: 0 0 12px rgba(255, 42, 109, .45);
+    }
+
+    .qotd-try.is-solved {
+        box-shadow: 0 0 8px rgba(45, 226, 230, .7);
+    }
+
+    .qotd-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+}
