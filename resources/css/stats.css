@@ -42,7 +42,14 @@
     background-color: var(--st-highlight);
 }
 
-.stats-nowrap {
+/* "since Oct 31" under a table heading, "out Nov 23" under a game's name */
+.stats-th-note {
+    display: block;
+    color: var(--st-muted);
+    font-size: .8em;
+    font-weight: normal;
+    letter-spacing: normal;
+    text-transform: none;
     white-space: nowrap;
 }
 

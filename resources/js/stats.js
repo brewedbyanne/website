@@ -19,7 +19,7 @@
         home: "Home", experience: "Experience", education: "Education", contact: "Contact Me",
         projects: "Projects (hidden)", games: "Games", books: "Books vs Pages", stats: "This page",
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
-        query: "Query of the Day",
+        query: "Query of the Day", "build-notes": "Build Notes",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
@@ -33,7 +33,7 @@
     // When pages, themes and games went live, so something new with small numbers says so instead
     // of looking unloved. Anything older than the counting needs no date.
     const LAUNCHED = {
-        games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02",
+        games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02", "build-notes": "2026-12-02",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
         terminal: "2026-12-03",
     };
@@ -130,7 +130,8 @@
             `Visits and page views go back to ${monthDay(data.since)}, as far as the server's logs reached when I built this. `,
             e.since
                 ? `Games, themes and the other events come from the beacon, which went live on ${monthDay(e.since)}, ` +
-                `so they only count from then. A game with nothing next to it just hasn't been played since ${monthDay(e.since)}.`
+                "so they only count from then. That's why the games show so few levels even though they've been " +
+                "played for weeks."
                 : "Games, themes and the other events come from the beacon, which only just started counting.");
         note.hidden = false;
     }
@@ -463,21 +464,28 @@
             $("#squash-tiles").hidden = true;
             return;
         }
-        intro.textContent = `Mostly my son, honestly. These count from ${monthDay(e.since)}, when the beacon went live, ` +
-            "not from when each game came out. The furthest level comes from the player's own save, so it can run " +
-            "far ahead of the levels counted here.";
+        // Levels can't be counted from before the beacon (the games never told the server), but every
+        // time a game page was opened is in the logs, so that column goes back as far as they do
+        intro.replaceChildren(
+            h("b", null, `Levels only count from ${monthDay(e.since)}. `),
+            "That's when the games started reporting them, and nothing before that was recorded, so the counts start " +
+            `small. The server's logs do show every time a game was opened, back to ${monthDay(data.since)}, which says ` +
+            "more about how much they get played (mostly by my son, honestly). The furthest level comes from the " +
+            "player's own save, so it can be far ahead of the levels counted.");
+        const opened = data.opened || {};
+        const headingSince = (text, iso) => [text, h("small", { class: "stats-th-note" }, `since ${shortDate(iso)}`)];
         const byGame = Object.fromEntries(e.levels.map((x) => [x.game, x]));
         table.replaceChildren(
             h("thead", null, h("tr", null,
                 h("th", { scope: "col" }, "Game"),
-                h("th", { scope: "col" }, "Out since"),
-                h("th", { scope: "col" }, `Beaten since ${shortDate(e.since)}`),
+                h("th", { scope: "col" }, headingSince("Times opened", data.since)),
+                h("th", { scope: "col" }, headingSince("Levels beaten", e.since)),
                 h("th", { scope: "col" }, "Furthest anyone got"))),
             h("tbody", null, GAMES.map(([key, name, one, more]) => {
                 const x = byGame[key];
                 return h("tr", null,
-                    h("th", { scope: "row" }, name),
-                    h("td", { class: "stats-nowrap" }, shortDate(LAUNCHED[key])),
+                    h("th", { scope: "row" }, name, h("small", { class: "stats-th-note" }, `out ${shortDate(LAUNCHED[key])}`)),
+                    h("td", null, opened[key] ? fmt(opened[key]) : "Not yet"),
                     h("td", null, x ? plural(x.beaten, one, more) : "None yet"),
                     h("td", null, x ? (key === "word-mine" ? plural(x.furthest, "word") : `Level ${fmt(x.furthest)}`) : "None yet"));
             })));

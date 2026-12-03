@@ -58,6 +58,7 @@ PAGES = {
     "/games": "games", "/games.html": "games",
     "/books": "books", "/books.html": "books",
     "/stats": "stats", "/stats.html": "stats",
+    "/build-notes": "build-notes", "/build-notes.html": "build-notes",
     "/make-way.html": "make-way", "/monster-maze.html": "monster-maze",
     "/word-mine.html": "word-mine", "/car-coder.html": "car-coder",
     "/query": "query", "/query.html": "query",
@@ -348,6 +349,13 @@ def summarize(days, now):
             for hour, n in enumerate(day["hours"]):
                 heat[d.weekday()][hour] += n
 
+    # How often each game was opened, over the whole history. The logs go back further than the
+    # beacon, so this shows the play from before the games reported their levels.
+    opened = Counter()
+    for day in days.values():
+        for game in LEVEL_GAMES:
+            opened[game] += day["views"].get(game, 0)
+
     # Events, since the beacon went live
     event_days = sorted(k for k, v in days.items() if has_events(v))
     read, picks, levels = Counter(), Counter(), Counter()
@@ -378,6 +386,7 @@ def summarize(days, now):
         "bots": {"human": human, "bot": bots},
         "probes": ranked(probes),
         "heat": heat,
+        "opened": dict(opened),
         "events": {
             "since": event_days[0] if event_days else None,
             "themesRead": ranked(read),
