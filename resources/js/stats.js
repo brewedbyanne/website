@@ -23,12 +23,20 @@
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
+    // [key, name, one beaten, more than one]
     const GAMES = [
-        ["make-way", "Make Way!", "levels"],
-        ["monster-maze", "Monster Maze", "mazes"],
-        ["word-mine", "Word Mine", "words spelled"],
-        ["car-coder", "Car Coder", "levels"],
+        ["make-way", "Make Way!", "level"],
+        ["monster-maze", "Monster Maze", "maze"],
+        ["word-mine", "Word Mine", "word spelled", "words spelled"],
+        ["car-coder", "Car Coder", "level"],
     ];
+    // When pages, themes and games went live, so something new with small numbers says so instead
+    // of looking unloved. Anything older than the counting needs no date.
+    const LAUNCHED = {
+        games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02",
+        "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
+        terminal: "2026-12-03",
+    };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 
     // Makes an element: h("p", { class: "x" }, "some text", otherElement)
@@ -59,6 +67,16 @@
     const monthDay = (iso) => day(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
     const hourName = (hour) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 
+    // A chart label, plus "since Dec 2" when the thing came out after counting started on `from`
+    function named(key, names, from) {
+        const name = names[key] || key;
+        const launched = LAUNCHED[key];
+        return launched && launched > from ? [name, " ", h("small", { class: "st-bar-new" }, `since ${shortDate(launched)}`)] : name;
+    }
+
+    // The heat map covers 90 days, or all the history there is while that's shorter
+    const heatRange = (data) => (data.daily.length < 90 ? `since ${monthDay(data.daily[0].d)}` : "last 90 days");
+
     // ---------- Loading ----------
 
     // wave.js is deferred, so wait for the page to finish loading before asking it anything
@@ -81,9 +99,12 @@
     function render(data) {
         $("#stats-body").hidden = false;
         renderUpdated(data);
+        renderSince(data);
         renderTiles(data);
         renderDaily(data);
-        renderBars($("#chart-pages"), data.pages.map(([key, n]) => [PAGE_NAMES[key] || key, n]));
+        // Page views cover the last 30 days, so pages newer than that get a date
+        const windowStart = data.daily[Math.max(0, data.daily.length - 30)].d;
+        renderBars($("#chart-pages"), data.pages.map(([key, n]) => [named(key, PAGE_NAMES, windowStart), n]));
         renderBars($("#chart-refs"), data.refs.map(([key, n]) => [REF_NAMES[key] || key, n]));
         renderHeat(data);
         renderThemes(data);
@@ -97,8 +118,21 @@
         const when = new Date(data.generated);
         const time = when.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
         const date = when.toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" });
-        $("#stats-updated").textContent =
-            `Updated every hour, most recently at ${time} Eastern on ${date}. Counting since ${monthDay(data.since)}.`;
+        $("#stats-updated").textContent = `Updated every hour, most recently at ${time} Eastern on ${date}.`;
+    }
+
+    // The two start dates: the server's logs and the beacon
+    function renderSince(data) {
+        const e = data.events;
+        const note = $("#stats-since");
+        note.replaceChildren(
+            h("b", null, "When counting started. "),
+            `Visits and page views go back to ${monthDay(data.since)}, as far as the server's logs reached when I built this. `,
+            e.since
+                ? `Games, themes and the other events come from the beacon, which went live on ${monthDay(e.since)}, ` +
+                `so they only count from then. A game with nothing next to it just hasn't been played since ${monthDay(e.since)}.`
+                : "Games, themes and the other events come from the beacon, which only just started counting.");
+        note.hidden = false;
     }
 
     // ---------- The headline numbers ----------
@@ -195,7 +229,8 @@
         daily = data;
         const days = data.daily;
         $("#daily-note").textContent = days.length > 1
-            ? `${shortDate(days[0].d)} to today. Today's column is still filling up.`
+            ? `${shortDate(days[0].d)} to today` + (days[0].d === data.since ? ", starting from the oldest server log" : "") +
+            ". Today's column is still filling up."
             : "Today so far.";
         drawDaily();
         const redraw = () => {
@@ -320,10 +355,10 @@
     // ---------- Ranked bars ----------
 
     // rows: [[name, value], ...], largest first. show: how to write each value.
-    function renderBars(list, rows, show = fmt) {
+    function renderBars(list, rows, show = fmt, empty = "Nothing yet.") {
         const max = Math.max(1, ...rows.map(([, n]) => n));
         if (!rows.length) {
-            list.replaceChildren(h("li", { class: "stats-muted" }, "Nothing yet."));
+            list.replaceChildren(h("li", { class: "stats-muted" }, empty));
             return;
         }
         list.replaceChildren(...rows.map(([name, n]) =>
@@ -339,6 +374,7 @@
     function renderHeat(data) {
         const grid = $("#chart-heat");
         const heat = data.heat;
+        $("#heat-caption").textContent = `Page views by day and hour, ${heatRange(data)}, in Eastern time (mine).`;
         const max = Math.max(1, ...heat.flat());
         const cells = [];
 
@@ -411,9 +447,10 @@
         intro.textContent = `Since ${monthDay(e.since)}, someone has opened “This site is ugly” ${plural(e.ugly, "time")}. ` +
             (e.ugly ? "Fair." : "Nobody's complained yet.");
         const totalRead = e.themesRead.reduce((sum, [, n]) => sum + n, 0);
-        renderBars($("#chart-themes-read"), e.themesRead.map(([key, n]) => [THEME_NAMES[key] || key, n]),
+        renderBars($("#chart-themes-read"), e.themesRead.map(([key, n]) => [named(key, THEME_NAMES, e.since), n]),
             (n) => `${percent(n, totalRead)}%`);
-        renderBars($("#chart-themes-picked"), e.themePicks.map(([key, n]) => [THEME_NAMES[key] || key, n]));
+        renderBars($("#chart-themes-picked"), e.themePicks.map(([key, n]) => [named(key, THEME_NAMES, e.since), n]),
+            fmt, `Nobody has switched themes since ${monthDay(e.since)}.`);
     }
 
     function renderGames(data) {
@@ -426,27 +463,32 @@
             $("#squash-tiles").hidden = true;
             return;
         }
-        intro.textContent = `Mostly my son, honestly. Since ${monthDay(e.since)}:`;
+        intro.textContent = `Mostly my son, honestly. These count from ${monthDay(e.since)}, when the beacon went live, ` +
+            "not from when each game came out. The furthest level comes from the player's own save, so it can run " +
+            "far ahead of the levels counted here.";
         const byGame = Object.fromEntries(e.levels.map((x) => [x.game, x]));
         table.replaceChildren(
             h("thead", null, h("tr", null,
                 h("th", { scope: "col" }, "Game"),
-                h("th", { scope: "col" }, "Beaten"),
+                h("th", { scope: "col" }, "Out since"),
+                h("th", { scope: "col" }, `Beaten since ${shortDate(e.since)}`),
                 h("th", { scope: "col" }, "Furthest anyone got"))),
-            h("tbody", null, GAMES.map(([key, name, unit]) => {
+            h("tbody", null, GAMES.map(([key, name, one, more]) => {
                 const x = byGame[key];
                 return h("tr", null,
                     h("th", { scope: "row" }, name),
-                    h("td", null, x ? `${fmt(x.beaten)} ${unit}` : "None yet"),
+                    h("td", { class: "stats-nowrap" }, shortDate(LAUNCHED[key])),
+                    h("td", null, x ? plural(x.beaten, one, more) : "None yet"),
                     h("td", null, x ? (key === "word-mine" ? plural(x.furthest, "word") : `Level ${fmt(x.furthest)}`) : "None yet"));
             })));
 
+        const since = `Since ${shortDate(e.since)}`;
         const s = e.squash;
         $("#squash-tiles").replaceChildren(
-            tile("Squash the Bugs rounds", fmt(s.rounds), null),
-            tile("High score", s.rounds ? fmt(s.best) : "None yet", s.rounds ? "Beat it on the Games page" : null),
+            tile("Squash the Bugs rounds", fmt(s.rounds), since),
+            tile("High score", s.rounds ? fmt(s.best) : "None yet", s.rounds ? "Beat it on the Games page" : since),
             tile("Average score", s.rounds ? String(s.average) : "None yet", null),
-            tile("Goodreads exports compared", fmt(e.books), "On the books page"),
+            tile("Goodreads exports compared", fmt(e.books), `On the books page. ${since}`),
         );
     }
 
@@ -504,6 +546,7 @@
                     h("td", null, fmt(x.views))))));
 
         const hours = Array.from({ length: 24 }, (_, hour) => hour);
+        $("#hours-caption").textContent = `Page views by weekday and hour (Eastern), ${heatRange(data)}`;
         $("#hours-table").replaceChildren(
             h("thead", null, h("tr", null,
                 h("th", { scope: "col" }, "Day"),

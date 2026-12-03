@@ -35,6 +35,26 @@
     color: var(--st-muted);
 }
 
+/* When counting started: set apart, so nobody reads a new game's zero as nobody liking it */
+.stats-since {
+    padding: .6rem .9rem;
+    border-left: 4px solid var(--st-accent);
+    background-color: var(--st-highlight);
+}
+
+.stats-nowrap {
+    white-space: nowrap;
+}
+
+/* "since Dec 2" after a chart label */
+.st-bar-new {
+    display: inline-block;
+    margin-left: .15em;
+    color: var(--st-muted);
+    font-size: .8em;
+    white-space: nowrap;
+}
+
 .stats-page section h3 {
     margin-bottom: 1rem;
 }

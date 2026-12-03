@@ -43,6 +43,8 @@
                 here comes from the server's own logs and a tiny beacon made for this site. No Google Analytics and no
                 cookies.</p>
             <p class='stats-muted' id='stats-updated'>Loading the latest numbers&hellip;</p>
+            <!-- When each kind of number started counting, so a game nobody's played yet isn't a mystery -->
+            <p class='stats-since' id='stats-since' hidden></p>
         </div>
 
         <!-- Filled in by stats.js from resources/data/stats.json -->
@@ -81,7 +83,7 @@
 
             <section class='container'>
                 <h3>When people visit</h3>
-                <p class='stats-muted'>Page views by day and hour, last 90 days, in Eastern time (mine).</p>
+                <p class='stats-muted' id='heat-caption'>Page views by day and hour, last 90 days, in Eastern time (mine).</p>
                 <div class='st-heat-wrap'>
                     <div class='st-heat' id='chart-heat'></div>
                 </div>
@@ -185,7 +187,7 @@
                     <div class='stats-table-scroll'>
                         <table class='stats-table' id='daily-table'></table>
                     </div>
-                    <h4>Page views by weekday and hour (Eastern), last 90 days</h4>
+                    <h4 id='hours-caption'>Page views by weekday and hour (Eastern), last 90 days</h4>
                     <div class='stats-table-scroll'>
                         <table class='stats-table stats-hours' id='hours-table'></table>
                     </div>
