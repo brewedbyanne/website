@@ -5,6 +5,15 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Three years as a full stack engineer at MNTN, earlier roles at Haven and SiteCompli, and the supply chain career I left for computer science.">
+    <!-- What a link to this page shows when it's shared (LinkedIn, Slack, texts) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Anne Whitman">
+    <meta property="og:title" content="Anne Whitman: Work Experience">
+    <meta property="og:description" content="Three years as a full stack engineer at MNTN, earlier roles at Haven and SiteCompli, and the supply chain career I left for computer science.">
+    <meta property="og:url" content="https://annelwhitman.com/experience.html">
+    <meta property="og:image" content="https://annelwhitman.com/resources/img/anne.jpg">
+    <meta property="og:image:alt" content="Anne smiling into the camera.">
 
     <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
          is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
@@ -25,7 +34,7 @@
         href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
         rel="stylesheet">
 
-    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/main.css?v=3'>
     <link rel='stylesheet' href='resources/css/themes.css'>
 
     <title>Anne Whitman - Work</title>
@@ -35,10 +44,17 @@
     <nav id='navbar'></nav>
     <main>
         <h1 class='page-title'>Work Experience</h1>
+        <div class='container experience-intro'>
+            <p>I came to software the long way. My first career was supply chain planning: forecasts for pet
+                supplies, USB drives and paint, built in ever-bigger spreadsheets and Access databases. That turned
+                out to be programming in disguise, and when the IT team I worked with told me so, I went back to
+                school for computer science. I've been a full stack engineer since 2018.</p>
+        </div>
         <div class='container'>
             <article class='job'>
                 <h2><a href='https://mountain.com/' target='_blank'><b>MNTN</b>
-                        <br> <i>QuickFrame</i></a> <br> Senior Software Engineer </h2>
+                        <br> <i>QuickFrame</i></a> <br> Senior Full Stack Engineer
+                    <span class='job-when'>September 2023 – now</span></h2>
                 <p>I joined MNTN to work on QuickFrame, its video ad platform. For my first two and a half years I
                     worked entirely on the front end of QuickFrame Marketplace, building the parts our customers saw
                     and clicked through every day, until the marketplace was retired.</p>
@@ -48,121 +64,98 @@
                 <p>I started on QuickFrame AI by building the coded versions of our design system's components, then
                     spent a stretch on analytics, working out what people across the company would want to know and
                     tracking it before they asked. These days I'm on growth: landing-page experiments, a smoother
-                    sign-in and making sure the ad platforms hear about every conversion.</p>
+                    sign-in and making sure the ad platforms hear about every conversion. Along the way I've built:</p>
+                <ul>
+                    <li>Purchase and conversion tracking in GA4 and Google Tag Manager, with ad click IDs carried
+                        through signup and billing so the ad platforms get credit for the customers they bring in</li>
+                    <li>Our Mixpanel rollout, with the history brought over from Segment and Datadog so the charts
+                        didn't start from zero</li>
+                    <li>Datadog dashboards for the signup funnel and subscriptions, plus monitors and invoice checks
+                        for the AI vendors the product depends on</li>
+                    <li>Attribution for lifecycle emails, so we can tell which nurture and win-back campaigns
+                        actually bring people back</li>
+                </ul>
+                <p>The longer version, with the why behind each, is in my <a href='build-notes.html'>Build
+                        Notes</a>.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><b>Haven Technologies</b> <br> Full Stack Software Engineer </h2>
+                <h2><b>Haven Technologies</b> <br> Full Stack Developer
+                    <span class='job-when'>February – August 2023</span></h2>
                 <p>Haven Technologies built software that let people sign up for life insurance entirely online. I
                     worked on both sides of it, in Angular on the front end and Node on the back end.</p>
+                <p>Mostly I paid down tech debt while learning the codebase: I upgraded the team's code to work with
+                    newer versions of its libraries, raised test coverage from 50% to 63% and became the team's
+                    resident bug crusher.</p>
                 <p>Unfortunately the product didn't take off, and a few months after I joined, my role was eliminated
                     in a layoff that cut 90% of the engineering department.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='http://sitecompli.com/'
-                        target='_blank'><b>SiteCompli</b>
-                        <br> <i>Tech Department</i></a> <br> Full Stack Engineer </h2>
-                <p> During my time with SiteCompli, I worked heavily in PHP (web, ajax, server
-                    side scripts), MySQL, HTML/CSS/jQuery, and React.js building and maintaining web pages, scripts
-                    and reporting/analytic tools.</p>
-                <p> I became quite skilled in git (command line), JIRA and Confluence.
-                    I also worked heavily in Agile / Scrum, served as ScrumMaster for my active scrum team, and became
-                    <a href="https://www.credly.com/badges/0ae817cd-8f50-489b-8e02-25ece73cb3e2" target="_blank">
-                        PSM I certified</a>.
-                </p>
+                <h2><a href='https://sitecompli.com/' target='_blank'><b>SiteCompli</b>
+                        <br> <i>Tech Department</i></a> <br> Full Stack Engineer
+                    <span class='job-when'>April 2018 – February 2023</span></h2>
+                <p>My first full-time engineering job, and nearly five years of it. I worked on every layer of the
+                    product: SQL queries, PHP endpoints and the cron scripts behind them, and front ends in React or
+                    plain HTML, CSS and jQuery, plus the reporting tools the rest of the company ran on.</p>
+                <p>I was the Scrum Master for my team (and earned my Professional Scrum Master certification), and I
+                    became the go-between for engineering and customer success, making sure customers' problems
+                    reached the people who could fix them and the fixes made it back out.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='http://docs.rutgers.edu/' target='_blank'><b>Rutgers
-                            University</b> <br> <i>Information Technology at Continuing Studies</i></a> <br> Student
-                    Application Developer</h2>
-                <p>I was hired into this student position at Rutgers University in November of
-                    2017. In this position, I was assigned to a few different projects. The first project I was given
-                    was the web moderation for a mobile app for a teacher's conference.
-                    <!-- Projects page is hidden until it's redone. When it's back, replace the period above with:
-                    (more information in my <a href='projects.html'>projects</a> page.) -->
-                    This was a project that needed to be coded in pure HTML
-                    and Javascript using Firebase as the database.
-                </p>
-                <p>Other projects I was assigned to were programmed in PHP using Laravel Frameworks
-                    and SQL. These projects were developed in a virtual machine Ubuntu server environment.</p>
-                <p>In addition to these new apps that I was assigned, I also helped maintain
-                    existing apps after a member of the department left the organization. These legacy apps were
-                    programmed in JSP using Apache Tomcat for deployment and SQL for database access in a Ubuntu server
-                    virtual machine environment as well.</p>
+                <h2><b>Rutgers University</b> <br> <i>Information Technology at Continuing Studies</i> <br>
+                    Student Application Developer
+                    <span class='job-when'>November 2017 – April 2018</span></h2>
+                <p>While I finished my degree, I built and maintained small apps for the university's continuing
+                    studies department: the web side of a mobile app for a teachers' conference (plain HTML and
+                    JavaScript, with Firebase as the database), new apps in PHP and Laravel, and the older JSP apps
+                    I inherited when a teammate left.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='http://www.primarysys.com/' target='_blank'><b>Primary
-                            Systems Inc.</b> <br> <i>Information Technology</i></a><br> Python/Web Programmer Intern</h2>
-                <p>This was a nine-week internship working in Ignition by Inductive Automation. The
-                    purpose of this internship was to design and maintain inventory and vendor screens for the company's
-                    internal system. Ignition has a drag and drop interface, but Python was heavily used for scripts to
-                    program what happened when buttons were pressed or drop down menus were changed (similar to how
-                    Javascript is used on web pages). SQL was used for database connections.</p>
-                <p>All of the work assigned during my internship was deployed without issue.</p>
+                <h2><a href='https://www.primarysys.com/' target='_blank'><b>Primary Systems Inc.</b>
+                        <br> <i>Information Technology</i></a> <br> Python/Web Programmer Intern
+                    <span class='job-when'>Summer 2017</span></h2>
+                <p>A nine-week internship building inventory and vendor screens for the company's internal system in
+                    Ignition, a drag-and-drop tool where Python scripts decide what every button and menu does.
+                    Everything I built went live without a hitch.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='https://www.benjaminmoore.com/en-us'
-                        target='_blank'><b>Benjamin Moore & Co.</b> <br> <i>Strategic Planning Department</i></a> <br>
-                    Access Database Intern</h2>
-                <p>Separate from my role as Demand Planner at Benjamin Moore (more on that below),
-                    I also completed an internship in my sophomore year. The sole purpose of this internship was to
-                    upgrade the company's Microsoft Access databases from 1993 version of MS Access to the 2007 version.
-                </p>
-                <p>The databases that were being used before my intership wouldn't even open in 2007 MS Access, so I
-                    designed each database from scratch using SQL as necessary to reconstruct tables, queries and macros
-                    to produce identical outputs.</p>
+                <h2><a href='https://www.benjaminmoore.com/en-us' target='_blank'><b>Benjamin Moore & Co.</b>
+                        <br> <i>Strategic Planning Department</i></a> <br> Demand Planner and Access Database Admin
+                    <span class='job-when'>October 2014 – April 2017</span></h2>
+                <p>I started as a demand planner, forecasting how many gallons of paint we'd sell over the next 12
+                    months and project managing every new product launch.</p>
+                <p>An internship during my sophomore year turned into a new job. The department's Microsoft Access
+                    databases were so old they wouldn't open in the current version, so I rebuilt every table, query
+                    and macro until the outputs matched. When the company moved to SAP, redesigning those databases
+                    (some with nearly 500 tables and queries) became my full-time role. Along the way I cut their run
+                    times by more than 90%.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='https://www.benjaminmoore.com/en-us'
-                        target='_blank'><b>Benjamin Moore & Co.</b> <br> <i>Strategic Planning Department</i></a> <br>
-                    Demand Planner</h2>
-                <p>I started in this role simply as a Demand Planner/Project Manager. My daily
-                    duties included forecasting how many gallons of paint we would sell over a 12 month forecast
-                    horizon, and project managing all new product commercialization. </p>
-                <p>After completing my internship (more on that above) with Benjamin Moore, I
-                    transitioned to more of an Access "DB Admin" for the department. The company was transitioning into
-                    SAP and there were massive changes with the data, so the Access databases also had to change. This
-                    became my full time position: redesigning all of the tables, queries and macros to conform with the
-                    new program (SAP) requirements. Then when the system went live I continued troubleshooting issues
-                    that came up across all of the department databases.</p>
-                <p>Although MS Access is widely considered to not be a 'real' database in terms of
-                    programming, these were very complex databases that had almost 500 tables and queries each. Some
-                    queries nested down deeply into further queries as well, so troubleshooting the databases was
-                    something that only someone with a programmer's knowledge could accomplish.</p>
+                <h2><a href='https://www.pny.com' target='_blank'><b>PNY Technologies</b> <br> <i>Planning
+                            Department</i></a> <br> Supply Planner
+                    <span class='job-when'>July 2013 – October 2014</span></h2>
+                <p>Forecasting and planning production of USB drives over a 12-month horizon. I was also the
+                    planning team's go-between with the software developers, and I built spreadsheet templates to
+                    tide the department over while new systems were on the way.</p>
             </article>
             <hr>
             <article class='job'>
-                <h2><a href='https://www.pny.com' target='_blank'><b>PNY
-                            Technologies</b> <br> <i> Planning Department</i></a> <br> Supply Planner</h2>
-                <p>This role was a pure supply/demand planning role. I spent most of my time
-                    putting together a manual forecast (over a 12 month horizon) and planning production of USB drives.
-                </p>
-            </article>
-            <hr>
-            <article class='job'>
-                <h2><a href='https://www.hartz.com/' target='_blank'><b>Hartz
-                            Mountain Corporation</b> <br> <i> Planning Department</i></a> <br> Supply Chain Analyst</h2>
-                <p>As Supply Chain Analyst I created, maintained, and distributed many spreadsheet
-                    forecasting tools used daily by the Supply Planners. This was my first taste of what programming
-                    might be like. All of my spreadsheets included many functions, most of which were nested (like
-                    nested if-statements, counting the number of products that had a length of more than 10 characters,
-                    or parsing through part numbers looking for specific characters to determine which division it
-                    belonged to.)</p>
-                <p>During my time in this role, the company upgraded their system to use Oralce
-                    MRP. This mostly affected the planning department, and because I was more 'tech-savvy' than anyone
-                    else in the department, I was thrown into the requirements meetings. The IT department quickly made
-                    me the project manager for the project. It was my job to make sure all of the tasks were being
-                    completed on time. It was also my job to come up with all of the unit tests and do all of the
-                    preliminary review/testing of the program components before the rest of the department saw it.</p>
-                <p>After Oracle MRP was successfully implemented, the IT department made me project
-                    manager on a few other smaller implementations which were also implemented successfully. It was at
-                    the encouragement of the people I worked with in the IT department that I decided to go back to
-                    school for a degree in Computer Science.</p>
+                <h2><a href='https://www.hartz.com/' target='_blank'><b>Hartz Mountain Corporation</b> <br>
+                        <i>Planning Department</i></a> <br> Supply Chain Analyst and Implementation Project Manager
+                    <span class='job-when'>June 2010 – June 2013</span></h2>
+                <p>My first taste of programming, though I didn't know it yet. I built the spreadsheet forecasting
+                    tools the supply planners used every day, full of nested formulas that parsed part numbers and
+                    sorted products into divisions.</p>
+                <p>When the company moved to Oracle MRP, I was the most tech-savvy person in planning, so I ended up
+                    in the requirements meetings, then managing the project: keeping everyone on schedule, writing the
+                    test cases and testing every piece before the department saw it. I led an iSupplier rollout
+                    after that, and it was the IT team who encouraged me to go back to school for computer
+                    science.</p>
             </article>
         </div>
     </main>

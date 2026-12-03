@@ -446,6 +446,24 @@
         color: var(--ud-gold);
     }
 
+    /* Around the Site: neon outlines that glow when you get close */
+    .site-tour a,
+    .site-tour button {
+        border-color: rgba(255, 42, 109, .45);
+        background-color: rgba(14, 6, 24, .6);
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .site-tour a:hover,
+    .site-tour button:hover {
+        border-color: var(--ud-cyan);
+        box-shadow: 0 0 14px rgba(45, 226, 230, .35);
+    }
+
+    .site-tour b {
+        color: var(--ud-cyan);
+    }
+
     .contact-links a {
         font-size: 1.1rem;
     }

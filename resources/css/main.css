@@ -99,6 +99,64 @@ button {
     display: none;
 }
 
+/* The home page's Around the Site: a tile for each of the other pages. The last tile is a
+   button that switches to the next theme. Each theme restyles the tiles to match. */
+.site-tour {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 600px) {
+    .site-tour {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .site-tour {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.site-tour a,
+.site-tour button {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: .9rem 1rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: .5rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.site-tour b {
+    display: block;
+    margin-bottom: .25rem;
+}
+
+.site-tour span {
+    display: block;
+    font-size: .95rem;
+}
+
+.site-tour a:hover b,
+.site-tour button:hover b {
+    text-decoration: underline;
+}
+
+/* Under About Me and What I Do, across the whole width */
+#around {
+    grid-column: 1 / -1;
+}
+
 /* ---------- Page layout ---------- */
 
 .container {
@@ -347,6 +405,21 @@ button {
     font-weight: 400;
 }
 
+/* Certifications use the school layout, with a big text mark where a school has its logo */
+.cert-mark {
+    display: grid;
+    place-items: center;
+    min-height: 7rem;
+    margin: 0;
+    padding: 1rem;
+    border: 2px solid currentColor;
+    border-radius: .5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-align: center;
+}
+
 /* ---------- Experience page ---------- */
 
 .job h2 {
@@ -358,7 +431,31 @@ button {
     text-align: justify;
 }
 
+/* When each job was: the last line of its heading */
+.job-when {
+    display: block;
+    margin-top: .25rem;
+    font-size: .85em;
+    font-weight: 400;
+    letter-spacing: .03em;
+    opacity: .8;
+}
+
+.job ul {
+    padding-left: 1.25rem;
+}
+
+.job li {
+    margin-bottom: .4rem;
+}
+
 /* ---------- Contact page ---------- */
+
+.contact-intro {
+    max-width: 40rem;
+    margin: 0 auto 1rem;
+    text-align: center;
+}
 
 .contact-links {
     display: grid;

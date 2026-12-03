@@ -269,7 +269,8 @@
     }
 
     #about-me,
-    #skills {
+    #skills,
+    #around {
         padding: 2rem 2.25rem;
         border: 1px solid var(--cafe-line);
         border-radius: 18px;
@@ -285,6 +286,34 @@
         margin-bottom: .6rem;
     }
 
+    /* Around the Site: raised tiles that lift a little on hover */
+    .site-tour a,
+    .site-tour button {
+        border-color: var(--cafe-line);
+        border-radius: 12px;
+        background-color: var(--cafe-surface-raised);
+        transition: border-color .2s, transform .2s;
+    }
+
+    .site-tour a:hover,
+    .site-tour button:hover {
+        border-color: var(--cafe-accent);
+        transform: translateY(-2px);
+    }
+
+    .site-tour a:hover b,
+    .site-tour button:hover b {
+        text-decoration: none;
+    }
+
+    .site-tour b {
+        color: var(--cafe-accent);
+    }
+
+    .site-tour span {
+        color: var(--cafe-muted);
+    }
+
     .noShowLink,
     .noShowLink:hover,
     .noShowLink:visited {
@@ -294,7 +323,8 @@
 
     /* ---------- Experience: a timeline ---------- */
 
-    .container:has(> .job) {
+    .container:has(> .job),
+    .experience-intro {
         max-width: 880px;
     }
 
@@ -401,6 +431,14 @@
 
     .school i {
         color: var(--cafe-muted);
+    }
+
+    /* A certification's mark sits on the same cream tile as a school's logo */
+    .cert-mark {
+        border: 0;
+        border-radius: 14px;
+        background-color: #f6efe3;
+        color: var(--cafe-bg);
     }
 
     /* ---------- Contact ---------- */
@@ -543,7 +581,8 @@
         }
 
         #about-me,
-        #skills {
+        #skills,
+        #around {
             padding: 1.5rem 1.25rem;
         }
 

@@ -394,6 +394,32 @@
     }
 
     /* Same green phosphor as the photos, so the light glyphs still stand out on their circles */
+    /* Around the Site: a directory listing */
+    .site-tour a,
+    .site-tour button {
+        border: 1px dashed var(--term-line);
+        border-radius: 0;
+    }
+
+    .site-tour a:hover,
+    .site-tour button:hover {
+        background-color: var(--term-panel);
+    }
+
+    .site-tour b {
+        color: var(--term-bright);
+    }
+
+    .site-tour b::before {
+        content: "./" / "";
+        color: var(--term-dim);
+    }
+
+    .job-when {
+        color: var(--term-amber);
+        opacity: 1;
+    }
+
     .contact-links img {
         margin-right: 12px;
         filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(.85) contrast(1.25);

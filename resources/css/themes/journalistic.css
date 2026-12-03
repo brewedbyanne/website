@@ -309,6 +309,29 @@
         margin-top: 0;
     }
 
+    /* Around the Site: a row of short items under a rule, like a newspaper's "inside" box */
+    #around {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--news-rule);
+    }
+
+    .site-tour a,
+    .site-tour button {
+        padding: .75rem 0 0;
+        border: 0;
+        border-top: 1px solid var(--news-rule);
+        border-radius: 0;
+    }
+
+    .site-tour b {
+        font-family: var(--news-serif);
+        font-size: 1.15rem;
+    }
+
+    .site-tour span {
+        color: var(--news-muted);
+    }
+
     /* The Toolbox (the last group) is a list of names, which spreads out badly when justified */
     #skills .game-accordion-panel > div:last-child p {
         margin-bottom: .5rem;

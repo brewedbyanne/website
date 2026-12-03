@@ -483,7 +483,8 @@
     }
 
     #about-me,
-    #skills {
+    #skills,
+    #around {
         margin-bottom: 2.5rem;
         padding: 1.5rem 2rem;
         background-color: var(--vg-white);
@@ -513,6 +514,28 @@
 
     .hide-game-panel {
         display: none;
+    }
+
+    /* Around the Site: chunky blocks that light up like a ? block */
+    .site-tour a,
+    .site-tour button {
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+        background-color: var(--vg-white);
+        color: var(--vg-ink);
+    }
+
+    .site-tour a:hover,
+    .site-tour button:hover {
+        background-color: var(--vg-yellow);
+    }
+
+    .site-tour b {
+        margin-bottom: .5rem;
+        font-family: var(--vg-pixel-font);
+        font-size: .75rem;
+        font-weight: normal;
+        line-height: 1.6;
     }
 
     /* The home page's Play Games button; base CSS hides it in every other theme */
@@ -703,7 +726,8 @@
         }
 
         #about-me,
-        #skills {
+        #skills,
+        #around {
             padding: 1.25rem;
         }
 

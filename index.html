@@ -5,6 +5,15 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="I'm a senior full stack engineer working on growth at MNTN. This is my corner of the internet: work, books, a daily SQL puzzle and games I made for my son.">
+    <!-- What a link to this page shows when it's shared (LinkedIn, Slack, texts) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Anne Whitman">
+    <meta property="og:title" content="Anne Whitman, Senior Full Stack Engineer">
+    <meta property="og:description" content="I'm a senior full stack engineer working on growth at MNTN. This is my corner of the internet: work, books, a daily SQL puzzle and games I made for my son.">
+    <meta property="og:url" content="https://annelwhitman.com/">
+    <meta property="og:image" content="https://annelwhitman.com/resources/img/anne.jpg">
+    <meta property="og:image:alt" content="Anne smiling into the camera.">
 
     <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
          is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
@@ -25,7 +34,7 @@
         href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
         rel="stylesheet">
 
-    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/main.css?v=3'>
     <link rel='stylesheet' href='resources/css/themes.css'>
 
     <title>Anne Whitman - Home</title>
@@ -36,14 +45,10 @@
 
     <main class='personal-info container'>
 
-        <!-- todo: mobile looks weird, need flex-flow column and different margins probably -->
         <header id='site-header'>
             <div class='picContainer'>
-                <!-- <figure> -->
                 <img id='me' class='profilePic' src='resources/img/anne.jpg' alt='Me smiling into the camera.'>
                 <img id='us' class='profilePic hidden' src='resources/img/curious.jpg' alt='Me peering over the edge of a cliff.'>
-                <!-- <figcaption>Getting naturey.</figcaption> -->
-                <!-- </figure> -->
             </div>
 
             <div class='nameContainer'>
@@ -61,28 +66,12 @@
 
         <hr />
 
-        <!-- 
-            Todo: hide for now, fill in with temporary text with short bio 
-            Story Time
-
-            <div class = 'col-lg text-center font-weight-light px-1 story-container'>
-                <div class="story-text-container">
-                <p> Would you like to hear a story? </p>
-                </div>
-                <div class="story-button-container">
-                <button id="story-time-button">Tell Me A Story</button>
-                </div>
-            </div>
-        -->
-
         <div class="my-info">
             <div id="about-me">
                 <h3 class="game-accordion"> About Me </h3>
                 <div class="game-accordion-panel">
                     <p>
                         Software Developer (by trade). Mom (around the clock). Book Worm (by bedtime Kindle, in dark mode).
-                        <!-- <a href="#" class="noShowLink" data-bs-toggle="modal" data-bs-target="#videoModal">Grammar
-                        Snob.</a> -->
                         <a href="https://www.youtube.com/watch?v=8Gv0H-vPoDc" target="_blank" class="noShowLink">Grammar
                             Snob (by genetics).</a>
                         Craft Beer Enthusiast (by weekend). Harry Potter Nerd (for life). Caffeine
@@ -105,7 +94,7 @@
                     <div>
                         <h5>Front End and Back End</h5>
                         <p>I build both the screens people click around in and the services behind them, mostly
-                            with React, Next.js and Node.</p>
+                            in TypeScript with React, Next.js and Node.</p>
                     </div>
                     <div>
                         <h5>Growth and Analytics</h5>
@@ -119,40 +108,45 @@
                         <p>These days I work alongside Claude to get from idea to working code quickly, which leaves
                             more of my time for the parts that need a person: deciding what to build and why.</p>
                     </div>
-                    <div>
+                    <!-- Keep the Toolbox last: the Journalistic theme styles the last group as a list of names -->
+                    <div class='toolbox'>
                         <h5>Toolbox</h5>
-                        <p>React • Next.js • Node • JavaScript • HTML • CSS • Git • Claude</p>
-                        <p>Datadog • Mixpanel • Segment</p>
-                        <p>IntelliJ • Docker • macOS • Linux/Ubuntu • Virtual Machines</p>
-                        <p>jQuery • Bootstrap • HandleBars.js</p>
-                        <p>PHP • MySQL • Laravel • Java • C • Python • JSP • Firebase • Eclipse</p>
+                        <p><b>Every day:</b> TypeScript • JavaScript • React • Next.js • Node • PostgreSQL • Prisma •
+                            Tailwind • HTML • CSS</p>
+                        <p><b>Testing and tools:</b> Vitest • Playwright • Storybook • Git • Docker • Linux • Jira •
+                            Confluence • Claude</p>
+                        <p><b>Growth and analytics:</b> GA4 • Google Tag Manager • Mixpanel • Segment • Datadog</p>
+                        <p><b>Earlier work:</b> Angular • PHP • Laravel • MySQL • Java • Python • C • JSP • jQuery •
+                            Bootstrap • Handlebars • Firebase</p>
                     </div>
                 </div>
             </div>
 
             <hr />
-        </div>
 
-        <!-- Add some game stuff here -->
-
-        <!-- Dynamic die roller -->
-
-        <!-- Rock Paper Scissors Lizard Spock -->
-
-        <!-- Flashcard-like game with Q & A about me -->
-
-        <!--
-            Todo: hide for now - move to some sort of tools links later
-            Simple Color Tester
-
-            <div class="row px-3 mx-auto">
-            <div class = 'col-lg px-3 text-center font-weight-light'>
-                <div class="hex-square-container">
-                <div class="hex-square"></div>
-                <input id="hex-code-input" type="text" placeholder="#FFFFFF"/>
+            <!-- Everything else on the site, so the home page leads somewhere -->
+            <div id="around">
+                <h3 class="game-accordion"> Around the Site </h3>
+                <div class='game-accordion-panel'>
+                    <ul class='site-tour'>
+                        <li><a href='build-notes.html'><b>Build Notes</b>
+                            <span>What I've built at work and at home, snags included.</span></a></li>
+                        <li><a href='query.html'><b>Query of the Day</b>
+                            <span>A daily SQL puzzle about a made-up café. Sunday's a mystery.</span></a></li>
+                        <li><a href='books.html'><b>Books vs Pages</b>
+                            <span>My reading, year by year. Drop in your Goodreads export to compare.</span></a></li>
+                        <li><a href='stats.html'><b>Stats</b>
+                            <span>This site's own analytics, from its server logs and a tiny beacon.</span></a></li>
+                        <li><a href='games.html'><b>Games</b>
+                            <span>Puzzles I made for my son. Grown-ups are welcome too.</span></a></li>
+                        <li><button type='button' class='site-tour-themes'><b>Five Looks</b>
+                            <span>Think this site is ugly? Click here for the next of its five looks, terminal included.</span></button></li>
+                    </ul>
                 </div>
             </div>
-        -->
+
+            <hr />
+        </div>
 
     </main>
 
@@ -165,6 +159,17 @@
     <script src="resources/js/functions.js?v=2"></script>
     <!-- The Terminal theme's command prompt (hidden in the other themes) -->
     <script src="resources/js/terminal.js"></script>
+    <script>
+        // Around the Site's "Five Looks" switches to the next theme by pressing its button in the menu
+        // (theme.js saves the choice right away but repaints a frame later, so read the saved one)
+        document.querySelector('.site-tour-themes').addEventListener('click', function () {
+            var current = document.documentElement.dataset.theme;
+            try { current = localStorage.getItem('theme') || current; } catch (e) { }
+            var buttons = Array.from(document.querySelectorAll('[data-set-theme]'));
+            var at = buttons.findIndex(function (b) { return b.dataset.setTheme === current; });
+            if (buttons.length) buttons[(at + 1) % buttons.length].click();
+        });
+    </script>
 </body>
 
 </html>
