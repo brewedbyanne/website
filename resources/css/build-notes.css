@@ -611,3 +611,49 @@
         font-family: 'Fraunces', serif;
     }
 }
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .notes-page {
+    --bn-accent: #19a957;
+    --bn-muted: var(--term-dim);
+    --bn-line: var(--term-line);
+    --bn-axis: var(--term-line);
+    --bn-chip-bg: rgba(77, 255, 143, .07);
+    --bn-tip-bg: #030704;
+    --bn-tip-ink: var(--term-text);
+    --bn-tip-border: var(--term-bright);
+    --bn-radius: 0;
+}
+
+:where(:root[data-theme="terminal"]) {
+    .notes-toc a,
+    .note-tags li {
+        border-radius: 0;
+        text-decoration: none;
+    }
+
+    .notes-toc a:hover,
+    .notes-toc a:focus-visible {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .note-label,
+    .notes-tile-label {
+        color: var(--term-amber);
+    }
+
+    .notes-tile-label {
+        text-transform: lowercase;
+    }
+
+    .notes-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+
+    .note-crunched-title {
+        color: var(--term-bright);
+    }
+}

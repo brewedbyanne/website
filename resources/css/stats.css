@@ -731,3 +731,52 @@
         border-color: rgba(45, 226, 230, .35);
     }
 }
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .stats-page {
+    --st-accent: #19a957;
+    --st-surface: var(--term-panel);
+    --st-muted: var(--term-dim);
+    --st-grid: rgba(77, 255, 143, .1);
+    --st-axis: var(--term-line);
+    --st-highlight: rgba(77, 255, 143, .07);
+    --st-tip-bg: #030704;
+    --st-tip-ink: var(--term-text);
+    --st-tip-border: var(--term-bright);
+    --st-radius: 0;
+    --st-radius-px: 0px;
+    --st-chart-font: var(--term-font);
+    --st-chart-size: .78rem;
+    --st-arrow: var(--term-dim);
+}
+
+:where(:root[data-theme="terminal"]) {
+    .stats-button {
+        border-width: 1px;
+        border-radius: 0;
+        color: var(--term-bright);
+    }
+
+    .stats-button:hover {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .stats-tile-label {
+        color: var(--term-dim);
+        text-transform: lowercase;
+    }
+
+    .stats-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+
+    .st-tip,
+    .st-cell,
+    .st-heat-ramp,
+    .st-pipeline li {
+        border-radius: 0;
+    }
+}

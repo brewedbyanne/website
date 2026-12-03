@@ -581,3 +581,36 @@
         font-family: 'Fraunces', serif;
     }
 }
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .qotd-page {
+    --qd-accent: var(--term-bright);
+    --qd-accent-ink: var(--term-bg);
+    --qd-muted: var(--term-dim);
+    --qd-line: var(--term-line);
+    --qd-chip: rgba(77, 255, 143, .07);
+    --qd-code-bg: #030704;
+    --qd-code-ink: var(--term-bright);
+    --qd-mono: var(--term-font);
+    --qd-bad: #ff6b5e;
+    --qd-warn: var(--term-amber);
+    --qd-good: var(--term-bright);
+    --qd-radius: 0;
+}
+
+:where(:root[data-theme="terminal"]) {
+    .qotd-button {
+        border-width: 1px;
+        border-radius: 0;
+    }
+
+    .qotd-try {
+        border-radius: 0;
+    }
+
+    .qotd-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+}

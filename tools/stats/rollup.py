@@ -62,7 +62,7 @@ PAGES = {
     "/word-mine.html": "word-mine", "/car-coder.html": "car-coder",
     "/query": "query", "/query.html": "query",
 }
-THEMES = {"default", "journalistic", "video-game", "upside-down"}
+THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal"}
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds

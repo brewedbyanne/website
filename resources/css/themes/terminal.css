@@ -1,0 +1,548 @@
+/* Terminal: an old green-screen terminal, with a little command prompt at the bottom of every page */
+
+/*
+ * Like the other themes, everything here is scoped to <html data-theme="terminal">. The one
+ * exception is the rule just below, which hides the command prompt (added to each page by
+ * resources/js/terminal.js) in every other theme.
+ *
+ * Keyframes can't go inside the :where(...) block, so their names start with "terminal-".
+ * All motion stops for visitors who've asked their device to reduce it.
+ *
+ * Decorative text added with ::before/::after uses the `content: "..." / ""` form, which tells
+ * screen readers to skip it.
+ */
+
+.term-prompt {
+    display: none;
+}
+
+/* The block cursor */
+@keyframes terminal-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* A faint band of brighter phosphor rolling down the screen, like an old CRT refreshing */
+@keyframes terminal-sweep {
+    from {
+        transform: translateY(-30vh);
+    }
+
+    to {
+        transform: translateY(130vh);
+    }
+}
+
+:where(:root[data-theme="terminal"]) {
+    --term-bg: #050a06;
+    --term-panel: #0c140e;
+    --term-text: #bdf5cb;
+    --term-bright: #4dff8f;
+    --term-green: #19a957;
+    --term-dim: #73ad84;
+    --term-amber: #ffc24b;
+    --term-line: rgba(77, 255, 143, .28);
+    --term-glow: 0 0 6px rgba(77, 255, 143, .45);
+    --term-font: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+
+    color-scheme: dark;
+
+    body {
+        background-color: var(--term-bg);
+        color: var(--term-text);
+        font-family: var(--term-font);
+        font-size: 16px;
+    }
+
+    ::selection {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    /* ---------- The glass: a vignette, scanlines and the refresh sweep ---------- */
+
+    body::before {
+        content: "";
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55));
+        pointer-events: none;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        z-index: 1001;
+        inset: 0;
+        background: repeating-linear-gradient(rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px);
+        pointer-events: none;
+    }
+
+    main::after {
+        content: "";
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 18vh;
+        background: linear-gradient(transparent, rgba(77, 255, 143, .035), transparent);
+        animation: terminal-sweep 9s linear infinite;
+        pointer-events: none;
+    }
+
+    /* ---------- Navbar: a tmux status bar ---------- */
+
+    #navbar {
+        border-bottom: 1px solid var(--term-line);
+        background-color: #0a2a14;
+        font-size: 15px;
+    }
+
+    .site-name,
+    .site-name:hover {
+        color: var(--term-bright);
+        font-weight: 700;
+        text-shadow: var(--term-glow);
+        white-space: nowrap;
+    }
+
+    /* A monospace menu is wide, so it doesn't fit on one line until 1280px. Below that, keep
+       the folded ☰ menu main.css uses on phones (these undo its 992px-and-up rules, the same
+       way the video game theme does). */
+    @media (min-width: 992px) and (max-width: 1279.98px) {
+        #navbar {
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .menu-toggle {
+            display: inline-block;
+        }
+
+        .site-menu {
+            display: block;
+            flex-basis: 100%;
+        }
+
+        .menu-toggle[aria-expanded="false"] + .site-menu {
+            display: none;
+        }
+
+        #navbar .nav-links {
+            display: block;
+            margin-right: 0;
+        }
+
+        .nav-links a,
+        .dropdown > summary {
+            padding-inline: 0;
+        }
+
+        .social-links {
+            padding: .5rem 0;
+        }
+
+        .dropdown-menu {
+            position: static;
+        }
+    }
+
+    .site-name::before {
+        content: "~/";
+        content: "~/" / "";
+        color: var(--term-dim);
+    }
+
+    .nav-links a,
+    .dropdown > summary {
+        color: var(--term-text);
+        text-transform: lowercase;
+        white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .dropdown > summary:hover {
+        color: var(--term-bright);
+    }
+
+    /* The page you're on, in inverse video */
+    .nav-links a[aria-current="page"] {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .menu-toggle {
+        border-color: var(--term-line);
+        border-radius: 0;
+        color: var(--term-bright);
+    }
+
+    .dropdown-menu {
+        border: 1px solid var(--term-bright);
+        border-radius: 0;
+        background-color: var(--term-panel);
+    }
+
+    .dropdown-menu button {
+        color: var(--term-text);
+        font-family: var(--term-font);
+    }
+
+    .dropdown-menu button:hover,
+    .dropdown-menu button:focus-visible {
+        background-color: rgba(77, 255, 143, .14);
+    }
+
+    .dropdown-menu button[aria-current="true"] {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .social-links img {
+        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(1.1) contrast(1.15);
+    }
+
+    /* ---------- Type ---------- */
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+        font-family: var(--term-font);
+    }
+
+    /* Page titles, typed at a prompt, with a blinking cursor */
+    .page-title {
+        margin: 2rem auto 1.5rem;
+        color: var(--term-bright);
+        font-size: clamp(1.4rem, 4vw, 2.4rem);
+        text-align: left;
+        text-shadow: var(--term-glow);
+        width: min(100% - 32px, 1140px);
+    }
+
+    .page-title::before {
+        content: "anne@whitman:~$ ";
+        content: "anne@whitman:~$ " / "";
+        color: var(--term-dim);
+        font-weight: 400;
+        text-shadow: none;
+    }
+
+    .page-title::after {
+        content: "";
+        display: inline-block;
+        width: .55em;
+        height: 1em;
+        margin-left: .2em;
+        vertical-align: -.12em;
+        background-color: var(--term-bright);
+        animation: terminal-blink 1.1s steps(1) infinite;
+    }
+
+    /* Section headings, as comments */
+    h3 {
+        color: var(--term-bright);
+        font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem);
+        text-shadow: var(--term-glow);
+    }
+
+    h3::before {
+        content: "# ";
+        content: "# " / "";
+        color: var(--term-dim);
+        text-shadow: none;
+    }
+
+    h4,
+    h5 {
+        color: var(--term-amber);
+    }
+
+    a {
+        color: var(--term-bright);
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        text-underline-offset: 3px;
+    }
+
+    a:hover {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+        text-decoration: none;
+    }
+
+    .noShowLink,
+    .noShowLink:hover {
+        background: none;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    hr {
+        border: 0;
+        border-top: 1px dashed var(--term-line);
+        opacity: 1;
+    }
+
+    code,
+    pre {
+        font-family: var(--term-font);
+    }
+
+    /* ---------- Panels and cards ---------- */
+
+    .container {
+        margin-block: 1.5rem;
+        padding: 1.5rem 1.75rem;
+        border: 1px solid var(--term-line);
+        border-radius: 2px;
+        background-color: var(--term-panel);
+    }
+
+    .card {
+        border: 1px solid var(--term-line);
+        border-radius: 0;
+        background-color: var(--term-panel);
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+        border-color: var(--term-bright);
+        box-shadow: 0 0 14px rgba(77, 255, 143, .25);
+    }
+
+    .card-img {
+        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2) brightness(.85);
+    }
+
+    button,
+    .game-button,
+    .game-card-play {
+        font-family: var(--term-font);
+    }
+
+    /* ---------- Home page ---------- */
+
+    #site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem 2.5rem;
+        padding: .5rem 0;
+    }
+
+    .profilePic {
+        width: 170px;
+        height: 170px;
+        object-fit: cover;
+        border: 1px solid var(--term-bright);
+        border-radius: 0;
+        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(.9) contrast(1.1);
+        box-shadow: 0 0 16px rgba(77, 255, 143, .3);
+    }
+
+    .name {
+        margin: 0;
+        color: var(--term-bright);
+        font-size: clamp(2rem, 6vw, 3.6rem);
+        text-shadow: 0 0 10px rgba(77, 255, 143, .55);
+    }
+
+    .title {
+        margin: .25rem 0 0;
+        color: var(--term-amber);
+        font-size: clamp(1rem, 2.5vw, 1.3rem);
+    }
+
+    .title::before {
+        content: "// ";
+        content: "// " / "";
+        color: var(--term-dim);
+    }
+
+    .emptyAfterTitle {
+        display: none;
+    }
+
+    /* ---------- Other pages ---------- */
+
+    .school img {
+        padding: 8px 12px;
+        border-radius: 0;
+        background-color: #d7f3df;
+    }
+
+    .school h2,
+    .job h2 a,
+    .job h2 > b {
+        color: var(--term-amber);
+    }
+
+    /* Justified monospace text opens up big gaps between words */
+    .job p {
+        text-align: left;
+    }
+
+    .job h2 a:hover {
+        background-color: var(--term-amber);
+        color: var(--term-bg);
+    }
+
+    /* Same green phosphor as the photos, so the light glyphs still stand out on their circles */
+    .contact-links img {
+        margin-right: 12px;
+        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(.85) contrast(1.25);
+    }
+
+    .project-list {
+        border-color: var(--term-line);
+        border-radius: 0;
+    }
+
+    .project-list a {
+        background-color: transparent;
+        color: var(--term-text);
+        text-decoration: none;
+    }
+
+    .project-list a + a {
+        border-top-color: var(--term-line);
+    }
+
+    .project-list a[aria-current="true"] {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    /* ---------- Games ---------- */
+
+    .game-card .game-card-art {
+        border-bottom: 1px solid var(--term-line);
+        background: #08110a;
+    }
+
+    .game-card-art img {
+        border-radius: 0;
+        box-shadow: 0 0 14px rgba(77, 255, 143, .2);
+    }
+
+    .game-card-play {
+        border: 1px solid var(--term-bright);
+        border-radius: 0;
+        color: var(--term-bright);
+        text-decoration: none;
+    }
+
+    .game-card-play::before {
+        content: "> ";
+        content: "> " / "";
+    }
+
+    .game-card:hover .game-card-play {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    /* ---------- The command prompt (resources/js/terminal.js) ---------- */
+
+    .term-prompt {
+        display: block;
+        width: min(100% - 32px, 1140px);
+        margin: 1.5rem auto 2.5rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--term-line);
+        background-color: #030704;
+        cursor: text;
+    }
+
+    .term-intro,
+    .term-output p {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .term-intro {
+        color: var(--term-dim);
+    }
+
+    .term-output p.is-command {
+        margin-top: .5rem;
+        color: var(--term-dim);
+    }
+
+    .term-output p.is-error {
+        color: var(--term-amber);
+    }
+
+    .term-line {
+        display: flex;
+        gap: .6em;
+        align-items: baseline;
+        margin-top: .5rem;
+    }
+
+    .term-ps1 {
+        flex: none;
+        color: var(--term-dim);
+    }
+
+    .term-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--term-bright);
+        font: inherit;
+        caret-color: var(--term-bright);
+        outline: none;
+        text-shadow: var(--term-glow);
+    }
+
+    .term-prompt:focus-within {
+        border-color: var(--term-bright);
+    }
+
+    /* ---------- Smaller screens and reduced motion ---------- */
+
+    @media (max-width: 767px) {
+        .container {
+            margin-inline: 10px;
+            padding: 1rem;
+        }
+
+        .profilePic {
+            width: 130px;
+            height: 130px;
+        }
+
+        .page-title::before {
+            content: "~$ ";
+            content: "~$ " / "";
+        }
+
+        /* The prompt's label stays; the input drops below it when there's no room beside it */
+        .term-line {
+            flex-wrap: wrap;
+        }
+
+        .term-input {
+            min-width: 10em;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+        }
+    }
+}

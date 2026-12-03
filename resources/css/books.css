@@ -632,3 +632,55 @@
         box-shadow: 0 0 18px rgba(255, 42, 109, .3);
     }
 }
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .books-page {
+    /* Checked with the dataviz palette validator against the terminal's panel (#0c140e) */
+    --bk-anne: #19a957;
+    --bk-you: #a970ff;
+    --bk-muted: var(--term-dim);
+    --bk-grid: rgba(77, 255, 143, .1);
+    --bk-axis: var(--term-line);
+    --bk-highlight: rgba(77, 255, 143, .07);
+    --bk-tip-bg: #030704;
+    --bk-tip-ink: var(--term-text);
+    --bk-tip-border: var(--term-bright);
+    --bk-error: var(--term-amber);
+    --bk-radius: 0;
+    --bk-chart-font: var(--term-font);
+    --bk-chart-size: .78rem;
+}
+
+:where(:root[data-theme="terminal"]) {
+    .books-drop {
+        border-color: var(--term-line);
+        border-radius: 0;
+    }
+
+    .books-button {
+        border-width: 1px;
+        border-radius: 0;
+        color: var(--term-bright);
+    }
+
+    .books-button:hover {
+        background-color: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .books-tile-label {
+        color: var(--term-dim);
+        text-transform: lowercase;
+    }
+
+    .books-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+
+    .books-swatch,
+    .bk-tip {
+        border-radius: 0;
+    }
+}

@@ -1,0 +1,212 @@
+/*
+ * The Terminal theme's command prompt: a little box at the bottom of every page where you can
+ * type `help`, `ls`, `cd games` and so on.
+ *
+ * It's added to every page, and themes/terminal.css hides it in every other theme, so switching
+ * themes needs nothing from this script. It never takes focus by itself.
+ */
+(function () {
+    var PAGES = {
+        home: "index.html",
+        experience: "experience.html",
+        education: "education.html",
+        contact: "contact.html",
+        games: "games.html",
+        books: "books.html",
+        stats: "stats.html",
+        "build-notes": "build-notes.html",
+        query: "query.html",
+    };
+    var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal"];
+    var history = [];
+    var historyAt = 0;
+
+    var here = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+    var page = Object.keys(PAGES).filter(function (name) {
+        return PAGES[name].replace(/\.html$/, "") === here;
+    })[0] || "home";
+
+    function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+
+    var box = el("section", "term-prompt");
+    box.setAttribute("aria-label", "Command prompt");
+    var intro = el("p", "term-intro", "Last login: just now on ttys001. Type 'help' and press Enter.");
+    var output = el("div", "term-output");
+    output.setAttribute("aria-live", "polite");
+    var line = el("div", "term-line");
+    var ps1 = el("span", "term-ps1", "anne@whitman:~/" + (page === "home" ? "" : page) + "$");
+    var input = el("input", "term-input");
+    input.type = "text";
+    input.setAttribute("aria-label", "Type a command, like help");
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("spellcheck", "false");
+    line.append(ps1, input);
+    box.append(intro, output, line);
+
+    function say(text, kind) {
+        output.append(el("p", kind ? "is-" + kind : "", text));
+    }
+
+    function go(name) {
+        if (!name || name === "~" || name === "/" || name === "..") name = "home";
+        name = name.replace(/^~?\//, "").replace(/\/$/, "").replace(/\.html$/, "").toLowerCase();
+        if (name === "index") name = "home";
+        if (!PAGES[name]) {
+            say("cd: no such page: " + name + ". Try 'ls'.", "error");
+            return;
+        }
+        if (name === page) {
+            say("You're already here.");
+            return;
+        }
+        location.href = PAGES[name];
+    }
+
+    function setTheme(name) {
+        // The theme menu's buttons know how to switch (see theme.js), so press the right one
+        var button = document.querySelector('[data-set-theme="' + name + '"]');
+        if (button) button.click();
+    }
+
+    var COMMANDS = {
+        help: function () {
+            say([
+                "ls                list the pages",
+                "cd <page>         go to a page (cd games, cd ..)",
+                "pwd               where am I?",
+                "whoami            who's this site about?",
+                "theme [name]      list the themes, or switch to one",
+                "play              something to do",
+                "date              what time is it here?",
+                "echo <words>      say something back",
+                "history           what you've typed",
+                "clear             clear the screen",
+                "exit              leave the terminal (back to the default theme)",
+            ].join("\n"));
+        },
+        ls: function () {
+            say(Object.keys(PAGES).join("   "));
+        },
+        cd: function (args) {
+            go(args[0]);
+        },
+        open: function (args) {
+            go(args[0]);
+        },
+        pwd: function () {
+            say("/home/anne/" + (page === "home" ? "" : page));
+        },
+        whoami: function () {
+            say("anne: Senior Full Stack Engineer. Mom around the clock. Book worm by bedtime Kindle.\n" +
+                "Craft beer enthusiast by weekend. Converts coffee into code (and lately, into prompts).");
+        },
+        theme: function (args) {
+            var current = document.documentElement.dataset.theme;
+            if (!args[0]) {
+                say(THEMES.map(function (t) { return (t === current ? "* " : "  ") + t; }).join("\n"));
+                return;
+            }
+            if (THEMES.indexOf(args[0]) < 0) {
+                say("theme: no theme called " + args[0] + ". Try 'theme' to list them.", "error");
+                return;
+            }
+            say(args[0] === current ? "Already using " + args[0] + "." : "Switching to " + args[0] + "...");
+            setTheme(args[0]);
+        },
+        play: function () {
+            say("Grown-ups: try 'cd query' for today's SQL puzzle. Kids (and kids at heart): 'cd games'.");
+        },
+        date: function () {
+            say(new Date().toString());
+        },
+        echo: function (args) {
+            say(args.join(" "));
+        },
+        history: function () {
+            say(history.map(function (h, i) { return String(i + 1).padStart(4) + "  " + h; }).join("\n") || "Nothing yet.");
+        },
+        clear: function () {
+            output.textContent = "";
+            intro.hidden = true;
+        },
+        exit: function () {
+            say("logout");
+            setTheme("default");
+        },
+        sudo: function () {
+            say("anne is not in the sudoers file. This incident will be reported.", "error");
+        },
+        rm: function () {
+            say("Nice try. This site is held together with CSS and hope.", "error");
+        },
+        vim: function () {
+            say("You'd never find your way out. Try 'help' instead.");
+        },
+        coffee: function () {
+            say("Brewing... ☕ Done. That's cup three. Don't tell anyone.");
+        },
+        beer: function () {
+            say("🍺 It's five o'clock somewhere. (The nearest brewery is a weekend thing.)");
+        },
+        hello: function () {
+            say("Hi! Type 'help' to see what I can do.");
+        },
+    };
+    COMMANDS.emacs = COMMANDS.vim;
+    COMMANDS.nano = COMMANDS.vim;
+    COMMANDS.hi = COMMANDS.hello;
+    COMMANDS.man = COMMANDS.help;
+
+    function run(text) {
+        var words = text.trim().split(/\s+/);
+        var name = (words.shift() || "").toLowerCase();
+        say((page === "home" ? "~" : "~/" + page) + "$ " + text, "command");
+        if (!name) return;
+        history.push(text);
+        historyAt = history.length;
+        if (COMMANDS[name]) COMMANDS[name](words);
+        else say(name + ": command not found. Try 'help'.", "error");
+    }
+
+    input.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+            run(input.value);
+            input.value = "";
+            box.scrollIntoView({ block: "end" });
+        } else if (ev.key === "ArrowUp" && history.length) {
+            ev.preventDefault();
+            historyAt = Math.max(0, historyAt - 1);
+            input.value = history[historyAt];
+        } else if (ev.key === "ArrowDown" && history.length) {
+            ev.preventDefault();
+            historyAt = Math.min(history.length, historyAt + 1);
+            input.value = history[historyAt] || "";
+        } else if (ev.key === "Tab" && /^(cd|open) \S*$/.test(input.value)) {
+            // Finish a page name, like a real shell (only when there's exactly one match)
+            var start = input.value.split(" ")[1];
+            var matches = Object.keys(PAGES).filter(function (p) { return p.indexOf(start) === 0; });
+            if (matches.length === 1) {
+                ev.preventDefault();
+                input.value = input.value.split(" ")[0] + " " + matches[0];
+            }
+        }
+    });
+
+    // Clicking anywhere on the box puts you at the prompt (but leaves text selection alone)
+    box.addEventListener("click", function () {
+        if (!window.getSelection().toString()) input.focus();
+    });
+
+    function mount() {
+        var main = document.querySelector("main");
+        (main ? main.parentNode : document.body).insertBefore(box, main ? main.nextSibling : null);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+    else mount();
+})();

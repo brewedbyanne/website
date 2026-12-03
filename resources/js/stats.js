@@ -22,7 +22,7 @@
         query: "Query of the Day",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
-    const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down" };
+    const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
     const GAMES = [
         ["make-way", "Make Way!", "levels"],
         ["monster-maze", "Monster Maze", "mazes"],
