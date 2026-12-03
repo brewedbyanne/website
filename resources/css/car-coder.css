@@ -1,0 +1,1096 @@
+/* Car Coder (see resources/js/car-coder.js): a toy race track. Royal blue, racing orange, a green play mat */
+
+:root {
+    --ink: #1b2a59;
+    --blue: #2563d9;
+    --blue-dark: #173f9e;
+    --orange: #ff7a1a;
+    --orange-dark: #d65a00;
+    --sun: #ffd23f;
+    --mat: #9ed97c;
+    --mat-alt: #8fce6c;
+    --paper: #fffaf0;
+    --line: #c8cfe4;
+    --forward: #22b35e;
+    --left: #2f7cf6;
+    --right: #ef4b7d;
+    --repeat: #8b5cf6;
+    --repeat-soft: #efe8ff;
+    --erase: #8a93b5;
+    --font: 'Nunito', system-ui, sans-serif;
+    --display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, .06) 0 22px, transparent 22px 44px),
+        linear-gradient(160deg, #3079f0, #1d4cbd);
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 800;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.car-coder {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+}
+
+/* ---------- Top bar, with a checkered stripe along the bottom ---------- */
+
+.cc-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .55rem 1rem .7rem;
+    color: #fff;
+}
+
+.cc-bar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 12px;
+    background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+}
+
+.cc-title {
+    margin: 0;
+    font: 2rem/1 var(--display);
+    letter-spacing: .02em;
+    text-shadow: 3px 3px 0 var(--orange), 5px 5px 0 var(--ink);
+    -webkit-touch-callout: none;
+}
+
+.cc-level {
+    padding: .15rem .8rem;
+    white-space: nowrap;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: 1.15rem var(--display);
+}
+
+.cc-buttons {
+    display: flex;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+.cc-button {
+    padding: .35rem .9rem;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font: 1.1rem var(--display);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.cc-button:active,
+.cc-card:active:not(:disabled),
+.cc-drive:active,
+.cc-clear:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+.cc-hint {
+    background: var(--sun);
+}
+
+.cc-hint--glow {
+    animation: cc-glow 1.1s ease-in-out infinite alternate;
+}
+
+.cc-car-button {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    padding: .1rem;
+}
+
+.cc-car-button svg {
+    width: 2.1rem;
+    height: 2.1rem;
+}
+
+.cc-sound {
+    min-width: 2.9rem;
+    padding: .35rem .5rem;
+}
+
+/* ---------- Board on the left (or top), cards on the right (or bottom) ---------- */
+
+.cc-main {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 37vw, 450px);
+    gap: 1rem;
+    min-height: 0;
+    padding: 1.2rem 1rem 1rem;
+}
+
+.cc-stage {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    min-height: 0;
+}
+
+.cc-board-wrap {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+/* The play mat, framed with orange toy track (14px all round: FRAME in car-coder.js) */
+.cc-board {
+    position: relative;
+    flex: none;
+    border-radius: 10px;
+    background: var(--mat);
+    box-shadow: 0 0 0 9px var(--orange), 0 0 0 12px var(--ink), 0 10px 0 12px rgba(0, 0, 0, .25);
+    font-size: calc(var(--cell) * .26);
+}
+
+.cc-mat {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-rows: 1fr;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.cc-sq {
+    background: var(--mat);
+}
+
+.cc-sq--alt {
+    background: var(--mat-alt);
+}
+
+.cc-sq--water {
+    background:
+        linear-gradient(transparent 30%, rgba(255, 255, 255, .4) 30% 37%, transparent 37% 70%, rgba(255, 255, 255, .3) 70% 76%, transparent 76%),
+        #49a6ee;
+}
+
+.cc-sq--goal {
+    background: repeating-conic-gradient(#d3d9ee 0 25%, #fff 0 50%) 0 0 / 50% 50%;
+    box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.cc-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.6em;
+    margin: 0;
+    color: #fff;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+}
+
+/* Everything that sits on a square */
+.cc-thing,
+.cc-star,
+.cc-flag {
+    position: absolute;
+    left: calc(var(--x) * var(--cell));
+    top: calc(var(--y) * var(--cell));
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    height: var(--cell);
+    pointer-events: none;
+}
+
+.cc-thing svg,
+.cc-flag svg {
+    width: 88%;
+    height: 88%;
+}
+
+.cc-ramp svg {
+    width: 96%;
+    height: 96%;
+    transform: rotate(var(--turn));
+}
+
+.cc-star svg {
+    width: 62%;
+    height: 62%;
+    animation: cc-twinkle 2.4s ease-in-out infinite;
+}
+
+.cc-star--got svg {
+    animation: cc-star-got .45s ease-out forwards;
+}
+
+.cc-wobble {
+    animation: cc-wobble .45s ease-in-out;
+}
+
+/* A striped gate across the flag until every star is collected; then it lifts */
+.cc-gate {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    top: 58%;
+    height: 14%;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: repeating-linear-gradient(45deg, #ef3b3b 0 6px, #fff 6px 12px);
+    transform-origin: 6% 50%;
+    transition: transform .5s cubic-bezier(.5, 1.6, .5, 1);
+}
+
+.cc-flag:not(.cc-flag--locked) .cc-gate {
+    transform: rotate(-72deg);
+}
+
+.cc-flag-count {
+    position: absolute;
+    top: -14%;
+    right: -14%;
+    display: flex;
+    align-items: center;
+    gap: .1em;
+    padding: .05em .35em .05em .15em;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+    font: 1em/1.2 var(--display);
+    white-space: nowrap;
+}
+
+.cc-flag-count svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.cc-flag:not(.cc-flag--locked) .cc-flag-count {
+    background: #c9f5d9;
+}
+
+.cc-flag--wave svg {
+    transform-origin: 30% 90%;
+    animation: cc-wave .4s ease-in-out 6 alternate;
+}
+
+/* The trail of the last drive, and the hint's dots */
+.cc-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.cc-trail {
+    fill: none;
+    stroke: #fff;
+    stroke-width: .09;
+    stroke-dasharray: .16 .14;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .95;
+}
+
+.cc-trail--old {
+    opacity: .5;
+}
+
+.cc-dot {
+    fill: #fff;
+    stroke: var(--orange);
+    stroke-width: .05;
+    animation: cc-dot .9s ease-in-out infinite alternate;
+}
+
+/* The car: moved by .cc-car, hopping in .cc-car-hop and turned in .cc-car-spin */
+.cc-car {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: var(--cell);
+    height: var(--cell);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.cc-car-hop,
+.cc-car-spin {
+    width: 100%;
+    height: 100%;
+}
+
+.cc-car-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cc-blinker {
+    fill: #f2b04a;
+}
+
+.cc-blink-l .cc-blinker--l,
+.cc-blink-r .cc-blinker--r {
+    animation: cc-blink .17s steps(1) infinite alternate;
+}
+
+.cc-car--win .cc-car-hop {
+    animation: cc-hooray .45s ease-in-out 3;
+}
+
+/* L and R on the car's own left and right (data-dir is the way it faces: up, right, down, left) */
+.cc-tags {
+    position: absolute;
+    inset: 0;
+}
+
+.cc-tag {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 36%;
+    height: 36%;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font: calc(var(--cell) * .21)/1 var(--display);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+    transform: translate(-50%, -50%);
+}
+
+.cc-tag--l {
+    background: var(--left);
+}
+
+.cc-tag--r {
+    background: var(--right);
+}
+
+[data-dir="0"] .cc-tag--l { left: 4%; top: 50%; }
+[data-dir="0"] .cc-tag--r { left: 96%; top: 50%; }
+[data-dir="1"] .cc-tag--l { left: 50%; top: 4%; }
+[data-dir="1"] .cc-tag--r { left: 50%; top: 96%; }
+[data-dir="2"] .cc-tag--l { left: 96%; top: 50%; }
+[data-dir="2"] .cc-tag--r { left: 4%; top: 50%; }
+[data-dir="3"] .cc-tag--l { left: 50%; top: 96%; }
+[data-dir="3"] .cc-tag--r { left: 50%; top: 4%; }
+
+/* ---------- Cards ---------- */
+
+.cc-code {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    min-height: 0;
+    padding: .8rem;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    background: var(--paper);
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .25);
+}
+
+.cc-code-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.cc-code-title {
+    margin: 0;
+    font: 1.35rem var(--display);
+}
+
+.cc-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .2rem .45rem;
+    font-size: .95rem;
+}
+
+.cc-pips {
+    display: flex;
+    gap: 3px;
+}
+
+.cc-pips i {
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+}
+
+.cc-pips .cc-pip--used {
+    background: var(--orange);
+}
+
+.cc-count--full {
+    color: #c4221f;
+}
+
+.cc-program {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    min-height: 140px;
+    padding: .55rem;
+    overflow-y: auto;
+    border: 3px dashed var(--line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.cc-program-empty {
+    padding: .3rem;
+    color: #8a93b5;
+    font-size: 1rem;
+}
+
+.cc-card {
+    --c: var(--forward);
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 60px;
+    padding: 3px 0 2px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: var(--c);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform .12s;
+}
+
+.cc-card svg {
+    width: 64%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cc-card span {
+    font: 900 .64rem/1 var(--font);
+    letter-spacing: .01em;
+}
+
+.cc-card--L { --c: var(--left); }
+.cc-card--R { --c: var(--right); }
+.cc-card--rep { --c: var(--repeat); }
+.cc-card--erase { --c: var(--erase); }
+
+/* The card the cursor is after (Erase takes it away) */
+.cc-card--picked {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* Running now */
+.cc-card--now {
+    z-index: 1;
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 5px var(--sun);
+    transform: translateY(-3px) scale(1.08);
+}
+
+/* Where the car bumped */
+.cc-card--oops {
+    background: repeating-linear-gradient(45deg, #ef3b3b 0 6px, #c4221f 6px 12px);
+    animation: cc-shake .4s ease-in-out;
+}
+
+/* The card a hint points at */
+.cc-card--hint {
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 5px var(--sun);
+    animation: cc-hint-wiggle 1s ease-in-out infinite;
+}
+
+.cc-cursor {
+    flex: none;
+    align-self: stretch;
+    width: 5px;
+    min-height: 56px;
+    margin: 0 -1px;
+    border-radius: 3px;
+    background: var(--orange);
+    animation: cc-cursor 1s steps(1) infinite;
+}
+
+/* A Repeat card holds other cards */
+.cc-rep {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px;
+    border: 3px solid var(--repeat);
+    border-radius: 14px;
+    background: var(--repeat-soft);
+}
+
+.cc-rep--open {
+    box-shadow: 0 0 0 3px var(--orange);
+}
+
+.cc-rep--picked {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+.cc-rep-head {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    padding: 2px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--repeat);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+.cc-rep-head svg {
+    width: 20px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cc-rep-head b {
+    font: 1.5rem/1 var(--display);
+}
+
+.cc-rep-head small {
+    font: 900 .6rem/1.1 var(--font);
+}
+
+.cc-rep-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 60px;
+}
+
+.cc-rep-empty {
+    padding: 0 .3rem;
+    color: #9a86d6;
+    font-size: .8rem;
+}
+
+.cc-rep-done {
+    align-self: center;
+    padding: .3rem .55rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--repeat);
+    color: #fff;
+    font: .9rem var(--display);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+.cc-palette {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+}
+
+.cc-pal {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 50px;
+    max-width: 76px;
+    height: 78px;
+}
+
+.cc-pal span {
+    font-size: .74rem;
+}
+
+.cc-pal:disabled {
+    opacity: .38;
+    cursor: default;
+}
+
+.cc-run {
+    display: flex;
+    gap: .6rem;
+}
+
+.cc-clear {
+    flex: none;
+    padding: .5rem .9rem;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: #fff;
+    font: 1.15rem var(--display);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.cc-clear--sure {
+    background: #ffd9d9;
+    color: #b3161b;
+}
+
+.cc-clear:disabled,
+.cc-drive:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.cc-drive {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    padding: .55rem 1rem;
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    background: var(--orange);
+    color: #fff;
+    font: 1.9rem/1 var(--display);
+    letter-spacing: .02em;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+    box-shadow: 0 6px 0 var(--ink);
+}
+
+.cc-drive svg {
+    width: 1.15em;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(90deg);
+}
+
+.cc-drive--stop {
+    background: #ef3b3b;
+}
+
+/* ---------- Panels ---------- */
+
+.cc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(15, 25, 60, .55);
+}
+
+.cc-panel {
+    width: min(560px, 100%);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.3rem 1.4rem 1.5rem;
+    overflow-y: auto;
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    background: var(--paper);
+    text-align: center;
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .3);
+    animation: cc-pop .3s ease-out;
+}
+
+.cc-panel-title {
+    margin: .2rem 0 .5rem;
+    color: var(--blue-dark);
+    font: 2.1rem/1.1 var(--display);
+}
+
+.cc-big {
+    margin: .4rem 0 1rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.cc-note {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.cc-panel[data-kind="win"] .cc-note {
+    text-align: center;
+}
+
+.cc-go {
+    margin-top: .3rem;
+    padding: .55rem 1.6rem;
+    border-width: 4px;
+    background: var(--orange);
+    color: #fff;
+    font-size: 1.5rem;
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.cc-new {
+    display: inline-block;
+    margin: 0;
+    padding: .1rem .9rem;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--sun);
+    font: 1.1rem var(--display);
+    transform: rotate(-4deg);
+}
+
+.cc-intro-art {
+    display: flex;
+    justify-content: center;
+    gap: .9rem;
+    margin: .6rem 0 .4rem;
+}
+
+.cc-card--big {
+    width: 92px;
+    height: 100px;
+}
+
+.cc-card--big span {
+    font-size: .95rem;
+}
+
+.cc-intro-star svg,
+.cc-intro-ramp svg {
+    width: 92px;
+    height: 92px;
+}
+
+.cc-welcome-car,
+.cc-win-car {
+    display: flex;
+    justify-content: center;
+}
+
+.cc-welcome-car svg,
+.cc-win-car svg {
+    width: 110px;
+    height: 110px;
+    transform: rotate(90deg);
+}
+
+.cc-win-car svg {
+    animation: cc-drive-in .6s ease-out;
+}
+
+.cc-checks {
+    height: 16px;
+    margin: -1.3rem -1.4rem .9rem;
+    border-radius: 20px 20px 0 0;
+    background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.cc-name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .6rem;
+    font-size: 1.1rem;
+}
+
+.cc-name input {
+    width: min(280px, 100%);
+    padding: .4rem .7rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    color: var(--ink);
+    font: 800 1.3rem var(--font);
+    text-align: center;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.cc-pick-title {
+    margin: .4rem 0 .3rem;
+    font-size: 1.1rem;
+}
+
+.cc-car-pick {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: .5rem;
+}
+
+.cc-car-choice {
+    aspect-ratio: 1;
+    padding: .3rem;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.cc-car-choice svg {
+    width: 100%;
+    height: 100%;
+}
+
+.cc-car-choice--on {
+    border-color: var(--orange);
+    background: #fff3e6;
+    box-shadow: 0 0 0 3px var(--orange);
+}
+
+.cc-car-name {
+    margin: .5rem 0 .9rem;
+    font: 1.2rem var(--display);
+}
+
+.cc-level-pick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: .6rem 0;
+}
+
+.cc-level-now {
+    min-width: 6.5rem;
+    font: 1.3rem var(--display);
+}
+
+.cc-tags-button {
+    margin-left: .3rem;
+    padding: .15rem .7rem;
+    font-size: 1rem;
+}
+
+/* ---------- Confetti ---------- */
+
+.cc-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cc-confetti i {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    animation: cc-fall linear forwards;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes cc-pop {
+    from { transform: scale(.85); opacity: 0; }
+}
+
+@keyframes cc-glow {
+    to { box-shadow: 0 4px 0 var(--ink), 0 0 0 6px rgba(255, 210, 63, .7); transform: scale(1.06); }
+}
+
+@keyframes cc-twinkle {
+    50% { transform: scale(1.12) rotate(8deg); }
+}
+
+@keyframes cc-star-got {
+    40% { transform: scale(1.7); opacity: 1; }
+    to { transform: scale(.2) translateY(-60%); opacity: 0; }
+}
+
+@keyframes cc-wobble {
+    25% { transform: rotate(-9deg); }
+    50% { transform: rotate(7deg); }
+    75% { transform: rotate(-4deg); }
+}
+
+@keyframes cc-blink {
+    0% { fill: #fff36b; }
+    100% { fill: #e09020; }
+}
+
+@keyframes cc-cursor {
+    50% { opacity: 0; }
+}
+
+@keyframes cc-dot {
+    from { opacity: .55; }
+    to { opacity: 1; }
+}
+
+@keyframes cc-hooray {
+    50% { transform: translateY(-14%) scale(1.15); }
+}
+
+@keyframes cc-wave {
+    from { transform: rotate(-6deg); }
+    to { transform: rotate(6deg); }
+}
+
+@keyframes cc-shake {
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+}
+
+@keyframes cc-hint-wiggle {
+    0%, 60%, 100% { transform: rotate(0); }
+    15% { transform: rotate(-8deg); }
+    30% { transform: rotate(8deg); }
+    45% { transform: rotate(-5deg); }
+}
+
+@keyframes cc-drive-in {
+    from { transform: rotate(90deg) translateY(120%); opacity: 0; }
+}
+
+@keyframes cc-fall {
+    to { transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
+}
+
+/* ---------- Tall screens (an iPad held upright): board on top, cards below ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+    .cc-main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: .6rem;
+    }
+
+    .cc-program {
+        flex: none;
+        height: 148px;
+        min-height: 0;
+    }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 560px), (max-height: 520px) {
+    .cc-bar {
+        gap: .45rem;
+        padding: .45rem .6rem .6rem;
+    }
+
+    .cc-title {
+        font-size: 1.25rem;
+        white-space: nowrap;
+    }
+
+    .cc-level,
+    .cc-button {
+        font-size: .95rem;
+    }
+
+    .cc-main {
+        padding: .9rem .5rem .5rem;
+    }
+
+    .cc-code {
+        gap: .45rem;
+        padding: .5rem;
+    }
+
+    .cc-card,
+    .cc-rep-head {
+        width: 44px;
+        height: 50px;
+    }
+
+    .cc-card span {
+        font-size: .55rem;
+    }
+
+    .cc-pal {
+        min-width: 44px;
+        height: 62px;
+    }
+
+    .cc-cursor {
+        min-height: 46px;
+    }
+
+    .cc-program {
+        height: 112px;
+    }
+
+    .cc-drive {
+        font-size: 1.4rem;
+    }
+
+    .cc-message {
+        font-size: .95rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,10 +1,10 @@
 """
-Records everything Word Mine and Monster Maze say, with Kokoro (a free, open-source voice:
+Records everything Word Mine, Monster Maze and Car Coder say, with Kokoro (a free, open-source voice:
 https://huggingface.co/hexgrad/Kokoro-82M, Apache 2.0 license), so the games play a natural
 voice instead of the iPad's robotic one.
 
     tools/voices/.venv/bin/python tools/voices/make_voices.py samples   # a few voices to choose from
-    tools/voices/.venv/bin/python tools/voices/make_voices.py all       # record both games
+    tools/voices/.venv/bin/python tools/voices/make_voices.py all       # record every game
 
 Each line is saved as resources/audio/<game>/<slug>-<hash>.m4a, where the hash comes from the
 exact words (see clipName in the games' code, which works it out the same way). So a changed
@@ -30,13 +30,13 @@ SAMPLES = Path(__file__).resolve().parent / 'samples'
 RATE = 24000  # Kokoro's sample rate
 
 # The voice, and how fast it talks (1 is normal). Word Mine is a little slow, so he can follow
-# a spelling; Monster Maze is a little quick, which sounds excited.
+# a spelling; Monster Maze and Car Coder are a little quick, which sounds excited.
 VOICE = 'af_heart'
-SPEED = {'word-mine': 0.9, 'monster-maze': 1.1}
+SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1}
 
 
 def clip_name(text):
-    """slug-hash, matching clipName() in resources/js/word-mine.js and monster-maze.js."""
+    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js and car-coder.js."""
     h = 0x811C9DC5  # 32-bit FNV-1a over the UTF-8 bytes
     for byte in text.encode('utf-8'):
         h ^= byte
@@ -76,7 +76,10 @@ def lines_for_games():
     for theme in shop['themes']:
         if theme['price']:
             monster_maze.add(f"Yay! You got the {theme['name']} maze!")
-    return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze)}, lone_words
+    # Car Coder: card names as they're tapped, and cheers at the flag (car-coder-lines.js)
+    car = load_js(SITE / 'resources/js/car-coder-lines.js', 'CAR_CODER_LINES')
+    car_coder = set(car['cards'].values()) | set(car['cheers']) | {car['shortest']}
+    return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze), 'car-coder': sorted(car_coder)}, lone_words
 
 
 pipelines = {}
@@ -163,6 +166,9 @@ def record_all():
             if not path.exists():
                 if game == 'word-mine' and line in lone_words:
                     save(speak_word(line, SPEED[game]), path)
+                elif ' ' not in line.strip():
+                    # A single word ("Forward!") gets the same lead-in trick, so there's no "uh"
+                    save(speak_word(line.strip('!?.'), SPEED[game]), path)
                 else:
                     save(speak(line, speed=SPEED[game]), path)
                 done += 1

@@ -19,7 +19,7 @@
     'use strict';
 
     const HOME = 'annelwhitman.com';
-    const SAVES = ['makeWay.save', 'wordMine.save', 'monsterMaze.save'];
+    const SAVES = ['makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save'];
 
     function get(key) {
         try {
@@ -52,6 +52,7 @@
         'makeWay.save': save => count(save.level) * 10000 + count(save.coins),
         'wordMine.save': save => count(save.spelled) + count(save.found),
         'monsterMaze.save': save => count(save.boxes) * 1000 + count(save.level),
+        'carCoder.save': save => count(save.solved) * 1000 + count(save.level),
     };
 
     // Anything the other save has that the one further along doesn't: rides and mazes bought,
@@ -80,6 +81,15 @@
                 buddy: best.buddy || other.buddy,
             });
         },
+        // Car Coder: the higher level, and new ideas already explained on either side
+        'carCoder.save': (best, other) => Object.assign(best, {
+            seen: union(best.seen, other.seen),
+            level: Math.max(count(best.level), count(other.level)) || 1,
+            solved: Math.max(count(best.solved), count(other.solved)),
+            shortest: Math.max(count(best.shortest), count(other.shortest)),
+            started: best.started === true || other.started === true,
+            name: best.name || other.name || '',
+        }),
     };
 
     function merge(key, mine, theirs) {

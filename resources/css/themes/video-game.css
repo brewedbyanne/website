@@ -602,6 +602,30 @@
             6px 0 0 0 var(--vg-ink);
     }
 
+    /* Car Coder's Play button, in racing orange */
+    .car-coder-launch {
+        background-color: #ff7a1a;
+        box-shadow:
+            inset -6px -6px 0 0 #b84f00,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
+    .car-coder-launch:hover {
+        background-color: #ff9440;
+    }
+
+    .car-coder-launch:active {
+        box-shadow:
+            inset 6px 6px 0 0 #b84f00,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
     /* Square pixel icons with a hard shadow, on a band with an ink edge */
     .game-card-art {
         box-shadow: 0 4px 0 0 var(--vg-ink);

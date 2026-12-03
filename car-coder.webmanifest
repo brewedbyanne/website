@@ -1,0 +1,15 @@
+{
+    "name": "Car Coder",
+    "short_name": "Car Coder",
+    "description": "Lay down Forward, Left and Right cards, then press Drive and watch the car follow your plan to the flag.",
+    "start_url": "car-coder.html",
+    "scope": "car-coder",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#2563d9",
+    "theme_color": "#2563d9",
+    "icons": [
+        { "src": "resources/img/car-coder-icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "resources/img/car-coder-icon-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}
