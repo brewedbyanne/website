@@ -188,12 +188,43 @@
         color: var(--vg-white);
     }
 
-    /* The pixel font is wide: just above the size where the menu folds away, pack the links a
-       little closer so they all fit on one line */
-    @media (min-width: 992px) and (max-width: 1139.98px) {
+    /* The pixel font is wide, so the links don't fit on one line until 1200px. Below that, keep
+       the folded ☰ menu that main.css uses on phones (these undo its 992px-and-up rules). */
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+        #navbar {
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .menu-toggle {
+            display: inline-block;
+        }
+
+        .site-menu {
+            display: block;
+            flex-basis: 100%;
+        }
+
+        .menu-toggle[aria-expanded="false"] + .site-menu {
+            display: none;
+        }
+
+        #navbar .nav-links {
+            display: block;
+            margin-right: 0;
+        }
+
         .nav-links a,
         .dropdown > summary {
-            padding-inline: .3rem;
+            padding-inline: 0;
+        }
+
+        .social-links {
+            padding: .5rem 0;
+        }
+
+        .dropdown-menu {
+            position: static;
         }
     }
 

@@ -1,2 +1,5 @@
 # Made on the server by tools/stats/rollup.py (a local test run writes here too; never commit it)
 resources/data/
+
+# Work PR and commit titles pulled by tools/work/pull_history.py; private, never commit
+tools/work/private/

@@ -1,0 +1,653 @@
+/*
+ * Build Notes (build-notes.html, numbers drawn by resources/js/build-notes.js).
+ *
+ * The --bn-* settings: one chart color per theme (the same validated one the books and stats
+ * pages use) plus the theme's muted ink, lines and tooltip colors. Each theme sets its own at
+ * the bottom of this file.
+ */
+
+.notes-page {
+    --bn-accent: #2a78d6;
+    --bn-muted: #6c757d;
+    --bn-line: rgba(0, 0, 0, .12);
+    --bn-axis: rgba(0, 0, 0, .3);
+    --bn-chip-bg: rgba(0, 0, 0, .05);
+    --bn-tip-bg: #fff;
+    --bn-tip-ink: #212529;
+    --bn-tip-border: rgba(0, 0, 0, .15);
+    --bn-radius: 4px;
+}
+
+/* hidden wins over the grid and flex layouts below */
+.notes-page [hidden] {
+    display: none !important;
+}
+
+.notes-muted {
+    color: var(--bn-muted);
+}
+
+.notes-page h4 {
+    margin: 0 0 .25rem;
+}
+
+/* ---------- Intro and the list of notes ---------- */
+
+.notes-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1.25rem;
+}
+
+.notes-toc a {
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    background-color: var(--bn-chip-bg);
+    color: inherit;
+    font-size: .9em;
+    text-decoration: none;
+}
+
+.notes-toc a:hover,
+.notes-toc a:focus-visible {
+    background-color: var(--bn-accent);
+    color: #fff;
+}
+
+/* Land a little below the top edge when jumping to a note */
+.notes-page [id] {
+    scroll-margin-top: 1.5rem;
+}
+
+/* ---------- One note ---------- */
+
+.note-hook {
+    margin-top: -.25rem;
+    color: var(--bn-muted);
+    font-size: 1.1em;
+    font-style: italic;
+}
+
+.note-label {
+    font-weight: 700;
+}
+
+.note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.note-tags li {
+    padding: .15rem .6rem;
+    border: 1px solid var(--bn-line);
+    border-radius: 999px;
+    font-size: .8em;
+}
+
+.note-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin: 1rem 0 0;
+    font-weight: 700;
+}
+
+.note-links a::after {
+    content: " →";
+}
+
+.note-list {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.note-list li + li {
+    margin-top: .6rem;
+}
+
+/* ---------- At work ---------- */
+
+/* QuickFrame AI, month by month: a date beside each step, stacked on phones */
+.notes-timeline {
+    margin: .5rem 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.notes-timeline li {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr);
+    gap: .25rem 1rem;
+    padding: .6rem 0 .6rem 1rem;
+    border-left: 2px solid var(--bn-accent);
+}
+
+.notes-timeline p {
+    margin: 0;
+}
+
+.notes-when {
+    color: var(--bn-muted);
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    line-height: 1.9;
+}
+
+@media (max-width: 600px) {
+    .notes-timeline li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* The recap card in the AI note */
+.note-crunched {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--bn-accent);
+    border-radius: 0 var(--bn-radius) var(--bn-radius) 0;
+    background-color: var(--bn-chip-bg);
+}
+
+.note-crunched p {
+    margin: 0;
+}
+
+.note-crunched-kicker {
+    color: var(--bn-muted);
+    font-size: .85em;
+}
+
+.note-crunched-title {
+    margin: .25rem 0 .5rem !important;
+    font-size: 1.35em;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.notes-work-summary ul {
+    padding-left: 1.25rem;
+}
+
+.notes-work-summary li + li {
+    margin-top: .5rem;
+}
+
+.notes-numbers {
+    margin-top: 1.75rem;
+}
+
+.notes-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+@media (min-width: 768px) {
+    .notes-tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.notes-tile p {
+    margin: 0;
+}
+
+.notes-tile-label {
+    color: var(--bn-muted);
+    font-size: .85em;
+}
+
+.notes-tile-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+/* A word (like a language) instead of a number: smaller on phones so it stays whole */
+.notes-tile-value.is-word {
+    font-size: clamp(1.25rem, 3vw + .5rem, 2rem);
+    overflow-wrap: normal;
+}
+
+.notes-tile-note {
+    color: var(--bn-muted);
+    font-size: .85em;
+}
+
+.notes-figure {
+    min-width: 0;
+    margin: 0 0 1.75rem;
+}
+
+.notes-figure figcaption {
+    margin-bottom: .75rem;
+}
+
+.notes-figure figcaption p {
+    margin: 0;
+    font-size: .9em;
+}
+
+.notes-fineprint {
+    margin: 0;
+    font-size: .85em;
+}
+
+/* Columns: one per quarter, growing up from a shared baseline */
+.bn-columns {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 190px;
+    margin: 0;
+    padding: 1.4rem 0 0;
+    border-bottom: 1px solid var(--bn-axis);
+    list-style: none;
+}
+
+.bn-col {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100%;
+    outline: none;
+}
+
+.bn-col-fill {
+    width: min(100%, 24px);
+    border-radius: var(--bn-radius) var(--bn-radius) 0 0;
+    background-color: var(--bn-accent);
+}
+
+/* The quarter I moved from Marketplace to QuickFrame AI */
+.bn-col.bn-switch::before {
+    content: "";
+    position: absolute;
+    top: -1.4rem;
+    bottom: 0;
+    left: -2px;
+    border-left: 1px dashed var(--bn-axis);
+}
+
+.bn-col:hover .bn-col-fill,
+.bn-col:focus-visible .bn-col-fill {
+    filter: brightness(1.15);
+}
+
+.bn-col:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--bn-accent);
+    border-radius: 4px;
+}
+
+/* The value on the tallest column and the latest one */
+.bn-col-value {
+    position: absolute;
+    bottom: calc(var(--h) + 4px);
+    font-size: .8em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* A quarter's numbers on hover, tap or keyboard focus */
+.bn-col-tip {
+    position: absolute;
+    bottom: calc(var(--h) + 1.6rem);
+    z-index: 2;
+    display: none;
+    padding: .4rem .65rem;
+    border: 1px solid var(--bn-tip-border);
+    border-radius: 6px;
+    background-color: var(--bn-tip-bg);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    color: var(--bn-tip-ink);
+    font-size: .8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.bn-col:first-child .bn-col-tip,
+.bn-col:nth-child(2) .bn-col-tip {
+    left: 0;
+}
+
+.bn-col:last-child .bn-col-tip,
+.bn-col:nth-last-child(2) .bn-col-tip {
+    right: 0;
+}
+
+.bn-col:hover .bn-col-tip,
+.bn-col:focus .bn-col-tip {
+    display: block;
+}
+
+.bn-col-tip b {
+    display: block;
+}
+
+.bn-axis-labels {
+    display: flex;
+    gap: 2px;
+    margin: .35rem 0 0;
+    padding: 0;
+    color: var(--bn-muted);
+    font-size: .75em;
+    list-style: none;
+}
+
+.bn-axis-labels li {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Ranked bars */
+.bn-bars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bn-bar-row {
+    display: grid;
+    grid-template-columns: minmax(5em, 9em) minmax(0, 1fr) 3em;
+    gap: .75rem;
+    align-items: center;
+    padding: .25rem 0;
+}
+
+.bn-bar-track {
+    display: block;
+    height: 14px;
+}
+
+.bn-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 var(--bn-radius) var(--bn-radius) 0;
+    background-color: var(--bn-accent);
+}
+
+.bn-bar-value {
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+    .bn-bar-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .2rem .75rem;
+    }
+
+    .bn-bar-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .notes-page {
+    --bn-accent: #c4852f;
+    --bn-muted: var(--cafe-muted);
+    --bn-line: rgba(239, 227, 207, .18);
+    --bn-axis: rgba(239, 227, 207, .28);
+    --bn-chip-bg: var(--cafe-surface-raised);
+    --bn-tip-bg: var(--cafe-surface-raised);
+    --bn-tip-ink: var(--cafe-text);
+    --bn-tip-border: rgba(239, 227, 207, .16);
+}
+
+:where(:root[data-theme="default"]) {
+    .notes-toc a:hover,
+    .notes-toc a:focus-visible {
+        color: var(--cafe-bg);
+    }
+
+    .notes-tile-label,
+    .note-label {
+        color: var(--cafe-rose);
+    }
+
+    .notes-tile-label {
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .notes-tile-value {
+        font-weight: 900;
+    }
+
+    .note-links a,
+    .note-crunched-title {
+        color: var(--cafe-accent);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .notes-page {
+    --bn-accent: #b3312a;
+    --bn-muted: var(--news-muted);
+    --bn-line: var(--news-ink);
+    --bn-axis: var(--news-ink);
+    --bn-chip-bg: transparent;
+    --bn-tip-bg: var(--news-paper);
+    --bn-tip-ink: var(--news-ink);
+    --bn-tip-border: var(--news-ink);
+    --bn-radius: 0;
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .notes-toc a {
+        padding: 0;
+        border-radius: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .notes-toc a:hover,
+    .notes-toc a:focus-visible {
+        background: none;
+        color: var(--news-red);
+    }
+
+    .notes-toc,
+    .note-tags,
+    .note-links,
+    .notes-tile-label,
+    .notes-figure h4,
+    .bn-axis-labels,
+    .bn-col-tip {
+        font-family: var(--news-sans);
+    }
+
+    .note-tags li {
+        border-radius: 0;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .notes-tile-label,
+    .notes-figure h4 {
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .notes-tile-value {
+        font-size: 2.25rem;
+    }
+
+    .notes-tiles {
+        padding-top: .75rem;
+        border-top: 1px solid var(--news-ink);
+    }
+
+    /* The paper justifies its paragraphs; short labels just get gappy */
+    .notes-tile p,
+    .notes-figure figcaption p,
+    .note-hook {
+        text-align: left;
+    }
+
+    .bn-col-tip {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .notes-when,
+    .note-crunched-kicker {
+        font-family: var(--news-sans);
+    }
+
+    .note-crunched {
+        border: 1px solid var(--news-ink);
+        border-left-width: 4px;
+        border-radius: 0;
+    }
+
+    .notes-timeline p,
+    .note-crunched p {
+        text-align: left;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .notes-page {
+    --bn-accent: #e4205c;
+    --bn-muted: #5a5a6e;
+    --bn-line: var(--vg-ink);
+    --bn-axis: var(--vg-ink);
+    --bn-chip-bg: rgba(29, 29, 43, .08);
+    --bn-tip-bg: var(--vg-white);
+    --bn-tip-ink: var(--vg-ink);
+    --bn-radius: 0;
+}
+
+:where(:root[data-theme="video-game"]) {
+    .notes-toc a,
+    .note-tags li {
+        border-radius: 0;
+    }
+
+    .note-tags li {
+        border-width: 2px;
+    }
+
+    .notes-tile-value {
+        margin: .3rem 0;
+        font-family: var(--vg-pixel-font);
+        font-size: clamp(.9rem, 2.5vw, 1.3rem);
+        font-weight: normal;
+        line-height: 1.4;
+    }
+
+    /* A whole word in the pixel font is wider than its tile at the number size */
+    .notes-tile-value.is-word {
+        font-size: clamp(.7rem, 1.5vw, .95rem);
+        line-height: 1.9;
+    }
+
+    .note-hook {
+        font-style: normal;
+    }
+
+    .notes-timeline li {
+        border-left-width: 4px;
+    }
+
+    .note-crunched {
+        border: 3px solid var(--vg-ink);
+        border-left-width: 6px;
+        border-radius: 0;
+    }
+
+    .note-crunched-title {
+        font-family: var(--vg-pixel-font);
+        font-size: .85rem;
+        font-weight: normal;
+        line-height: 1.6;
+    }
+
+    .bn-col-tip {
+        border: 0;
+        border-radius: 0;
+        box-shadow:
+            0 -4px 0 0 var(--vg-ink),
+            0 4px 0 0 var(--vg-ink),
+            -4px 0 0 0 var(--vg-ink),
+            4px 0 0 0 var(--vg-ink);
+        font-size: 20px;
+        line-height: 1.1;
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .notes-page {
+    --bn-accent: #ff2a6d;
+    --bn-muted: #a79fbd;
+    --bn-line: rgba(45, 226, 230, .35);
+    --bn-axis: rgba(221, 214, 238, .3);
+    --bn-chip-bg: rgba(45, 226, 230, .08);
+    --bn-tip-bg: #120a1c;
+    --bn-tip-ink: var(--ud-text);
+    --bn-tip-border: rgba(255, 42, 109, .6);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .notes-toc a:hover,
+    .notes-toc a:focus-visible {
+        color: #120a1c;
+    }
+
+    .notes-tile-label,
+    .note-label {
+        color: var(--ud-cyan);
+    }
+
+    .notes-tile-label {
+        font-size: .75rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+
+    .notes-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+
+    .bn-col-fill,
+    .bn-bar-fill {
+        filter: drop-shadow(0 0 4px rgba(255, 42, 109, .55));
+    }
+
+    .bn-col-tip {
+        box-shadow: 0 0 18px rgba(255, 42, 109, .3);
+    }
+
+    .note-crunched-title {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+}

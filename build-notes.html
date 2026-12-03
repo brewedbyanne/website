@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What Anne Whitman has been building: three years of product engineering at MNTN, plus side projects told as build notes, snags included.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/build-notes.css'>
+
+    <title>Anne Whitman - Build Notes</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='notes-page'>
+        <h1 class='page-title'>Build Notes</h1>
+
+        <div class='container notes-intro'>
+            <p>What I've been building, at work and at home. The work part stays at the &ldquo;what and why&rdquo;
+                level on purpose, because the details belong to the people I built it for. The side projects get
+                the whole story, snags included.</p>
+            <nav class='notes-toc' aria-label='On this page'>
+                <a href='#work'>At work</a>
+                <a href='#stats'>Site stats</a>
+                <a href='#themes'>Four looks</a>
+                <a href='#games'>Games for my son</a>
+                <a href='#voices'>A real voice</a>
+                <a href='#books'>Books vs Pages</a>
+                <a href='#portraits'>8-bit me</a>
+                <a href='#calendar'>Family calendar</a>
+                <a href='#ai'>How I use AI</a>
+            </nav>
+        </div>
+
+        <!-- ========== At work ========== -->
+        <section class='container notes-work' id='work'>
+            <h3>At work: MNTN</h3>
+            <p class='note-hook'>Senior Full Stack Engineer on QuickFrame, MNTN's video ad platform. Since September 2023.</p>
+
+            <!-- Written by hand from the titles in tools/work/private/ (see tools/work/pull_history.py),
+                 kept to the what and the why: no code, repo names or internal project names -->
+            <div class='notes-work-summary' id='work-summary'>
+                <p>For two and a half years I built the front end of QuickFrame Marketplace, writing nearly every
+                    line by hand. When it was retired I moved to QuickFrame AI, right as AI got good enough to write
+                    production code, and the way I work changed overnight. The job is still figuring out what to build
+                    and getting it right, but now I direct Claude and review everything it writes instead of typing
+                    it all myself.</p>
+
+                <h4>QuickFrame Marketplace: the front end, by hand</h4>
+                <ul>
+                    <li><b>The whole project lifecycle, in React and TypeScript.</b> Brands posting projects, creators
+                        bidding on them, production check-ins, reviewing and approving the finished videos and the
+                        billing underneath it all: credits, payments and checkout.</li>
+                    <li><b>Figma to production.</b> Turned designs into a shared component library (tables, modals,
+                        tabs, badges, searchable menus) so new screens came together fast and looked like they
+                        belonged.</li>
+                    <li><b>Keeping releases boring.</b> Cleaned out old feature flags and built GitHub Actions
+                        workflows for QA deploys and test data.</li>
+                </ul>
+
+                <h4>QuickFrame AI: components, then analytics, now growth</h4>
+                <ol class='notes-timeline'>
+                    <li>
+                        <span class='notes-when'>Spring 2026</span>
+                        <p><b>Design system first.</b> Built the coded components the new app is assembled from,
+                            largely by bringing Marketplace's components over with Claude.</p>
+                    </li>
+                    <li>
+                        <span class='notes-when'>July 2026</span>
+                        <p><b>Spreadsheets out, pipelines in.</b> Tracking AI generation costs used to mean someone
+                            pulling spreadsheets by hand. I piped invoice data from five vendors into production tables
+                            and shipped reporting APIs so finance gets clean numbers automatically.</p>
+                    </li>
+                    <li>
+                        <span class='notes-when'>August 2026</span>
+                        <p><b>Knowing where signups come from.</b> Paid search was showing up as direct traffic. With a
+                            teammate I rebuilt the campaign attribution, and 89% of new signups now have a known
+                            source, with the unknowns down to 11%.</p>
+                    </li>
+                    <li>
+                        <span class='notes-when'>October 2026</span>
+                        <p><b>Tracking any team can do itself.</b> Consolidated our Datadog dashboards, then built
+                            custom Claude skills and a weekly audit so every team can instrument its own features and
+                            update the docs in about ten minutes.</p>
+                    </li>
+                    <li>
+                        <span class='notes-when'>November 2026</span>
+                        <p><b>Now growth.</b> As the only engineer on growth for now, I launched QuickFrame AI's first
+                            live A/B test: untangled the experiment setup, cut up to three seconds of load time and took
+                            a 50/50 landing-page test from an A/A check to production.</p>
+                    </li>
+                </ol>
+                <p>And through all of it, full stack when it counts: Node services, branded emails that survive dark
+                    mode and the deployment config to ship it all.</p>
+            </div>
+
+            <!-- Numbers from resources/js/work-data.js, drawn by build-notes.js -->
+            <div class='notes-numbers' id='work-numbers' hidden>
+                <div class='notes-tiles' id='work-tiles'></div>
+
+                <figure class='notes-figure'>
+                    <figcaption>
+                        <h4>Pull requests merged, by quarter</h4>
+                        <p class='notes-muted' id='work-chart-note'></p>
+                    </figcaption>
+                    <ol class='bn-columns' id='work-chart'></ol>
+                </figure>
+
+                <p class='notes-muted notes-fineprint' id='work-fineprint'></p>
+            </div>
+        </section>
+
+        <!-- ========== On the side ========== -->
+        <div class='container notes-side-intro'>
+            <h3>On the side</h3>
+            <p>Everything below lives on this website. I built it all with Claude (more on that
+                <a href='#ai'>at the end</a>), and the code is on
+                <a href='https://github.com/brewedbyanne/website' target='_blank' rel='noopener'>GitHub</a>.</p>
+        </div>
+
+        <article class='container note' id='stats'>
+            <h3>Site stats, from scratch</h3>
+            <p class='note-hook'>Analytics for this website, built from scratch by me and a robot.</p>
+            <p><b class='note-label'>The itch.</b> Analytics is still a small part of my day job, and I wanted to
+                see what my own visitors were up to without handing them to an ad company.</p>
+            <p><b class='note-label'>The build.</b> A tiny script asks the server for a 1&times;1 image with the event
+                in its address, so the server's own access log becomes the event stream. An hourly Python job rolls
+                the log up into daily totals, and the stats page draws them in whichever theme you're using. No
+                cookies, no visitor IDs and a published tracking plan.</p>
+            <p><b class='note-label'>The snag.</b> Bots. Nearly nine out of ten page requests come from them, and
+                some run the page's JavaScript to pass as people. They give themselves away by never loading the
+                stylesheet, so a visit only counts if it did.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>Product analytics</li><li>Python</li><li>JavaScript</li><li>SVG charts</li><li>Privacy by design</li>
+            </ul>
+            <p class='note-links'>
+                <a href='stats.html'>See the stats</a>
+                <a href='https://github.com/brewedbyanne/website/blob/master/tools/stats/rollup.py' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
+        <article class='container note' id='themes'>
+            <h3>One site, four looks</h3>
+            <p class='note-hook'>The &ldquo;This site is ugly&rdquo; menu up top restyles every page with CSS alone.</p>
+            <p><b class='note-label'>The itch.</b> I've loved CSS Zen Garden since school: one page of HTML, endlessly
+                different designs. My site had a theme menu, but it flashed the old look on every page load and
+                leaned on Bootstrap for everything.</p>
+            <p><b class='note-label'>The build.</b> Bootstrap came out entirely, the pages became plain semantic
+                HTML and each theme got its own stylesheet. A late-night coffeehouse, a broadsheet newspaper, an
+                8-bit world and an '80s synthwave nightmare, all from the same markup.</p>
+            <p><b class='note-label'>The snag.</b> The flash. The fix is a few lines in the page's head that put the
+                saved theme in place before the first paint, plus a view transition so switching cross-fades
+                instead of blinking.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>CSS</li><li>Semantic HTML</li><li>Accessibility</li><li>Visual design</li>
+            </ul>
+            <p class='note-links'>
+                <a href='https://github.com/brewedbyanne/website/tree/master/resources/css/themes' target='_blank' rel='noopener'>Read the themes</a>
+            </p>
+        </article>
+
+        <article class='container note' id='games'>
+            <h3>Games for my son</h3>
+            <p class='note-hook'>Four iPad games for a six-year-old who reads well, loves cars and keeps beating my levels.</p>
+            <p><b class='note-label'>The itch.</b> He wanted to play the puzzles I play. They were too hard, too full
+                of ads or both, so I started making his.</p>
+            <p><b class='note-label'>The build.</b> Make Way! (a traffic-jam puzzle), Word Mine (spelling, Wordle
+                style), Monster Maze (mazes with mystery-box monsters) and Car Coder (his first coding puzzle). Each
+                one makes its own levels, checks they can be solved and saves his progress in a versioned format
+                that upgrades itself, so a new release never wipes what he's earned.</p>
+            <p><b class='note-label'>The snag.</b> He passed level 100 and got bored, so now the boards grow a row or
+                column at a time. Word Mine had to show <i>why</i> a word was wrong, so it lines his spelling up
+                against the real one with an edit distance and shows the extra h in &ldquo;whent&rdquo; instead of a
+                row of red. And Car Coder comes with a checker that builds thousands of levels to prove every one
+                can be solved.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>JavaScript</li><li>Game design</li><li>Procedural generation</li><li>Installable web apps</li>
+            </ul>
+            <p class='note-links'>
+                <a href='games.html'>Play them</a>
+                <a href='https://github.com/brewedbyanne/website/tree/master/resources/js' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
+        <article class='container note' id='voices'>
+            <h3>Swapping the robot for a real voice</h3>
+            <p class='note-hook'>The iPad's built-in voice was the thing my son liked least.</p>
+            <p><b class='note-label'>The itch.</b> Word Mine reads every word out loud, and a flat robot voice made
+                practice feel like a chore.</p>
+            <p><b class='note-label'>The build.</b> Every spoken line is now recorded ahead of time with Kokoro, an
+                open-source text-to-speech model. A script reads each game's word lists, names every clip after a
+                hash of its text and skips anything already recorded. The games play the clip, and fall back to the
+                iPad's voice if one is missing.</p>
+            <p><b class='note-label'>The snag.</b> Said on its own, a single word came out with a little
+                &ldquo;uh&rdquo; in front of it. The fix was to record &ldquo;The word is, went.&rdquo; and keep only
+                the last word, cut out using the model's own timestamps.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>Python</li><li>Text to speech</li><li>Audio</li><li>Build tooling</li>
+            </ul>
+            <p class='note-links'>
+                <a href='word-mine.html'>Hear it in Word Mine</a>
+                <a href='https://github.com/brewedbyanne/website/blob/master/tools/voices/make_voices.py' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
+        <article class='container note' id='books'>
+            <h3>Books vs Pages</h3>
+            <p class='note-hook'>Proof that I read just as much this year. The books just got longer.</p>
+            <p><b class='note-label'>The itch.</b> Goodreads only counts books, and my Reading Challenge was
+                looking grim.</p>
+            <p><b class='note-label'>The build.</b> A page that charts books and pages year by year. Visitors can
+                drop in their own Goodreads export to compare, and it's read right in their browser, never
+                uploaded.</p>
+            <p><b class='note-label'>The snag.</b> Goodreads hasn't had an API since 2020, and this October its
+                public shelf feeds started returning errors for everyone, so my plan to pull my shelf automatically
+                was dead on arrival. The export file was the one door left open, so the page reads that, and a
+                script bakes my yearly totals in.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>JavaScript</li><li>CSV parsing</li><li>Data visualization</li><li>Privacy by design</li>
+            </ul>
+            <p class='note-links'>
+                <a href='books.html'>Compare your reading</a>
+                <a href='https://github.com/brewedbyanne/website/blob/master/resources/js/books.js' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
+        <article class='container note' id='portraits'>
+            <h3>8-bit me</h3>
+            <p class='note-hook'>In the Video Game theme, my photos turn into pixel art.</p>
+            <p><b class='note-label'>The itch.</b> A pixelating CSS filter made my photo look smudged, not like a
+                sprite from a game.</p>
+            <p><b class='note-label'>The build.</b> A small pipeline: Apple's Vision framework, called from Swift,
+                cuts me out of the photo and maps my face. A canvas script then shrinks the result to 48&times;48 and
+                snaps every pixel to a 32-color game palette. It's shown at exactly four times its size, with the
+                browser told to keep the pixels crisp.</p>
+            <p><b class='note-label'>The snag.</b> At 48 pixels a face loses everything that makes it yours. The face
+                map says where my eyes and glasses go, so the portrait can draw them back in, purple frames and all.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>Swift</li><li>Computer vision</li><li>Canvas</li><li>Pixel art</li>
+            </ul>
+            <p class='note-links'>
+                <a href='https://github.com/brewedbyanne/website/tree/master/tools/pixel-portrait' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
+        <article class='container note' id='calendar'>
+            <h3>A family calendar that fills itself in</h3>
+            <p class='note-hook'>Library-book reminders and class schedules, straight from the school calendar.</p>
+            <p><b class='note-label'>The itch.</b> Our kitchen calendar shows the school's rotating letter days
+                (A Day, B Day and so on), but remembering which one meant library books was still on me.</p>
+            <p><b class='note-label'>The build.</b> A Python job on my web server reads the letter days every couple
+                of hours. It adds a &ldquo;pack library book&rdquo; chore the afternoon before each A Day, plus that
+                day's classes as timed events. It keeps a record of everything it made, so when the school moves a
+                day, it cleans up after itself.</p>
+            <p><b class='note-label'>The snag.</b> It must never touch anything a person made, a chore someone already
+                checked off or anything in the past. Those rules are the whole design, and a dry-run mode shows me
+                every change before it happens.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>Python</li><li>REST APIs</li><li>Cron</li><li>Automation</li>
+            </ul>
+            <p class='note-links notes-muted'>The code is private, since it holds our family's calendar.</p>
+        </article>
+
+        <article class='container note' id='ai'>
+            <h3>How I build with AI</h3>
+            <p class='note-hook'>Everything on this page was built pairing with Claude, the same way I work at my day
+                job. As I apparently say in meetings: &ldquo;My whole job is challenging Claude.&rdquo;</p>
+            <ul class='note-list'>
+                <li><b>I've done it both ways.</b> I wrote production code by hand for years, and then, almost
+                    overnight, my work became directing Claude. Knowing how to write it is what makes me good at
+                    reviewing it.</li>
+                <li><b>I set the direction and the rules.</b> What we're building, who it's for and what it must never
+                    do: no snakes in my son's games, challenges over rewards, nothing a visitor types ever reaches the
+                    stats page.</li>
+                <li><b>I review what comes back.</b> I read the changes, push back, ask for another way and decide what
+                    ships. When something looks off, like the arrows on the stats page, it goes back for another pass.</li>
+                <li><b>I test on the real thing.</b> My son's iPad, my phone and all four themes. He's a brutal QA
+                    department.</li>
+                <li><b>It changes what's worth building.</b> Ideas that used to die as a weekend of yak shaving now ship
+                    in an evening, so my son gets a new game when he asks for one.</li>
+            </ul>
+            <!-- From Granola's "Crunched", a year-end recap made from my meeting notes -->
+            <aside class='note-crunched'>
+                <p class='note-crunched-kicker'>My meeting-notes app's year-end recap promoted me to</p>
+                <p class='note-crunched-title'>Chief Interrogation Officer for Hallucinating Robots</p>
+                <p>for never letting an AI agent get away with a nine-week estimate or a three-second page delay. It
+                    also spotted my signature move: announcing I've never built this before, right before shipping the
+                    whole thing.</p>
+            </aside>
+        </article>
+
+        <div class='container notes-archive'>
+            <p>Looking for my school projects, like a partial operating system, an HTTP server and a distributed file
+                system? They're <a href='projects_details.html'>in the archive</a>.</p>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=2"></script>
+
+    <!-- Work numbers (made by tools/work/pull_history.py), then the page -->
+    <script src="resources/js/work-data.js"></script>
+    <script src="resources/js/build-notes.js"></script>
+</body>
+
+</html>
