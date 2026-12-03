@@ -34,7 +34,12 @@ TOP_TWO = {
     "best-day": "WITH t AS (SELECT o.ordered_at, SUM(m.price*oi.quantity) total FROM orders o JOIN order_items oi USING(order_id) JOIN menu m USING(item_id) GROUP BY o.order_id) SELECT ROUND(AVG(total),2) a FROM t GROUP BY strftime('%w', ordered_at) ORDER BY a DESC LIMIT 2",
     "on-a-roll": "WITH v AS (SELECT DISTINCT customer_id, date(ordered_at) d FROM orders WHERE customer_id IS NOT NULL), g AS (SELECT customer_id, julianday(d) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY d) grp FROM v) SELECT COUNT(*) s FROM g GROUP BY customer_id, grp ORDER BY s DESC LIMIT 2",
     "barista-leaderboard": None,  # checked below: every count different
+    "bookish-month": "SELECT COUNT(*) n FROM book_sales GROUP BY strftime('%Y-%m', sold_on) ORDER BY n DESC LIMIT 2",
 }
+
+# For puzzles whose rows must come back in order: the column they're sorted by (default: the
+# first), which must not repeat, or two right answers could list the rows differently
+ORDER_KEY = {"pastry-case": 1, "barista-leaderboard": 1, "lost-and-found": 1}
 
 
 def main():
@@ -48,6 +53,8 @@ def main():
     for p in puzzles:
         days.setdefault(p["day"], []).append(p["id"])
     print("Per day:", {d: len(v) for d, v in days.items()}, "\n")
+    if len(days) != 7 or len({len(v) for v in days.values()}) != 1:
+        problems.append("every day of the week needs the same number of puzzles")
     ids = [p["id"] for p in puzzles]
     if len(ids) != len(set(ids)):
         problems.append("duplicate puzzle ids")
@@ -74,6 +81,10 @@ def main():
             counts = [r[1] for r in rows]
             if len(counts) != len(set(counts)):
                 problems.append(f"{p['id']}: two baristas have the same count {counts}")
+        if p.get("ordered"):
+            keys = [r[ORDER_KEY.get(p["id"], 0)] for r in rows]
+            if len(keys) != len(set(keys)):
+                problems.append(f"{p['id']}: rows are sorted by a column with repeats {keys}")
         if p["day"] == "sun" and len(rows) != 1:
             problems.append(f"{p['id']}: a mystery needs exactly one suspect, found {len(rows)}")
 

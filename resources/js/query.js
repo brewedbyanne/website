@@ -38,6 +38,10 @@
         books: "The bookshop's shelves.",
         book_sales: "One row per copy sold. `customer_id` is empty when nobody gave a name.",
         events: "Open mic nights, trivia nights and the book club.",
+        reviews: "Star ratings, from 1 to 5, that customers gave things on the menu.",
+        deliveries: "What the suppliers dropped off, how much of it (in `kg`) and what it cost.",
+        lost_and_found: "Things people left behind. `claimed_by` stays empty until the owner comes back for it.",
+        book_club_picks: "Which book each book club meeting read.",
     };
 
     const $ = (selector) => document.querySelector(selector);
