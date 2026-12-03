@@ -1103,6 +1103,7 @@
         const finished = state.level;
         state.level++;
         saveProgress();
+        if (window.wave) window.wave('level', { game: 'car-coder', n: finished }); // counted on /stats
         el.car.classList.add('cc-car--win');
         el.board.querySelector('.cc-flag').classList.add('cc-flag--wave');
         sound.win();

@@ -1,0 +1,733 @@
+/*
+ * The /stats page (stats.html, drawn by resources/js/stats.js).
+ *
+ * The --st-* settings are read by the charts. Each theme sets its own at the bottom of this
+ * file: one chart color (--st-accent, the same one the books page uses, checked against that
+ * theme's panel with the dataviz palette validator) and the panel color (--st-surface) that the
+ * "when people visit" grid fades into. Its shades are mixes of the two, so more is always
+ * closer to the chart color, in light themes and dark ones.
+ */
+
+.stats-page {
+    --st-accent: #2a78d6;
+    --st-surface: #fff;
+    --st-muted: #6c757d;
+    --st-grid: rgba(0, 0, 0, .08);
+    --st-axis: rgba(0, 0, 0, .3);
+    --st-highlight: rgba(0, 0, 0, .04);
+    --st-tip-bg: #fff;
+    --st-tip-ink: #212529;
+    --st-tip-border: rgba(0, 0, 0, .15);
+    /* Rounded column tops and bar ends, in px (0 for square) */
+    --st-radius: 4;
+    --st-radius-px: 4px;
+    --st-chart-font: inherit;
+    --st-chart-size: .8rem;
+    --st-arrow: var(--st-muted);
+}
+
+/* hidden wins over the grid and flex layouts below */
+.stats-page [hidden] {
+    display: none !important;
+}
+
+.stats-muted {
+    color: var(--st-muted);
+}
+
+.stats-page section h3 {
+    margin-bottom: 1rem;
+}
+
+.stats-page h4 {
+    margin: 0 0 .25rem;
+}
+
+.stats-headline {
+    font-size: 1.15em;
+}
+
+.stats-figure {
+    min-width: 0;
+    margin: 0 0 1.5rem;
+}
+
+.stats-figure:last-child {
+    margin-bottom: 0;
+}
+
+.stats-figure figcaption {
+    margin-bottom: .75rem;
+}
+
+.stats-figure figcaption p {
+    margin: 0;
+    font-size: .9em;
+}
+
+.stats-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1.5rem 2.5rem;
+}
+
+.stats-pair .stats-figure {
+    margin-bottom: 0;
+}
+
+/* ---------- Headline numbers ---------- */
+
+.stats-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+#squash-tiles {
+    margin: 1.5rem 0 0;
+}
+
+@media (min-width: 768px) {
+    .stats-tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.stats-tile p {
+    margin: 0;
+}
+
+.stats-tile-label {
+    color: var(--st-muted);
+    font-size: .85em;
+}
+
+.stats-tile-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.stats-tile-note {
+    color: var(--st-muted);
+    font-size: .85em;
+}
+
+/* ---------- Visits per day ---------- */
+
+.st-plot {
+    position: relative;
+    height: 220px;
+    border-radius: 4px;
+}
+
+.st-plot svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--st-chart-font);
+    font-size: var(--st-chart-size);
+}
+
+.st-plot:focus-visible,
+.st-heat:focus-visible {
+    outline: 2px solid var(--st-accent);
+    outline-offset: 6px;
+}
+
+.st-grid,
+.st-axis {
+    shape-rendering: crispEdges;
+}
+
+.st-grid {
+    stroke: var(--st-grid);
+}
+
+.st-axis {
+    stroke: var(--st-axis);
+}
+
+.st-label {
+    fill: var(--st-muted);
+}
+
+.st-value {
+    fill: currentColor;
+    font-weight: 700;
+}
+
+.st-bar {
+    fill: var(--st-accent);
+}
+
+/* Today, still filling up */
+.st-bar.st-partial {
+    fill-opacity: .55;
+}
+
+.st-highlight {
+    fill: var(--st-highlight);
+    opacity: 0;
+}
+
+.st-highlight.is-on {
+    opacity: 1;
+}
+
+.st-hit {
+    fill: transparent;
+}
+
+/* ---------- Tooltip ---------- */
+
+.st-tip {
+    position: absolute;
+    z-index: 2;
+    padding: .4rem .65rem;
+    border: 1px solid var(--st-tip-border);
+    border-radius: 6px;
+    background-color: var(--st-tip-bg);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    color: var(--st-tip-ink);
+    font-family: var(--st-chart-font);
+    font-size: var(--st-chart-size);
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.st-tip p {
+    margin: 0;
+}
+
+.st-tip-value {
+    font-weight: 700;
+}
+
+.st-tip-title {
+    opacity: .8;
+}
+
+/* ---------- Ranked bars ---------- */
+
+.st-bars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-bar-row {
+    display: grid;
+    grid-template-columns: minmax(5em, 10em) minmax(0, 1fr) minmax(2.5em, auto);
+    gap: .75rem;
+    align-items: center;
+    padding: .25rem 0;
+}
+
+.st-bar-name {
+    overflow-wrap: anywhere;
+}
+
+.st-bar-track {
+    display: block;
+    height: 14px;
+}
+
+/* Square where it starts, rounded at the end it grows toward */
+.st-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 var(--st-radius-px) var(--st-radius-px) 0;
+    background-color: var(--st-accent);
+}
+
+.st-bar-value {
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the bar drops under its name */
+@media (max-width: 480px) {
+    .st-bar-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .2rem .75rem;
+    }
+
+    .st-bar-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* ---------- When people visit ---------- */
+
+.st-heat-wrap {
+    position: relative;
+}
+
+.st-heat {
+    display: grid;
+    grid-template-columns: 2.4em repeat(24, minmax(0, 1fr));
+    gap: 2px;
+    border-radius: 4px;
+    font-family: var(--st-chart-font);
+    font-size: var(--st-chart-size);
+}
+
+.st-heat-hour,
+.st-heat-day {
+    color: var(--st-muted);
+    font-size: .85em;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.st-heat-hour {
+    padding-bottom: 2px;
+}
+
+.st-heat-day {
+    align-self: center;
+}
+
+.st-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background-color: color-mix(in oklab, var(--st-accent) calc(var(--v) * 100%), var(--st-surface));
+}
+
+.st-cell.is-zero {
+    background-color: var(--st-grid);
+}
+
+.st-cell.is-on {
+    outline: 2px solid var(--st-tip-ink);
+    outline-offset: 1px;
+}
+
+.st-heat-legend {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    margin: .75rem 0 0;
+    color: var(--st-muted);
+    font-size: .85em;
+}
+
+.st-heat-ramp {
+    width: 6em;
+    height: .7em;
+    border-radius: 2px;
+    background: linear-gradient(to right,
+            color-mix(in oklab, var(--st-accent) 18%, var(--st-surface)),
+            var(--st-accent));
+}
+
+/* ---------- Tables ---------- */
+
+.stats-table-scroll {
+    overflow-x: auto;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stats-table th,
+.stats-table td {
+    padding: .45rem .75rem .45rem 0;
+    border-bottom: 1px solid var(--st-grid);
+    text-align: left;
+    vertical-align: top;
+}
+
+.stats-table thead th {
+    border-bottom-color: var(--st-axis);
+}
+
+.stats-table code {
+    font-size: .95em;
+    white-space: nowrap;
+}
+
+.stats-numbers summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.stats-numbers .stats-table {
+    margin-top: .75rem;
+}
+
+.stats-numbers td {
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-numbers h4 {
+    margin-top: 1.25rem;
+}
+
+.stats-hours th,
+.stats-hours td {
+    padding-right: .5rem;
+    font-size: .85em;
+    text-align: right;
+}
+
+.stats-hours th[scope="row"] {
+    text-align: left;
+}
+
+#heat-note {
+    margin: .5rem 0 0;
+}
+
+/* ---------- How it works ---------- */
+
+.stats-how h4 {
+    margin-top: 1.75rem;
+}
+
+.st-pipeline {
+    --st-gap: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--st-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-pipeline li {
+    position: relative;
+    padding: .65rem .9rem;
+    border: 1px solid var(--st-axis);
+    border-radius: 8px;
+}
+
+.st-pipeline b {
+    display: block;
+}
+
+.st-pipeline span {
+    color: var(--st-muted);
+    font-size: .9em;
+}
+
+/* An arrow across each gap, from one step to the next: a 2px shaft (::before) and a triangle
+   head (::after). Drawn in CSS rather than with an arrow character, so it sits dead center in
+   the gap and takes each theme's color instead of whatever the font's arrow looks like. */
+.st-pipeline li + li::before,
+.st-pipeline li + li::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    background-color: var(--st-arrow);
+    transform: translateX(-50%);
+}
+
+.st-pipeline li + li::before {
+    top: calc(4px - var(--st-gap));
+    width: 2px;
+    height: calc(var(--st-gap) - 12px);
+}
+
+.st-pipeline li + li::after {
+    top: -9px;
+    width: 12px;
+    height: 7px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Side by side on wide screens, with the arrows pointing right */
+@media (min-width: 992px) {
+    .st-pipeline {
+        flex-direction: row;
+    }
+
+    .st-pipeline li {
+        flex: 1 1 0;
+    }
+
+    .st-pipeline li + li::before,
+    .st-pipeline li + li::after {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .st-pipeline li + li::before {
+        left: calc(4px - var(--st-gap));
+        width: calc(var(--st-gap) - 12px);
+        height: 2px;
+    }
+
+    .st-pipeline li + li::after {
+        left: -9px;
+        width: 7px;
+        height: 12px;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+}
+
+.stats-optout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+    align-items: center;
+    margin-top: 1.75rem;
+}
+
+.stats-optout p {
+    margin: 0;
+}
+
+/* The video game theme draws its own chunky button (.game-button) */
+:where(:root:not([data-theme="video-game"])) .stats-button {
+    padding: .5rem 1.5rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .stats-page {
+    --st-accent: #c4852f;
+    --st-surface: var(--cafe-surface);
+    --st-muted: var(--cafe-muted);
+    --st-grid: rgba(239, 227, 207, .08);
+    --st-axis: rgba(239, 227, 207, .28);
+    --st-highlight: rgba(239, 227, 207, .05);
+    --st-tip-bg: var(--cafe-surface-raised);
+    --st-tip-ink: var(--cafe-text);
+    --st-tip-border: rgba(239, 227, 207, .16);
+}
+
+:where(:root[data-theme="default"]) {
+    .stats-button {
+        border-color: var(--cafe-accent);
+        color: var(--cafe-accent);
+        transition: background-color .2s, color .2s;
+    }
+
+    .stats-button:hover {
+        background-color: var(--cafe-accent);
+        color: var(--cafe-bg);
+    }
+
+    .stats-tile-label {
+        color: var(--cafe-rose);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .stats-tile-value {
+        font-weight: 900;
+    }
+
+    .st-pipeline li {
+        border-color: var(--cafe-line);
+        border-radius: 12px;
+        background-color: var(--cafe-surface-raised);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .stats-page {
+    --st-accent: #b3312a;
+    --st-surface: var(--news-paper);
+    --st-muted: var(--news-muted);
+    --st-grid: rgba(28, 27, 25, .12);
+    --st-axis: var(--news-ink);
+    --st-highlight: rgba(28, 27, 25, .06);
+    --st-tip-bg: var(--news-paper);
+    --st-tip-ink: var(--news-ink);
+    --st-tip-border: var(--news-ink);
+    --st-radius: 0;
+    --st-radius-px: 0px;
+    --st-chart-font: var(--news-sans);
+    --st-chart-size: .72rem;
+    --st-arrow: var(--news-ink);
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .stats-button {
+        padding: .45rem 1.1rem;
+        border-width: 1px;
+        border-radius: 0;
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .stats-button:hover {
+        background-color: var(--news-ink);
+        color: var(--news-paper);
+    }
+
+    .st-tip,
+    .st-cell,
+    .st-heat-ramp,
+    .st-pipeline li {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .stats-tile-label,
+    .stats-figure h4,
+    .stats-page summary,
+    .stats-table thead,
+    .st-pipeline b {
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .stats-tile-value {
+        font-size: 2.25rem;
+    }
+
+    /* The paper justifies its paragraphs; short labels and captions just get gappy */
+    .stats-tile p,
+    .stats-figure figcaption p,
+    .stats-optout p {
+        text-align: left;
+    }
+
+    .stats-tiles {
+        padding-top: .75rem;
+        border-top: 1px solid var(--news-ink);
+    }
+
+    .st-bar-name,
+    .st-bar-value {
+        font-family: var(--news-sans);
+        font-size: .85rem;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .stats-page {
+    --st-accent: #e4205c;
+    --st-surface: var(--vg-white);
+    --st-muted: #5a5a6e;
+    --st-grid: rgba(29, 29, 43, .1);
+    --st-axis: var(--vg-ink);
+    --st-highlight: rgba(255, 210, 63, .35);
+    --st-tip-bg: var(--vg-white);
+    --st-tip-ink: var(--vg-ink);
+    --st-radius: 0;
+    --st-radius-px: 0px;
+    --st-chart-size: 18px;
+    --st-arrow: var(--vg-ink);
+}
+
+:where(:root[data-theme="video-game"]) {
+    .stats-tile-value {
+        margin: .3rem 0;
+        font-family: var(--vg-pixel-font);
+        font-size: clamp(.9rem, 2.5vw, 1.3rem);
+        font-weight: normal;
+        line-height: 1.4;
+    }
+
+    .st-cell,
+    .st-heat-ramp {
+        border-radius: 0;
+    }
+
+    .st-tip {
+        border: 0;
+        border-radius: 0;
+        box-shadow:
+            0 -4px 0 0 var(--vg-ink),
+            0 4px 0 0 var(--vg-ink),
+            -4px 0 0 0 var(--vg-ink),
+            4px 0 0 0 var(--vg-ink);
+        font-size: 20px;
+        line-height: 1.1;
+    }
+
+    .st-pipeline li {
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+    }
+
+    .stats-page summary,
+    .st-bar-value,
+    .st-tip-value {
+        font-weight: normal;
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .stats-page {
+    --st-accent: #ff2a6d;
+    --st-surface: #0f071a;
+    --st-muted: #a79fbd;
+    --st-grid: rgba(221, 214, 238, .09);
+    --st-axis: rgba(221, 214, 238, .3);
+    --st-highlight: rgba(45, 226, 230, .07);
+    --st-tip-bg: #120a1c;
+    --st-tip-ink: var(--ud-text);
+    --st-tip-border: rgba(255, 42, 109, .6);
+    --st-chart-size: .78rem;
+    --st-arrow: rgba(45, 226, 230, .6);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .stats-button {
+        border-color: var(--ud-cyan);
+        color: var(--ud-cyan);
+        box-shadow: 0 0 10px rgba(45, 226, 230, .4);
+        text-shadow: 0 0 6px rgba(45, 226, 230, .7);
+        transition: background-color .3s, color .3s;
+    }
+
+    .stats-button:hover {
+        background-color: var(--ud-cyan);
+        color: #120a1c;
+        text-shadow: none;
+    }
+
+    .stats-tile-label {
+        color: var(--ud-cyan);
+        font-size: .75rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+
+    .stats-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+
+    /* The columns and bars glow a little, like the rest of the neon */
+    .st-bar,
+    .st-bar-fill {
+        filter: drop-shadow(0 0 4px rgba(255, 42, 109, .55));
+    }
+
+    .st-tip {
+        box-shadow: 0 0 18px rgba(255, 42, 109, .3);
+    }
+
+    .st-pipeline li {
+        border-color: rgba(45, 226, 230, .35);
+    }
+}

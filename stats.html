@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Live analytics for this website, built from scratch: visits, pages, themes, games and the bots that keep looking for WordPress.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for this very page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=2'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/stats.css'>
+
+    <title>Anne Whitman - Site Stats</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='stats-page'>
+        <h1 class='page-title'>Site Stats</h1>
+
+        <div class='container stats-intro'>
+            <p>I build analytics for a living, so of course my own website has a dashboard. Everything here comes
+                from the server's own logs and a tiny beacon I wrote myself. No Google Analytics and no cookies.</p>
+            <p class='stats-muted' id='stats-updated'>Loading the latest numbers&hellip;</p>
+        </div>
+
+        <!-- Filled in by stats.js from resources/data/stats.json -->
+        <div id='stats-body' hidden>
+            <section class='container'>
+                <h3>The last 30 days</h3>
+                <div class='stats-tiles' id='stats-tiles'></div>
+
+                <figure class='stats-figure'>
+                    <figcaption>
+                        <h4>Visits per day</h4>
+                        <p class='stats-muted' id='daily-note'></p>
+                    </figcaption>
+                    <div class='st-plot st-daily' id='chart-daily'></div>
+                </figure>
+            </section>
+
+            <section class='container'>
+                <div class='stats-pair'>
+                    <figure class='stats-figure'>
+                        <figcaption>
+                            <h4>Where people go</h4>
+                            <p class='stats-muted'>Page views, last 30 days</p>
+                        </figcaption>
+                        <ol class='st-bars' id='chart-pages'></ol>
+                    </figure>
+                    <figure class='stats-figure'>
+                        <figcaption>
+                            <h4>How they got here</h4>
+                            <p class='stats-muted'>The page that sent them, last 30 days</p>
+                        </figcaption>
+                        <ol class='st-bars' id='chart-refs'></ol>
+                    </figure>
+                </div>
+            </section>
+
+            <section class='container'>
+                <h3>When people visit</h3>
+                <p class='stats-muted'>Page views by day and hour, last 90 days, in Eastern time (mine).</p>
+                <div class='st-heat-wrap'>
+                    <div class='st-heat' id='chart-heat'></div>
+                </div>
+                <p class='st-heat-legend' aria-hidden='true'><span>Fewer</span><span class='st-heat-ramp'></span><span>More</span></p>
+                <p id='heat-note'></p>
+            </section>
+
+            <section class='container'>
+                <h3>Themes</h3>
+                <p id='themes-intro'></p>
+                <div class='stats-pair' id='themes-charts'>
+                    <figure class='stats-figure'>
+                        <figcaption>
+                            <h4>The theme people read in</h4>
+                            <p class='stats-muted'>Share of page views</p>
+                        </figcaption>
+                        <ol class='st-bars' id='chart-themes-read'></ol>
+                    </figure>
+                    <figure class='stats-figure'>
+                        <figcaption>
+                            <h4>Themes people switched to</h4>
+                            <p class='stats-muted'>Picks from the menu</p>
+                        </figcaption>
+                        <ol class='st-bars' id='chart-themes-picked'></ol>
+                    </figure>
+                </div>
+            </section>
+
+            <section class='container'>
+                <h3>Games</h3>
+                <p id='games-intro'></p>
+                <div class='stats-table-scroll'>
+                    <table class='stats-table' id='games-table'></table>
+                </div>
+                <div class='stats-tiles' id='squash-tiles'></div>
+            </section>
+
+            <section class='container'>
+                <h3>The robots</h3>
+                <p class='stats-headline' id='bots-headline'></p>
+                <figure class='stats-figure'>
+                    <figcaption>
+                        <h4>What the bots were looking for</h4>
+                        <p class='stats-muted'>Requests for pages that don't exist, last 30 days. This site has no
+                            WordPress, no secret files and no admin panel, but they keep checking.</p>
+                    </figcaption>
+                    <ol class='st-bars' id='chart-probes'></ol>
+                </figure>
+            </section>
+
+            <section class='container stats-how'>
+                <h3>How it works</h3>
+                <ol class='st-pipeline'>
+                    <li><b>Your browser</b> <span>loads a page, or you beat a level</span></li>
+                    <li><b>wave.js</b> <span>asks for a 1&times;1 image with the details in its address</span></li>
+                    <li><b>Apache</b> <span>writes every request into its access log, like any web server</span></li>
+                    <li><b>rollup.py</b> <span>adds up the log every hour and throws out the bots</span></li>
+                    <li><b>This page</b> <span>draws the totals, in whatever theme you picked</span></li>
+                </ol>
+
+                <h4>The tracking plan</h4>
+                <p>Every event the site sends, and the question it answers. If it's not on this list, it isn't collected.</p>
+                <div class='stats-table-scroll'>
+                    <table class='stats-table stats-plan'>
+                        <thead>
+                            <tr><th scope='col'>Event</th><th scope='col'>Sent when</th><th scope='col'>Details</th><th scope='col'>Answers</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>view</code></td><td>Any page loads</td><td>theme</td><td>Which theme do people actually read in?</td></tr>
+                            <tr><td><code>theme</code></td><td>Someone picks a theme</td><td>from, to</td><td>Which theme wins people over?</td></tr>
+                            <tr><td><code>ugly</code></td><td>Someone opens &ldquo;This site is ugly&rdquo;</td><td>none</td><td>How many people agree?</td></tr>
+                            <tr><td><code>level</code></td><td>A level is beaten (or a word spelled in Word Mine)</td><td>game, level</td><td>How far do players get?</td></tr>
+                            <tr><td><code>score</code></td><td>A round of Squash the Bugs ends</td><td>score, bugs missed</td><td>Is anyone beating my high score?</td></tr>
+                            <tr><td><code>books</code></td><td>Someone compares their Goodreads export</td><td>none (the file never leaves their browser)</td><td>Does anyone use the books page?</td></tr>
+                            <tr><td><code>ignore</code></td><td>Once a day, from a browser that opted out</td><td>none</td><td>Whose visits to leave out</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>What I don't collect</h4>
+                <ul>
+                    <li>No cookies, no visitor IDs and nothing that follows you from one day to the next. A &ldquo;visit&rdquo;
+                        is one browser on one day.</li>
+                    <li>Addresses never leave the server. The history keeps daily totals only.</li>
+                    <li>Nothing a visitor types reaches this page. Pages, sites and events are matched against fixed lists,
+                        and anything else is dropped.</li>
+                    <li>If your browser sends Do Not Track or Global Privacy Control, the beacon stays quiet. Plain page views
+                        still land in the server's standard log, like on any website, and only show up here as totals.</li>
+                </ul>
+
+                <div class='stats-optout'>
+                    <p id='optout-text'></p>
+                    <button type='button' class='stats-button game-button' id='optout-button'></button>
+                </div>
+            </section>
+
+            <section class='container'>
+                <details class='stats-numbers'>
+                    <summary>See the numbers</summary>
+                    <h4>Visits and page views by day</h4>
+                    <div class='stats-table-scroll'>
+                        <table class='stats-table' id='daily-table'></table>
+                    </div>
+                    <h4>Page views by weekday and hour (Eastern), last 90 days</h4>
+                    <div class='stats-table-scroll'>
+                        <table class='stats-table stats-hours' id='hours-table'></table>
+                    </div>
+                </details>
+            </section>
+        </div>
+
+        <div class='container' id='stats-error' hidden>
+            <p>The numbers didn't load. Try again in a minute; the hourly update might be mid-write.</p>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=2"></script>
+
+    <script src="resources/js/stats.js"></script>
+</body>
+
+</html>

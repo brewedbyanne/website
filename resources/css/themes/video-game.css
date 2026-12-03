@@ -188,6 +188,15 @@
         color: var(--vg-white);
     }
 
+    /* The pixel font is wide: just above the size where the menu folds away, pack the links a
+       little closer so they all fit on one line */
+    @media (min-width: 992px) and (max-width: 1139.98px) {
+        .nav-links a,
+        .dropdown > summary {
+            padding-inline: .3rem;
+        }
+    }
+
     .dropdown-menu {
         border: 4px solid var(--vg-white);
         border-radius: 0;

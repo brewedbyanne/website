@@ -1593,6 +1593,7 @@
         const finished = state.level;
         state.level++;
         state.boardStep = state.step;
+        if (window.wave) window.wave('level', { game: 'make-way', n: finished }); // counted on /stats
         saveProgress();
         sound.win();
         confetti();

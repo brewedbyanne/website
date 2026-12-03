@@ -893,6 +893,7 @@
         if (r.mode === 'spell') {
             const firstTry = tries === 1 && r.peeks === 0;
             const change = recordSpelling(firstTry, r.misses >= 3);
+            if (window.wave) window.wave('level', { game: 'word-mine', n: state.spelled }); // counted on /stats
             if (r.misses) {
                 // Bring it back a few words from now, and let grown-ups see it was tricky
                 state.review = state.review.filter(item => item.word !== r.word);

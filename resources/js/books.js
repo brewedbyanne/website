@@ -205,6 +205,7 @@
             if (!books.length) throw new Error("That export doesn't have any books on its read shelf.");
             mine = { asOf: isoToday(), books };
             store.set(STORE_EXPORT, mine);
+            if (window.wave) window.wave("books"); // counted on /stats (just that it happened, nothing from the file)
             renderAll();
             const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
             $("#books-results").scrollIntoView({ behavior: motion, block: "start" });

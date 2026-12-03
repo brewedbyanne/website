@@ -1732,6 +1732,7 @@
         if (how === 'level') {
             state.level++;
             state.coinStreak = 0;
+            if (window.wave) window.wave('level', { game: 'monster-maze', n: state.level - 1 }); // counted on /stats
         }
         if (!state.buddy) {
             state.buddy = monster.id;
@@ -1784,6 +1785,7 @@
         state.boxes++;
         state.level++;
         saveProgress();
+        if (window.wave) window.wave('level', { game: 'monster-maze', n: state.level - 1 }); // counted on /stats
 
         const shown = Math.min(12, Math.max(4, amount)); // a coin flying out for each one (up to 12)
         const burst = Array.from({ length: shown }, (_, i) => {

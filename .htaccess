@@ -1,12 +1,14 @@
-# annelwhitman.com/games shows the games page (games.html) and /books the books page
-# (books.html). /games/ goes to /games (and /books/ to /books), since the pages' links are
-# relative and would point inside a games/ folder that isn't there.
+# annelwhitman.com/games shows the games page (games.html), /books the books page (books.html)
+# and /stats the stats page (stats.html). /games/ goes to /games (and so on), since the pages'
+# links are relative and would point inside a games/ folder that isn't there.
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^games/$ /games [R=301,L]
     RewriteRule ^games$ games.html [L]
     RewriteRule ^books/$ /books [R=301,L]
     RewriteRule ^books$ books.html [L]
+    RewriteRule ^stats/$ /stats [R=301,L]
+    RewriteRule ^stats$ stats.html [L]
 </IfModule>
 
 # The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze and Car Coder (*.webmanifest)
@@ -22,7 +24,13 @@
 # The ?v=2 on main.css, functions.js and navbar.html is only for visitors who still have
 # the 2023 copies cached from before this file existed. Future changes don't need a bump.
 <IfModule mod_headers.c>
-    <FilesMatch "\.(html|css|js|webmanifest)$">
+    <FilesMatch "\.(html|css|js|webmanifest|json)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+
+    # The stats beacon (see resources/js/wave.js) only works if every request reaches the
+    # server's log, so browsers must never answer it from their cache.
+    <Files "wave.gif">
+        Header set Cache-Control "no-store"
+    </Files>
 </IfModule>

@@ -243,6 +243,7 @@ window.BugSquash = (function () {
             saveBest(score);
         }
         render();
+        if (window.wave) window.wave('score', { game: 'bug-squash', n: score, missed: missed }); // counted on /stats
 
         var production = missed === 0
             ? 'Zero bugs reached production. Flawless.'
