@@ -227,12 +227,15 @@ body::after {
 
 /* ---------- The clue: the sentence (or the mystery clue), on a white card ---------- */
 
+/* Scrolls only on a screen too short for even the smallest letter blocks (see fitBoard) */
 .wm-main {
     flex: 1;
     display: flex;
     flex-direction: column;
     min-height: 0;
     padding: 1rem 1rem .75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .wm-clue {
@@ -664,9 +667,34 @@ body::after {
 
 /* ---------- Smaller screens ---------- */
 
+/*
+ * A phone: everything around the board slims down so six rows of blocks still fit. The bar stays
+ * on one line ("Mystery word" becomes "Mystery" and the sound button is just the speaker), and
+ * the clue card, message and keyboard take less height.
+ */
 @media (max-width: 600px) {
+    :root {
+        --key: 42px;
+    }
+
+    .wm-long {
+        display: none;
+    }
+
+    .wm-bar {
+        gap: .4rem;
+        padding: calc(.45rem + env(safe-area-inset-top)) .6rem .45rem;
+        border-radius: 0 0 20px 20px;
+    }
+
     .wm-title {
-        font-size: 21px;
+        gap: .35rem;
+        font-size: 18px;
+    }
+
+    .wm-gem {
+        width: 22px;
+        height: 19px;
     }
 
     .wm-button {
@@ -675,12 +703,90 @@ body::after {
         font-size: 15px;
     }
 
+    .wm-modes {
+        gap: 2px;
+        padding: 3px;
+    }
+
     .wm-mode {
-        min-height: 36px;
+        min-height: 32px;
+        padding: .3rem .5rem;
+        font-size: 14px;
+    }
+
+    .wm-buttons {
+        gap: .35rem;
+    }
+
+    /* "?" and the speaker: round buttons */
+    .wm-buttons .wm-button {
+        width: 38px;
+        min-height: 38px;
+        padding: 0;
+        font-size: 17px;
     }
 
     .wm-go {
         font-size: 19px;
+    }
+
+    .wm-main {
+        padding: .55rem .6rem .5rem;
+    }
+
+    .wm-clue {
+        padding: .45rem .8rem .6rem;
+        border-radius: 18px;
+        box-shadow: 0 5px 0 var(--line);
+    }
+
+    .wm-level {
+        margin-bottom: .1rem;
+        font-size: 14px;
+    }
+
+    .wm-sentence {
+        margin-bottom: .45rem;
+        font-size: 21px;
+        line-height: 1.3;
+    }
+
+    .wm-clue-buttons {
+        gap: .5rem;
+    }
+
+    .wm-clue .wm-button {
+        min-height: 36px;
+    }
+
+    .wm-clue .wm-row--small {
+        --tile: 32px;
+        gap: 5px;
+    }
+
+    .wm-tip {
+        margin-top: .5rem;
+        padding: .4rem .7rem;
+        border-radius: 12px;
+        font-size: 16px;
+    }
+
+    .wm-board {
+        gap: 6px;
+        padding: .45rem 0;
+    }
+
+    .wm-row {
+        gap: 5px;
+    }
+
+    .wm-message {
+        margin-bottom: .45rem;
+        font-size: 17px;
+    }
+
+    .wm-keyboard {
+        gap: 7px;
     }
 
     .wm-key-row {

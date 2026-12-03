@@ -1248,8 +1248,8 @@
             </div>
             <div class="mw-buttons">
                 <button type="button" class="mw-button" data-action="hint">Hint</button>
-                <button type="button" class="mw-button" data-action="ride">Change ride</button>
-                <button type="button" class="mw-button mw-sound" data-action="sound"></button>
+                <button type="button" class="mw-button" data-action="ride"><span class="mw-long">Change ride</span><span class="mw-short">Ride</span></button>
+                <button type="button" class="mw-button mw-sound" data-action="sound" aria-label="Sound"></button>
             </div>
         </header>
         <main class="mw-stage">
@@ -1346,7 +1346,10 @@
         el.hearts.setAttribute('aria-label', state.hearts + (state.hearts === 1 ? ' heart' : ' hearts') + ' left');
         el.coins.innerHTML = coinsHtml(state.coins);
         el.coins.setAttribute('aria-label', state.coins + (state.coins === 1 ? ' coin' : ' coins'));
-        el.sound.textContent = state.muted ? '🔇 Sound off' : '🔊 Sound on';
+        // On a phone only the speaker shows (see .mw-long)
+        el.sound.innerHTML = state.muted
+            ? '<span aria-hidden="true">🔇</span><span class="mw-long"> Sound off</span>'
+            : '<span aria-hidden="true">🔊</span><span class="mw-long"> Sound on</span>';
         el.sound.setAttribute('aria-pressed', String(!state.muted));
     }
 

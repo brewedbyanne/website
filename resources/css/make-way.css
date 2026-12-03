@@ -837,14 +837,78 @@ body {
     }
 }
 
+/* Short labels, for phones only */
+.mw-short {
+    display: none;
+}
+
+/*
+ * A phone: the bar takes two slim lines instead of three (the title and buttons, then the level,
+ * hearts and coins), with "Ride" for "Change ride" and just a speaker for sound. That leaves the
+ * big boards from about level 40 room for bigger squares, and less to scroll.
+ */
 @media (max-width: 600px) {
+    .mw-long {
+        display: none;
+    }
+
+    .mw-short {
+        display: inline;
+    }
+
+    .mw-bar {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "title buttons"
+            "status status";
+        gap: .4rem .6rem;
+        padding: .5rem .65rem .45rem;
+        border-bottom-width: 5px;
+    }
+
     .mw-title {
+        grid-area: title;
+        align-self: center;
         font-size: 14px;
+    }
+
+    .mw-buttons {
+        grid-area: buttons;
+        justify-self: end;
+        flex-wrap: nowrap;
+        gap: .4rem;
+    }
+
+    .mw-status {
+        grid-area: status;
+        align-items: center;
+        gap: 1.1rem;
+        font-size: 20px;
+    }
+
+    .mw-heart {
+        width: 23px;
+        height: 20px;
     }
 
     .mw-button {
         padding: .7rem .7rem .6rem;
         font-size: 11px;
+    }
+
+    .mw-bar .mw-button {
+        min-height: 40px;
+        padding: .55rem .65rem .45rem;
+    }
+
+    .mw-message {
+        width: calc(100% - 1.25rem);
+        min-height: calc(2.5em + .6rem + 8px);
+        margin-bottom: .5rem;
+        padding: .3rem .7rem;
+        font-size: 16px;
+        line-height: 1.25;
     }
 
     .mw-go {

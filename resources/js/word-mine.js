@@ -468,11 +468,11 @@
             <h1 class="wm-title"><span class="wm-gem" aria-hidden="true"></span>Word Mine</h1>
             <div class="wm-modes" role="group" aria-label="Game">
                 <button type="button" class="wm-button wm-mode" data-mode="spell">Spelling</button>
-                <button type="button" class="wm-button wm-mode" data-mode="mystery">Mystery word</button>
+                <button type="button" class="wm-button wm-mode" data-mode="mystery">Mystery<span class="wm-long"> word</span></button>
             </div>
             <div class="wm-buttons">
                 <button type="button" class="wm-button" data-action="help" aria-label="How to play">?</button>
-                <button type="button" class="wm-button wm-sound" data-action="sound"></button>
+                <button type="button" class="wm-button wm-sound" data-action="sound" aria-label="Sound"></button>
             </div>
         </header>
         <main class="wm-main">
@@ -508,7 +508,10 @@
             button.classList.toggle('wm-mode--picked', picked);
             button.setAttribute('aria-pressed', String(picked));
         });
-        el.sound.textContent = state.muted ? '🔇 Sound off' : '🔊 Sound on';
+        // On a phone only the speaker shows (see .wm-long)
+        el.sound.innerHTML = state.muted
+            ? '<span aria-hidden="true">🔇</span><span class="wm-long"> Sound off</span>'
+            : '<span aria-hidden="true">🔊</span><span class="wm-long"> Sound on</span>';
         el.sound.setAttribute('aria-pressed', String(!state.muted));
     }
 
@@ -641,13 +644,29 @@
         el.board.innerHTML = rows.slice(-MAX_ROWS).join('');
     }
 
+    // Smaller blocks than this get hard to read, so on a very short screen (a small phone, or one
+    // turned sideways) the page scrolls instead of the rows spilling over the clue and keyboard
+    const MIN_TILE = 26;
+
     // Size the letter blocks so six rows (and the longest word) always fit between the clue and
-    // the keyboard, whatever the screen and however much the clue card says
+    // the keyboard, whatever the screen and however much the clue card says. The gaps and padding
+    // are read from the page, since they're smaller on a phone.
     function fitBoard() {
         const columns = state.round && state.round.mode === 'mystery' ? 5 : MAX_LETTERS;
-        const height = (el.board.clientHeight - 16 - 8 * (MAX_ROWS - 1)) / MAX_ROWS;
-        const width = (el.board.clientWidth - 7 * (columns - 1)) / columns;
-        el.board.style.setProperty('--tile', Math.max(30, Math.floor(Math.min(height, width, 64))) + 'px');
+        const style = getComputedStyle(el.board);
+        const row = el.board.querySelector('.wm-row');
+        const rowGap = parseFloat(style.rowGap) || 0;
+        const letterGap = row ? parseFloat(getComputedStyle(row).columnGap) || 0 : 7;
+        const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        // Measure the space the board really has, without a minimum left over from last time
+        el.board.style.minHeight = '';
+        const height = (el.board.clientHeight - padding - rowGap * (MAX_ROWS - 1)) / MAX_ROWS;
+        const width = (el.board.clientWidth - letterGap * (columns - 1)) / columns;
+        const tile = Math.floor(Math.min(height, width, 64));
+        if (tile < MIN_TILE) {
+            el.board.style.minHeight = (MIN_TILE * MAX_ROWS + rowGap * (MAX_ROWS - 1) + padding) + 'px';
+        }
+        el.board.style.setProperty('--tile', Math.max(MIN_TILE, tile) + 'px');
     }
 
     if (window.ResizeObserver) {
