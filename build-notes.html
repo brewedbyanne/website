@@ -168,18 +168,22 @@
 
         <article class='container note' id='games'>
             <h3>Games for my son</h3>
-            <p class='note-hook'>Four iPad games for a six-year-old who reads well, loves cars and keeps beating my levels.</p>
+            <p class='note-hook'>Five iPad games for a six-year-old who reads well, loves cars and keeps beating my levels.</p>
             <p><b class='note-label'>The itch.</b> He wanted to play the puzzles I play. They were too hard, too full
-                of ads or both, so I started making his.</p>
+                of ads or both, so I started making his. Then I noticed he could read a page quickly and still
+                couldn't tell me what happened on it.</p>
             <p><b class='note-label'>The build.</b> Make Way! (a traffic-jam puzzle), Word Mine (spelling, Wordle
-                style), Monster Maze (mazes with mystery-box monsters) and Car Coder (his first coding puzzle). Each
-                one makes its own levels, checks they can be solved and saves his progress in a versioned format
+                style), Monster Maze (mazes with mystery-box monsters) and Car Coder (his first coding puzzle) each
+                make their own levels and check they can be solved. Story Bot is for the reading: a robot that takes
+                every story literally, so he has to read closely to set it straight. He builds the scene, catches
+                the fibber, gets past the trap and fixes the glitch. All five save his progress in a versioned format
                 that upgrades itself, so a new release never wipes what he's earned.</p>
             <p><b class='note-label'>The snag.</b> He passed level 100 and got bored, so now the boards grow a row or
                 column at a time. Word Mine had to show <i>why</i> a word was wrong, so it lines his spelling up
                 against the real one with an edit distance and shows the extra h in &ldquo;whent&rdquo; instead of a
-                row of red. And Car Coder comes with a checker that builds thousands of levels to prove every one
-                can be solved.</p>
+                row of red. Car Coder comes with a checker that builds thousands of levels to prove every one can be
+                solved. Story Bot's stories can't be generated like boards, so its checker makes sure every answer
+                points to a real sentence and each story reads at the right grade level for its tier.</p>
             <ul class='note-tags' aria-label='Built with'>
                 <li>JavaScript</li><li>Game design</li><li>Procedural generation</li><li>Installable web apps</li>
             </ul>
@@ -195,7 +199,7 @@
             <p><b class='note-label'>The itch.</b> Word Mine reads every word out loud, and a flat robot voice made
                 practice feel like a chore.</p>
             <p><b class='note-label'>The build.</b> Every spoken line is now recorded ahead of time with Kokoro, an
-                open-source text-to-speech model. A script reads each game's word lists, names every clip after a
+                open-source text-to-speech model. A script reads each game's words and lines, names every clip after a
                 hash of its text and skips anything already recorded. The games play the clip, and fall back to the
                 iPad's voice if one is missing.</p>
             <p><b class='note-label'>The snag.</b> Said on its own, a single word came out with a little

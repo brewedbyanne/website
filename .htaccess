@@ -17,7 +17,7 @@
     RewriteRule ^query$ query.html [L]
 </IfModule>
 
-# The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze and Car Coder (*.webmanifest)
+# The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze, Car Coder and Story Bot (*.webmanifest)
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
 </IfModule>

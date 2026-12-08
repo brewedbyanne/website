@@ -689,6 +689,30 @@
             6px 0 0 0 var(--vg-ink);
     }
 
+    /* Story Bot's Play button, in robot teal */
+    .story-bot-launch {
+        background-color: #27b5a6;
+        box-shadow:
+            inset -6px -6px 0 0 #0b5f5b,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
+    .story-bot-launch:hover {
+        background-color: #3fcbbb;
+    }
+
+    .story-bot-launch:active {
+        box-shadow:
+            inset 6px 6px 0 0 #0b5f5b,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
     /* Square pixel icons with a hard shadow, on a band with an ink edge */
     .game-card-art {
         box-shadow: 0 4px 0 0 var(--vg-ink);

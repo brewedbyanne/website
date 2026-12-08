@@ -521,11 +521,15 @@ button {
     background-color: #ffb36b;
 }
 
+.story-bot-card .game-card-art {
+    background-color: #9fe3d6;
+}
+
 .qotd-card .game-card-art {
     background-color: #33416a;
 }
 
-/* Six games: two across, or three across on a wide screen */
+/* The game cards: two across, or three across on a wide screen */
 @media (min-width: 768px) {
     .game-cards {
         grid-template-columns: repeat(2, 1fr);

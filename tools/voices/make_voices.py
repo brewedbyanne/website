@@ -1,5 +1,5 @@
 """
-Records everything Word Mine, Monster Maze and Car Coder say, with Kokoro (a free, open-source voice:
+Records everything Word Mine, Monster Maze, Car Coder and Story Bot say, with Kokoro (a free, open-source voice:
 https://huggingface.co/hexgrad/Kokoro-82M, Apache 2.0 license), so the games play a natural
 voice instead of the iPad's robotic one.
 
@@ -30,13 +30,14 @@ SAMPLES = Path(__file__).resolve().parent / 'samples'
 RATE = 24000  # Kokoro's sample rate
 
 # The voice, and how fast it talks (1 is normal). Word Mine is a little slow, so he can follow
-# a spelling; Monster Maze and Car Coder are a little quick, which sounds excited.
+# a spelling; Monster Maze and Car Coder are a little quick, which sounds excited. Story Bot
+# talks at normal speed, since its lines are longer.
 VOICE = 'af_heart'
-SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1}
+SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1, 'story-bot': 1.0}
 
 
 def clip_name(text):
-    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js and car-coder.js."""
+    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js, car-coder.js and story-bot.js."""
     h = 0x811C9DC5  # 32-bit FNV-1a over the UTF-8 bytes
     for byte in text.encode('utf-8'):
         h ^= byte
@@ -79,7 +80,22 @@ def lines_for_games():
     # Car Coder: card names as they're tapped, and cheers at the flag (car-coder-lines.js)
     car = load_js(SITE / 'resources/js/car-coder-lines.js', 'CAR_CODER_LINES')
     car_coder = set(car['cards'].values()) | set(car['cheers']) | {car['shortest']}
-    return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze), 'car-coder': sorted(car_coder)}, lone_words
+    # Story Bot: every line it says is in story-bot-lines.js (the stories themselves aren't read aloud)
+    story_bot = set()
+
+    def every_line(value):
+        if isinstance(value, str):
+            story_bot.add(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                every_line(item)
+        else:
+            for item in value:
+                every_line(item)
+
+    every_line(load_js(SITE / 'resources/js/story-bot-lines.js', 'STORY_BOT_LINES'))
+    return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze), 'car-coder': sorted(car_coder),
+            'story-bot': sorted(story_bot)}, lone_words
 
 
 pipelines = {}

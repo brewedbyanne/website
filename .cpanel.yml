@@ -21,6 +21,8 @@ deployment:
     - /bin/cp projects.html $DEPLOYPATH
     - /bin/cp query.html $DEPLOYPATH
     - /bin/cp stats.html $DEPLOYPATH
+    - /bin/cp story-bot.html $DEPLOYPATH
+    - /bin/cp story-bot.webmanifest $DEPLOYPATH
     - /bin/cp word-mine.html $DEPLOYPATH
     - /bin/cp word-mine.webmanifest $DEPLOYPATH
     - /bin/cp -R resources $DEPLOYPATH

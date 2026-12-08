@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Story Bot's Home Screen icon, saved as PNGs by render.sh (not deployed).
+     The robot is bot() from resources/js/story-bot-art.js, so it always matches the game. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    html, body { margin: 0; background: transparent; }
+    .icon { position: relative; width: 100vw; height: 100vh; overflow: hidden;
+        background:
+            radial-gradient(circle, rgba(124, 245, 217, .2) 2.5%, transparent 3%) 0 0 / 11% 11%,
+            linear-gradient(160deg, #1fb0a5, #0b5f5b); }
+    .page { position: absolute; left: 12%; right: 12%; top: 58%; height: 30%;
+        border: 2.2vw solid #1d2b3a; border-radius: 6vw; background: #fffaf0; }
+    .page i { position: absolute; left: 10%; right: 10%; height: 1.6vw; border-radius: 1vw; background: #efe3c8; }
+    .page i:nth-child(1) { top: 24%; } .page i:nth-child(2) { top: 50%; right: 30%; }
+    .page i:nth-child(3) { top: 76%; right: 18%; }
+    .bot { position: absolute; left: 50%; bottom: 26%; width: 60%; transform: translateX(-50%); }
+    .bot svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="icon">
+    <div class="page"><i></i><i></i><i></i></div>
+    <div class="bot" id="bot"></div>
+</div>
+<script src="../../resources/js/story-bot-art.js"></script>
+<script>document.getElementById('bot').innerHTML = window.STORY_BOT_ART.bot('happy', 'none');</script>
+</body>
+</html>

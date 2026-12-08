@@ -60,11 +60,11 @@ PAGES = {
     "/stats": "stats", "/stats.html": "stats",
     "/build-notes": "build-notes", "/build-notes.html": "build-notes",
     "/make-way.html": "make-way", "/monster-maze.html": "monster-maze",
-    "/word-mine.html": "word-mine", "/car-coder.html": "car-coder",
+    "/word-mine.html": "word-mine", "/car-coder.html": "car-coder", "/story-bot.html": "story-bot",
     "/query": "query", "/query.html": "query",
 }
 THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal"}
-LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder"}
+LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds
 MAX_EVENTS_PER_VISIT = 300

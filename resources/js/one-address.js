@@ -19,7 +19,7 @@
     'use strict';
 
     const HOME = 'annelwhitman.com';
-    const SAVES = ['makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save'];
+    const SAVES = ['makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save', 'storyBot.save'];
 
     function get(key) {
         try {
@@ -53,6 +53,7 @@
         'wordMine.save': save => count(save.spelled) + count(save.found),
         'monsterMaze.save': save => count(save.boxes) * 1000 + count(save.level),
         'carCoder.save': save => count(save.solved) * 1000 + count(save.level),
+        'storyBot.save': save => count(save.round),
     };
 
     // Anything the other save has that the one further along doesn't: rides and mazes bought,
@@ -90,6 +91,25 @@
             started: best.started === true || other.started === true,
             name: best.name || other.name || '',
         }),
+        // Story Bot: stories read on either side, and each story's first try (the earlier one)
+        'storyBot.save': (best, other) => {
+            const mine = isObject(best.results) ? best.results : {};
+            const theirs = isObject(other.results) ? other.results : {};
+            const results = Object.assign({}, theirs, mine);
+            Object.keys(theirs).forEach(id => {
+                if (isObject(mine[id]) && isObject(theirs[id]) && String(theirs[id].date || '') < String(mine[id].date || '')) {
+                    results[id] = theirs[id];
+                }
+            });
+            return Object.assign(best, {
+                results,
+                played: union(best.played, other.played),
+                seen: union(best.seen, other.seen),
+                round: Math.max(count(best.round), count(other.round)),
+                started: best.started === true || other.started === true,
+                name: best.name || other.name || '',
+            });
+        },
     };
 
     function merge(key, mine, theirs) {

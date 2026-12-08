@@ -1,0 +1,15 @@
+{
+    "name": "Story Bot",
+    "short_name": "Story Bot",
+    "description": "Read a short story, then help Story Bot get it right: build the scene, catch the fibber, get past the trap and fix the glitch.",
+    "start_url": "story-bot.html",
+    "scope": "story-bot",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#138a83",
+    "theme_color": "#138a83",
+    "icons": [
+        { "src": "resources/img/story-bot-icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "resources/img/story-bot-icon-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}
