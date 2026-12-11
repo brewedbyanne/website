@@ -46,7 +46,7 @@
         tile("Pull requests merged", fmt(t.prs), `About ${Math.round(t.prs / months)} a month`),
         tile("Code reviews", fmt(t.reviews), "Teammates' pull requests I reviewed"),
         tile("Written in", mainLanguage[0], `${mainLanguage[1]}% of the code I worked in`, true),
-        tile("Codebases", fmt(t.repos), "Two apps, an email service and deploy config"),
+        tile("Codebases", fmt(t.repos), "Two apps, an email service, deploy config and a secrets vault"),
     );
 
     // ---------- Pull requests by quarter ----------

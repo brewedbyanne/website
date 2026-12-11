@@ -1,6 +1,6 @@
 // Anne's reading totals by year, made by tools/books/make-anne-data.js. Don't edit by hand.
 window.ANNE_BOOKS = {
-    "asOf": "2026-12-01",
+    "asOf": "2026-12-11",
     "goals": {},
     "years": {
         "2013": {
@@ -46,13 +46,13 @@ window.ANNE_BOOKS = {
         },
         "2025": {
             "books": 31,
-            "pages": 10409,
+            "pages": 10429,
             "withPages": 30,
             "missingPages": 1
         },
         "2026": {
             "books": 25,
-            "pages": 10619,
+            "pages": 10589,
             "withPages": 25
         }
     }

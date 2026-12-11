@@ -1,13 +1,13 @@
 // Anne's work at MNTN in numbers, made by tools/work/pull_history.py. Don't edit by hand.
 // Totals only: no repository names, titles or messages.
 window.WORK = {
-    "asOf": "2026-12-02",
+    "asOf": "2026-12-11",
     "since": "2023-09-01",
     "totals": {
-        "prs": 854,
-        "reviews": 610,
-        "commits": 820,
-        "repos": 4
+        "prs": 868,
+        "reviews": 629,
+        "commits": 847,
+        "repos": 5
     },
     "quarters": [
         {
@@ -90,15 +90,15 @@ window.WORK = {
         },
         {
             "q": "2026-Q4",
-            "prs": 71,
-            "reviews": 29,
-            "commits": 69
+            "prs": 85,
+            "reviews": 48,
+            "commits": 96
         }
     ],
     "languages": [
         [
             "TypeScript",
-            96
+            95
         ],
         [
             "PLpgSQL",
@@ -113,11 +113,11 @@ window.WORK = {
             1
         ],
         [
-            "CSS",
+            "Go Template",
             0
         ],
         [
-            "Go Template",
+            "CSS",
             0
         ]
     ]
