@@ -51,9 +51,9 @@ window.ANNE_BOOKS = {
             "missingPages": 1
         },
         "2026": {
-            "books": 25,
-            "pages": 10589,
-            "withPages": 25
+            "books": 26,
+            "pages": 10968,
+            "withPages": 26
         }
     }
 };

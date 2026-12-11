@@ -29,6 +29,24 @@ if (fs.existsSync(fixesPath)) {
 }
 
 const books = BookStats.readExport(fs.readFileSync(csvPath, "utf8"));
+
+// date-fixes.json (optional, next to this script) fills in finish dates the export drops, as
+// { "<Book Id>": { "title": "...", "dateRead": "2026-01-24" } }. A book read more than once can
+// come out with a blank Date Read when one of its reading sessions has no finish date, even
+// though the Reading Challenge counts the session that has one. Only fills blanks.
+const dateFixesPath = path.join(__dirname, "date-fixes.json");
+if (fs.existsSync(dateFixesPath)) {
+    const dateFixes = JSON.parse(fs.readFileSync(dateFixesPath, "utf8"));
+    for (const book of books) {
+        const fix = dateFixes[book.id];
+        const m = fix && /^(\d{4})-\d{2}-\d{2}$/.exec(fix.dateRead || "");
+        if (m && !book.dateRead) {
+            book.dateRead = fix.dateRead;
+            book.yearRead = +m[1];
+        }
+    }
+}
+
 const { years } = BookStats.summarize(books, fixes);
 
 const today = new Date();
