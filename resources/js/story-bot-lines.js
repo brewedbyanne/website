@@ -14,7 +14,7 @@ window.STORY_BOT_LINES = {
         scene: 'Scene Builder! Read the story. Then build it.',
         liar: 'Spot the Liar! Read the case. Who is fibbing?',
         trap: 'Beat the Trap! Read the rules to get past.',
-        glitch: 'Fix the Glitch! Zap the bug. Then fix the order.',
+        glitch: 'Fix the Glitch! Put the cards in order. Leave out the bug.',
     },
 
     // The look-back ladder: a miss (or Hint) climbs it
@@ -51,12 +51,9 @@ window.STORY_BOT_LINES = {
         },
     },
     glitch: {
-        zapIt: 'Find the bug and zap it!',
-        notBug: 'That card is part of the story.',
-        zapped: 'Zap! Bug gone!',
-        order: 'Now tap the cards in order.',
-        some: 'Some cards are in the right spot!',
-        fixed: 'Story fixed!',
+        wrongSpot: 'Hmm, not that spot.',
+        bug: 'That card isn\'t part of the story!',
+        fixed: 'Zap! Bug gone! Story fixed!',
     },
 
     // When a round is done

@@ -181,7 +181,21 @@ function checkLiar(story) {
     if (typeof story.why !== 'string') {
         fail(story, 'no "why"');
     }
+    // The fib can't stand out by its shape, or he guesses without reading (he did: every fib
+    // started with "I didn't" or "I wasn't" and ended with "!"). So only a fibber saying "not"
+    // is an error, and so is a fibber whose line ends differently from everyone else's.
+    const says = story.suspects.map(s => String(s.says || '').trim());
+    const lie = says[story.liar];
+    const truths = says.filter((_, i) => i !== story.liar);
+    if (lie && NEGATIVE.test(lie) && !truths.some(t => NEGATIVE.test(t))) {
+        fail(story, 'only the fibber says "not": make a truth-teller say it too, or make the fib a claim the story contradicts');
+    }
+    if (lie && !truths.some(t => t.slice(-1) === lie.slice(-1))) {
+        fail(story, `the fib is the only line ending with "${lie.slice(-1)}"`);
+    }
 }
+
+const NEGATIVE = /\b(?:not|never|no|nobody|nothing)\b|n't\b/i;
 
 const SMALL_WORDS = new Set(['the', 'and', 'you', 'your', 'are', 'for', 'but', 'when', 'then', 'that', 'this', 'with', 'from', 'into', 'they', 'them', 'his', 'her', 'its', 'not', 'who', 'what', 'all', 'can', 'one', 'out']);
 
@@ -325,6 +339,16 @@ KINDS.forEach(kind => {
         console.log(`${(story.id + ' ' + story.title).padEnd(30).slice(0, 30)} ${String(story.tier).padStart(4)}  ${String(level.sentences).padStart(4)}  ${String(level.words).padStart(5)}  ${level.perSentence.toFixed(1).padStart(6)}  ${level.grade.toFixed(1).padStart(5)}${flag}`);
     });
 });
+// Spot the Liar across the stories: where the fibber stands, and how often "not" gives a line away
+const liars = STORIES.filter(s => s.kind === 'liar' && Array.isArray(s.suspects));
+const spots = [0, 1, 2].map(i => liars.filter(s => s.liar === i).length);
+if (Math.max(...spots) > Math.ceil(liars.length / 2)) {
+    warnings.push(`the fibber stands in the same spot too often (first, middle, last: ${spots.join(', ')})`);
+}
+const negLies = liars.filter(s => NEGATIVE.test(s.suspects[s.liar].says)).length;
+const negTruths = liars.reduce((n, s) => n + s.suspects.filter((t, i) => i !== s.liar && NEGATIVE.test(t.says)).length, 0);
+console.log(`\nSpot the Liar: the fibber is first, middle, last in ${spots.join(', ')} stories; "not" is in ${negLies} of ${liars.length} fibs and ${negTruths} of ${liars.length * 2} true lines`);
+
 const counts = KINDS.map(kind => `${kind} ${STORIES.filter(s => s.kind === kind).length}`).join(', ');
 console.log(`\n${STORIES.length} stories (${counts})`);
 

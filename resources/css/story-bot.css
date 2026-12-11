@@ -868,9 +868,51 @@ button {
     text-align: left;
 }
 
-.sb-card:active:not(:disabled) {
+button.sb-card:active:not(:disabled) {
     transform: translateY(3px);
     box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Cards in the pile get dragged, so a finger on one mustn't scroll the page */
+.sb-pile .sb-card {
+    touch-action: none;
+}
+
+.sb-card--held {
+    outline: 4px solid var(--coral);
+    outline-offset: 2px;
+    animation: sb-held .8s ease-in-out infinite alternate;
+}
+
+.sb-card--lifted {
+    opacity: .3;
+}
+
+.sb-card--wrong {
+    border-color: var(--bad);
+    background: rgba(239, 75, 75, .18);
+    box-shadow: 0 3px 0 var(--bad);
+}
+
+.sb-ghost--card {
+    margin: 0;
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+/* While a card is held or dragged, the empty slots show where it can go */
+.sb-holding .sb-slot-empty,
+.sb-slots--open .sb-slot-empty {
+    border-color: rgba(29, 43, 58, .45);
+    background: rgba(255, 255, 255, .6);
+}
+
+.sb-slots--open .sb-slot:not(.sb-slot--locked) {
+    cursor: pointer;
+}
+
+.sb-slot--over .sb-slot-empty {
+    border-color: var(--coral);
+    background: rgba(255, 107, 94, .22);
 }
 
 .sb-card--in {

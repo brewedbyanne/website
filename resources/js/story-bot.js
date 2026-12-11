@@ -7,7 +7,7 @@
  *   Scene Builder  read a story, then put the props where it says (on, under, the red one...)
  *   Spot the Liar  tap the animal who's fibbing, then the sentence that proves it
  *   Beat the Trap  read a room's rules and pick the way past (wrong picks get silly results)
- *   Fix the Glitch zap the sentence that sneaked in, then put the story back in order
+ *   Fix the Glitch drag the cards back in order; the one left over is the bug that sneaked in
  *
  * The stories are in story-bot-stories.js, the pictures in story-bot-art.js and the spoken lines
  * in story-bot-lines.js. The grown-ups panel (hold the title for 2 seconds) keeps a report of
@@ -34,7 +34,7 @@
         scene: 'Read the story. Then drag each thing to the spot where the story says it goes. Tap Done when your scene matches the story.',
         liar: 'Read the case. One animal is fibbing! Tap the fibber. Then tap the sentence in the story that proves it.',
         trap: 'Read the rules for each room. Then pick the way to get past. Pick wrong and something silly happens!',
-        glitch: 'A bug sneaked into my story and mixed up the cards. Zap the card that doesn\'t belong. Then tap the cards in order.',
+        glitch: 'A bug sneaked into my story and mixed up the cards. Drag each card to the spot where it goes. One card doesn\'t belong, so leave it out!',
     };
     const KIND_ICONS = { scene: '🏠', liar: '🔍', trap: '🗝️', glitch: '🐛' };
     const TIER_NAMES = { 1: 'like a Level 2 reader', 2: '2nd grade', 3: '3rd grade', 4: '4th grade' };
@@ -1416,8 +1416,10 @@
 
     // ---------- Fix the Glitch ----------
     //
-    // The story page holds numbered slots and the stage holds the scrambled cards (the bug among
-    // them). Zap the bug, then tap the cards in order; Check locks the right ones in green.
+    // The story page holds numbered slots and the stage holds the scrambled cards, with the bug
+    // among them. Drag a card to a slot (or tap a card, then a slot). The right slot locks it in
+    // green; a wrong one wiggles it red and sends it back. When every slot is full, the card left
+    // over is the bug, and Story Bot zaps it. There's no Check button.
 
     const glitch = {
         start(story) {
@@ -1427,167 +1429,111 @@
                 order = shuffle([...story.cards.map((text, i) => ({ text, i })), { text: story.bug, bug: true }], random);
             } while (order.filter(c => !c.bug).every((c, k) => c.i === k));
             Object.assign(r, {
-                step: 'zap',
                 ladder: 0,
                 cards: order, // the pile, in the order shown
-                slots: story.cards.map(() => null), // card index (into r.cards) in each slot
-                locked: story.cards.map(() => false),
-                zapped: false,
+                slots: story.cards.map(() => null), // the card (index into r.cards) locked in each slot
+                held: null, // a tapped card, waiting for a slot
+                bounce: null, // { card, slot } while a wrong card wiggles in a slot
+                fixing: false, // every slot is full and the bug is being zapped
+                cardDrag: null,
+                dragEnd: 0,
             });
             el.storyTitle.textContent = story.title;
             el.tip.hidden = true;
             el.page.scrollTop = 0;
-            el.actions.innerHTML = '<button type="button" class="sb-button sb-check" data-action="check" disabled>Check my story</button>';
+            el.actions.innerHTML = '';
             this.render();
-            say('Oh no! A bug got into my story. One card doesn\'t belong.', 'Find the bug and zap it!');
+            say('Oh no! A bug mixed up my story.', 'Drag each card to its spot. One card doesn\'t belong, so leave it out!');
         },
 
         ready() { },
 
         render() {
-            const inSlots = new Set(r.slots.filter(c => c !== null));
-            el.story.innerHTML = `<ol class="sb-slots">${r.slots.map((c, k) => `
-                <li class="sb-slot${c !== null ? ' sb-slot--full' : ''}${r.locked[k] ? ' sb-slot--locked' : ''}" data-slot="${k}">
+            const bounce = r.bounce;
+            el.story.innerHTML = `<ol class="sb-slots${r.held !== null ? ' sb-slots--open' : ''}">${r.slots.map((c, k) => {
+                const shown = c !== null ? c : bounce && bounce.slot === k ? bounce.card : null;
+                return `<li class="sb-slot${c !== null ? ' sb-slot--locked' : ''}" data-slot="${k}">
                     <span class="sb-slot-n">${k + 1}</span>
-                    ${c !== null ? `<button type="button" class="sb-card sb-card--in" data-card="${c}"${r.locked[k] ? ' disabled' : ''}>${wordsHtml(r.cards[c].text)}</button>`
-                        : `<span class="sb-slot-empty">${r.step === 'zap' ? '' : k === r.slots.indexOf(null) ? 'Which card comes next?' : ''}</span>`}
-                </li>`).join('')}</ol>`;
+                    ${shown !== null ? `<div class="sb-card sb-card--in${c === null ? ' sb-card--wrong' : ''}">${wordsHtml(r.cards[shown].text)}</div>`
+                        : '<span class="sb-slot-empty"></span>'}
+                </li>`;
+            }).join('')}</ol>`;
             el.stage.innerHTML = `<div class="sb-pile">${r.cards.map((card, c) => {
-                if (inSlots.has(c) || (card.bug && r.zapped)) {
+                if (r.slots.includes(c) || (bounce && bounce.card === c)) {
                     return '';
                 }
-                return `<button type="button" class="sb-card" data-card="${c}">${wordsHtml(card.text)}</button>`;
+                return `<button type="button" class="sb-card${r.held === c ? ' sb-card--held' : ''}" data-card="${c}">${wordsHtml(card.text)}</button>`;
             }).join('')}</div>`;
-            const check = el.actions.querySelector('.sb-check');
-            check.disabled = r.step !== 'order' || r.slots.includes(null);
-            check.hidden = r.step !== 'order';
         },
 
-        tapped(c, inSlot) {
+        // The empty slot under the finger (a little forgiving at the edges, so a drop on the gap
+        // between two slots still finds the empty one)
+        slotAt(x, y) {
+            const pad = 12;
+            const node = [...el.story.querySelectorAll('.sb-slot')].find(n => {
+                const b = n.getBoundingClientRect();
+                return r.slots[+n.dataset.slot] === null
+                    && x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad;
+            });
+            return node ? +node.dataset.slot : null;
+        },
+
+        tapped(c) {
+            if (r.bounce || r.fixing) {
+                return;
+            }
+            r.held = r.held === c ? null : c;
+            sound.pick();
+            this.render();
+            if (r.held !== null) {
+                say('Now tap the spot where it goes.', 'Or drag the card there.');
+            }
+        },
+
+        drop(c, k) {
+            if (r.bounce || r.fixing || r.slots[k] !== null || r.slots.includes(c)) {
+                this.render();
+                return;
+            }
+            answered();
+            r.held = null;
             const card = r.cards[c];
-            if (r.step === 'zap') {
-                answered();
-                if (card.bug) {
-                    this.zap(c);
+            if (!card.bug && card.i === k) {
+                r.slots[k] = c;
+                sound.yes();
+                this.render();
+                bump(el.story.querySelector(`.sb-slot[data-slot="${k}"] .sb-card`));
+                const left = r.slots.filter(s => s === null).length;
+                if (!left) {
+                    this.won();
                     return;
                 }
-                missed();
-                r.ladder++;
-                sound.nope();
-                mood('oops', 1600);
-                const node = el.stage.querySelector(`.sb-card[data-card="${c}"]`);
-                wiggle(node);
-                this.zapCue(LINES.glitch.notBug);
+                say('Yes! That\'s the right spot.', left === 1 ? 'One more spot to fill!' : 'Which card goes in another spot?');
                 return;
             }
-            if (inSlot) {
-                const k = r.slots.indexOf(c);
-                if (k >= 0 && !r.locked[k]) {
-                    r.slots[k] = null;
-                    sound.pick();
-                }
-            } else {
-                const k = r.slots.indexOf(null);
-                if (k >= 0) {
-                    r.slots[k] = c;
-                    sound.drop();
-                }
-            }
-            this.render();
-            say(r.slots.includes(null) ? 'Which card comes next?' : 'All the cards are in! Does the story make sense?',
-                r.slots.includes(null) ? 'Tap a card on the page to take it back.' : 'Read it from the top. Then tap Check.');
-        },
-
-        // The ladder for finding the bug: what the story's about, then the bug itself
-        zapCue(spoken) {
-            const story = r.story;
-            if (spoken) {
-                speak(spoken);
-            }
-            if (r.ladder >= 3) {
-                const bug = r.cards.findIndex(c => c.bug);
-                const node = el.stage.querySelector(`.sb-card[data-card="${bug}"]`);
-                if (node) {
-                    node.classList.add('sb-card--glow');
-                }
-                say('Look at the glowing card. Is it about ' + story.topic + '?');
-            } else if (r.ladder === 2) {
-                say(`This story is about ${story.topic}.`, 'Which card isn\'t about that?');
-            } else {
-                say('That card is part of the story.', 'Which card is about something else?');
-            }
-        },
-
-        zap(c) {
-            const node = el.stage.querySelector(`.sb-card[data-card="${c}"]`);
-            sound.zap();
-            mood('happy', 1500);
-            speak(LINES.glitch.zapped);
-            r.step = 'zapping';
-            if (node) {
-                node.classList.add('sb-card--zap');
-            }
-            later(() => {
-                r.zapped = true;
-                r.step = 'order';
-                r.ladder = 0;
-                this.render();
-                say('Zap! Bug gone! Now put my story back in order.', 'Tap the card that comes first.');
-            }, 700);
-        },
-
-        check() {
-            if (r.step !== 'order' || r.slots.includes(null)) {
-                return;
-            }
-            const right = r.slots.map((c, k) => r.cards[c].i === k);
-            if (right.every(Boolean)) {
-                r.locked = r.locked.map(() => true);
-                this.render();
-                clearGlow();
-                sound.yes();
-                say('Story fixed! It makes sense again.', 'Thank you!');
-                speak(LINES.glitch.fixed);
-                later(finishRound, 1200);
-                return;
-            }
+            // Wrong: it lands, wiggles red, and goes back to the pile
             missed();
             r.ladder++;
+            r.bounce = { card: c, slot: k };
             sound.nope();
             mood('oops', 1600);
-            right.forEach((ok, k) => {
-                if (ok) {
-                    r.locked[k] = true;
-                } else {
-                    r.slots[k] = null;
-                }
-            });
             this.render();
-            this.orderCue(LINES.glitch.some);
+            wiggle(el.story.querySelector(`.sb-slot[data-slot="${k}"] .sb-card`));
+            speak(card.bug ? LINES.glitch.bug : LINES.glitch.wrongSpot);
+            say(card.bug ? 'That card isn\'t part of the story!' : 'Hmm, not that spot.', '');
+            later(() => {
+                r.bounce = null;
+                this.render();
+                this.cue(card.bug);
+            }, 800);
         },
 
-        // The ladder for the order: green cards stay, then clue words glow, then Story Bot
-        // puts the next card in
-        orderCue(spoken) {
+        // The ladder: what the story's about and what comes first, then the time words glow (the
+        // bug has none), then Story Bot puts the next card in for him
+        cue(bugMiss) {
             const story = r.story;
-            const locked = r.locked.filter(Boolean).length;
-            if (spoken) {
-                speak(spoken);
-            }
             if (r.ladder >= 3) {
-                const k = r.slots.indexOf(null);
-                const c = r.cards.findIndex(card => card.i === k);
-                if (k >= 0 && c >= 0) {
-                    const was = r.slots.indexOf(c); // he may have put it somewhere else
-                    if (was >= 0) {
-                        r.slots[was] = null;
-                    }
-                    r.slots[k] = c;
-                    r.locked[k] = true;
-                    this.render();
-                    glowPhrase(el.story.querySelector(`.sb-slot[data-slot="${k}"]`), story.clues[k][0]);
-                    say(`I put card ${k + 1} in for you.`, 'The glowing words show why it goes there.');
-                }
+                this.putNext();
                 return;
             }
             if (r.ladder === 2) {
@@ -1597,33 +1543,181 @@
                         story.clues[card.i].forEach(clue => glowPhrase(node, clue));
                     }
                 });
-                say('Look at the glowing words.', 'They tell you when each part happens.');
+                say('Look at the glowing words. They show what happens when.', 'The card with no glowing words is the bug.');
                 return;
             }
-            say(locked ? `${plural(locked, 'card')} ${locked === 1 ? 'is' : 'are'} in the right spot! They stay green.` : 'Hmm, the order isn\'t right yet.',
-                'What happens first? What happens last?');
+            if (bugMiss === true) {
+                say(`Is that card about ${story.topic}?`, 'It\'s the bug. Leave it out!');
+            } else if (bugMiss === false) {
+                say('Not that spot. Read the card again.', 'What happens first? What happens next?');
+            } else {
+                say(`This story is about ${story.topic}.`, 'What happens first? Put that card in spot 1.');
+            }
+        },
+
+        putNext() {
+            const k = r.slots.indexOf(null);
+            const c = r.cards.findIndex(card => card.i === k);
+            if (k < 0 || c < 0) {
+                return;
+            }
+            r.held = null;
+            r.slots[k] = c;
+            r.ladder = 1; // the next miss starts the glow again
+            this.render();
+            const node = el.story.querySelector(`.sb-slot[data-slot="${k}"] .sb-card`);
+            r.story.clues[k].forEach(clue => glowPhrase(node, clue));
+            sound.drop();
+            say(`I put card ${k + 1} in for you.`, 'The glowing words show why it goes there.');
+            if (!r.slots.includes(null)) {
+                later(() => this.won(), 1200);
+            }
+        },
+
+        // Every slot is full: the card left over is the bug
+        won() {
+            r.fixing = true;
+            r.held = null;
+            this.render();
+            clearGlow();
+            const bug = r.cards.findIndex(c => c.bug);
+            say('All the cards are in! The one left over is the bug.', 'Zap!');
+            later(() => {
+                const node = el.stage.querySelector(`.sb-card[data-card="${bug}"]`);
+                if (node) {
+                    node.classList.add('sb-card--zap');
+                }
+                sound.zap();
+                mood('happy', 1500);
+                speak(LINES.glitch.fixed);
+                say('Zap! The bug is gone.', 'Story fixed! It makes sense again.');
+                later(finishRound, 1300);
+            }, 900);
         },
 
         hint() {
-            r.ladder++;
-            if (r.step === 'zap') {
-                this.zapCue();
-            } else if (r.step === 'order') {
-                this.orderCue();
+            if (r.bounce || r.fixing) {
+                return;
             }
+            r.ladder++;
+            this.cue(null);
         },
     };
 
     function glitchTap(ev) {
-        const card = ev.target.closest('.sb-card');
-        if (!card || card.disabled || !r || r.story.kind !== 'glitch' || r.finished) {
+        if (!r || r.story.kind !== 'glitch' || r.finished || r.fixing || Date.now() - r.dragEnd < 350) {
             return;
         }
-        sound.wake();
-        glitch.tapped(+card.dataset.card, card.classList.contains('sb-card--in'));
+        const card = ev.target.closest('.sb-pile .sb-card');
+        if (card) {
+            sound.wake();
+            glitch.tapped(+card.dataset.card);
+            return;
+        }
+        const slot = ev.target.closest('.sb-slot');
+        if (slot && r.held !== null) {
+            glitch.drop(r.held, +slot.dataset.slot);
+        }
     }
     el.stage.addEventListener('click', glitchTap);
     el.story.addEventListener('click', glitchTap);
+
+    // Dragging cards, with a copy of the card following the finger and the slot under it lit up
+    el.stage.addEventListener('pointerdown', ev => {
+        if (!r || r.story.kind !== 'glitch' || r.finished || r.fixing || r.bounce) {
+            return;
+        }
+        const node = ev.target.closest('.sb-pile .sb-card');
+        if (!node) {
+            return;
+        }
+        sound.wake();
+        ev.preventDefault();
+        r.cardDrag = { card: +node.dataset.card, x0: ev.clientX, y0: ev.clientY, t0: Date.now(), id: ev.pointerId, moving: false, node, scroller: scrollerOf(node) };
+    });
+
+    // The pile (or the column holding it) when it's too long to fit, as on a phone: a finger on a
+    // card can't scroll it, since cards are for dragging, so a quick swipe up or down scrolls it
+    // by hand. On the iPad everything fits and this is null.
+    function scrollerOf(node) {
+        for (let n = node.parentElement; n && n !== root; n = n.parentElement) {
+            const y = getComputedStyle(n).overflowY;
+            if ((y === 'auto' || y === 'scroll') && n.scrollHeight > n.clientHeight + 2) {
+                return n;
+            }
+        }
+        return null;
+    }
+
+    window.addEventListener('pointermove', ev => {
+        const d = r && r.cardDrag;
+        if (!d || ev.pointerId !== d.id) {
+            return;
+        }
+        if (d.scrolling) {
+            d.scroller.scrollTop = d.top - (ev.clientY - d.y0);
+            return;
+        }
+        if (!d.moving && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) > 8) {
+            // A quick swipe up or down on a pile that scrolls is a scroll; press and hold a
+            // moment (or move sideways) to drag instead
+            if (d.scroller && Math.abs(ev.clientY - d.y0) > Math.abs(ev.clientX - d.x0) && Date.now() - d.t0 < 250) {
+                d.scrolling = true;
+                d.top = d.scroller.scrollTop;
+                return;
+            }
+            d.moving = true;
+            const box = d.node.getBoundingClientRect();
+            d.dx = d.x0 - box.left;
+            d.dy = d.y0 - box.top;
+            d.ghost = d.node.cloneNode(true);
+            d.ghost.classList.remove('sb-card--held');
+            d.ghost.classList.add('sb-ghost', 'sb-ghost--card');
+            d.ghost.removeAttribute('data-card');
+            d.ghost.style.width = box.width + 'px';
+            root.append(d.ghost);
+            if (r.held !== null) {
+                r.held = null;
+                glitch.render();
+                d.node = el.stage.querySelector(`.sb-card[data-card="${d.card}"]`);
+            }
+            d.node.classList.add('sb-card--lifted');
+            root.classList.add('sb-holding');
+            sound.pick();
+        }
+        if (d.moving) {
+            d.ghost.style.transform = `translate(${ev.clientX - d.dx}px, ${ev.clientY - d.dy}px)`;
+            const over = glitch.slotAt(ev.clientX, ev.clientY);
+            el.story.querySelectorAll('.sb-slot').forEach(node => node.classList.toggle('sb-slot--over', +node.dataset.slot === over));
+        }
+    });
+
+    function endCardDrag(ev, cancelled) {
+        const d = r && r.cardDrag;
+        if (!d || ev.pointerId !== d.id) {
+            return;
+        }
+        r.cardDrag = null;
+        if (d.scrolling) {
+            r.dragEnd = Date.now(); // a scroll, not a tap
+            return;
+        }
+        if (!d.moving) {
+            return; // a tap: the click that follows handles it
+        }
+        r.dragEnd = Date.now(); // so the click after a drag isn't taken as a tap
+        d.ghost.remove();
+        root.classList.remove('sb-holding');
+        const k = cancelled ? null : glitch.slotAt(ev.clientX, ev.clientY);
+        if (k !== null) {
+            glitch.drop(d.card, k);
+        } else {
+            glitch.render();
+        }
+    }
+
+    window.addEventListener('pointerup', ev => endCardDrag(ev, false));
+    window.addEventListener('pointercancel', ev => endCardDrag(ev, true));
 
     const modes = { scene, liar, trap, glitch };
 
@@ -1649,7 +1743,7 @@
     }
 
     function showGrownUps() {
-        if (r && r.drag) {
+        if (r && (r.drag || r.cardDrag)) {
             return;
         }
         const rows = [1, 2, 3, 4].map(tier => {
@@ -1671,7 +1765,8 @@
                 Beat the Trap (cause and effect) and Fix the Glitch (order and main idea). Each wrong answer sends him back
                 to the story: first the story pulses, then the sentence with the answer glows, then its key words.
                 The Hint button climbs the same ladder, and after that it shows the answer.</p>
-            <p class="sb-note">This first batch is 4 stories of each kind at 4 levels, played easiest first, to find his level.
+            <p class="sb-note">The first batch was 4 stories of each kind at 4 levels, played easiest first, to find his level.
+                Tier 2 was the sweet spot, so the second batch adds 4 more of each kind at tier 2, played next.
                 Below is how each went the first time: misses, hints and how long he read before his first answer
                 (a few seconds means he skimmed).</p>
             <table class="sb-report">${rows}</table>
