@@ -132,131 +132,209 @@
         pointer-events: none;
     }
 
-    /* ---------- Navbar: a game menu ---------- */
+    /* ---------- Header: the game's menu bar, with a blinking ▶ cursor ---------- */
+
+    & {
+        --nav-font: var(--vg-pixel-font);
+        --nav-size: 10px;
+        --nav-bg: var(--vg-ink);
+        --nav-border: 0;
+        --nav-radius: 0;
+        /* A white pixel frame with notched corners, plus the hard drop shadow every box here has */
+        --nav-shadow: 0 -4px 0 0 var(--vg-white), 0 4px 0 0 var(--vg-white), -4px 0 0 0 var(--vg-white),
+            4px 0 0 0 var(--vg-white), 10px 12px 0 0 rgba(0, 0, 0, .25);
+        --nav-text: var(--vg-white);
+        --nav-muted: var(--vg-white);
+        --nav-accent: var(--vg-yellow);
+        --nav-line: rgba(255, 255, 255, .3);
+        --nav-hover-bg: transparent;
+        --nav-item-radius: 0;
+        --nav-field-border: 2px solid var(--vg-white);
+        --nav-field-radius: 0;
+        --nav-panel-bg: var(--vg-ink);
+        --nav-panel-border: 4px solid var(--vg-white);
+        --nav-panel-radius: 0;
+        --nav-panel-shadow: 10px 12px 0 rgba(0, 0, 0, .25);
+        --nav-option-radius: 0;
+        --nav-hi-bg: var(--vg-red);
+        --nav-hi-text: var(--vg-white);
+        --nav-hi-radius: 0;
+        --nav-name-font: var(--vg-pixel-font);
+        --nav-name-size: 12px;
+        --nav-name-color: var(--vg-yellow);
+    }
 
     #navbar {
-        border-bottom: 4px solid #000;
-        background-color: var(--vg-ink);
-        font-family: var(--vg-pixel-font);
-        font-size: 11px;
+        padding-top: 14px;
+        min-height: 72px;
     }
 
-    .site-name,
-    .site-name:hover {
+    .nav-pill {
+        line-height: 1.6;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .site-name {
+        text-shadow: 2px 2px 0 #000;
+    }
+
+    /* Pixel ▼ arrows instead of the usual little triangle */
+    .nav-group-toggle::after {
+        width: .7em;
+        height: .5em;
+        border: 0;
+        background-color: currentColor;
+        clip-path: var(--vg-arrow-down);
+    }
+
+    .nav-group-toggle:hover,
+    .nav-group-toggle[aria-expanded="true"] {
         color: var(--vg-yellow);
-        font-size: 13px;
     }
 
-    .nav-links a,
-    .dropdown > summary {
-        color: var(--vg-white);
-        white-space: nowrap;
-    }
-
-    .nav-links a:hover,
-    .dropdown > summary:hover,
-    .nav-links a[aria-current="page"] {
-        color: var(--vg-yellow);
-    }
-
-    /*
-     * Every ▶ in this theme: 7 of the font's pixels tall and 4 wide, sitting 1 pixel above the
-     * line, exactly like the font's capital letters (each font pixel is 1/8 of the font size)
-     */
-    .nav-links a[aria-current="page"]::before,
-    .dropdown-menu button::before,
-    .game-accordion::before,
-    .game-button::before {
+    /* A blinking ▶ points at the menu you're in, and at whatever you hover inside a menu */
+    .nav-group[data-current] .nav-group-toggle::before,
+    .nav-panel a::before,
+    .nav-looks-grid button::before {
         content: "";
-        display: inline-block;
+        flex: none;
         width: .5em;
         height: .875em;
-        margin-right: .75em;
-        vertical-align: .125em;
         background-color: currentColor;
         clip-path: var(--vg-arrow-right);
     }
 
-    /* A blinking ▶ next to the page you're on */
-    .nav-links a[aria-current="page"]::before {
+    .nav-group[data-current] .nav-group-toggle::before {
         animation: video-game-blink 1s steps(1) infinite;
     }
 
-    .menu-toggle {
-        border: 2px solid var(--vg-white);
-        border-radius: 0;
-        color: var(--vg-white);
-    }
-
-    /* The pixel font is wide, so the links don't fit on one line until 1200px. Below that, keep
-       the folded ☰ menu that main.css uses on phones (these undo its 992px-and-up rules). */
-    @media (min-width: 992px) and (max-width: 1199.98px) {
-        #navbar {
-            flex-wrap: wrap;
-            justify-content: space-between;
-        }
-
-        .menu-toggle {
-            display: inline-block;
-        }
-
-        .site-menu {
-            display: block;
-            flex-basis: 100%;
-        }
-
-        .menu-toggle[aria-expanded="false"] + .site-menu {
-            display: none;
-        }
-
-        #navbar .nav-links {
-            display: block;
-            margin-right: 0;
-        }
-
-        .nav-links a,
-        .dropdown > summary {
-            padding-inline: 0;
-        }
-
-        .social-links {
-            padding: .5rem 0;
-        }
-
-        .dropdown-menu {
-            position: static;
+    /* The ▶ sits in its own column, so the title and its line underneath stay lined up */
+    @media (min-width: 860px) {
+        .nav-panel {
+            min-width: 300px;
         }
     }
 
-    .dropdown-menu {
-        border: 4px solid var(--vg-white);
-        border-radius: 0;
-        background-color: var(--vg-ink);
+    /* On phones the wide pixel letters need the looks in one column */
+    @media (max-width: 859.98px) {
+        .nav-looks-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
-    .dropdown-menu button {
-        color: var(--vg-white);
-        padding: .6rem 1rem;
+    .nav-panel a {
+        display: grid;
+        grid-template-columns: .5em 1fr;
+        column-gap: 1em;
+        align-items: baseline;
     }
 
-    /* The menu cursor: a ▶ appears next to whichever item you're on */
-    .dropdown-menu button::before {
+    .nav-panel a strong,
+    .nav-panel a span {
+        grid-column: 2;
+    }
+
+    .nav-panel a::before {
+        grid-row: 1;
+    }
+
+    .nav-looks-grid button {
+        gap: 1em;
+    }
+
+    .nav-panel a::before,
+    .nav-looks-grid button::before {
         visibility: hidden;
     }
 
-    .dropdown-menu button:hover,
-    .dropdown-menu button:focus-visible {
-        background-color: transparent;
+    .nav-panel a:hover,
+    .nav-panel a:focus-visible,
+    .nav-looks-grid button:hover,
+    .nav-looks-grid button:focus-visible {
         color: var(--vg-yellow);
     }
 
-    .dropdown-menu button:hover::before,
-    .dropdown-menu button:focus-visible::before {
+    .nav-panel a:hover::before,
+    .nav-panel a:focus-visible::before,
+    .nav-looks-grid button:hover::before,
+    .nav-looks-grid button:focus-visible::before {
         visibility: visible;
     }
 
-    .dropdown-menu button[aria-current="true"] {
-        background-color: var(--vg-red);
+    .nav-panel a span {
+        margin-top: .5em;
+        font-family: 'VT323', monospace;
+        font-size: 1.7em;
+        line-height: 1;
+    }
+
+    .nav-looks-grid button {
+        align-items: center;
+    }
+
+    .nav-looks-grid button[aria-current="true"] {
+        background: var(--vg-red);
+        color: var(--vg-white);
+    }
+
+    .look-chip,
+    .look-swatches i {
+        border-radius: 0;
+    }
+
+    /* Say hi is a chunky red game button */
+    .nav-hi {
+        padding: .9em 1.2em .8em;
+        box-shadow: inset 0 -4px 0 var(--vg-red-dark);
+    }
+
+    .nav-hi:hover {
+        filter: none;
+        background: #ff3a74;
+    }
+
+    .nav-go:hover,
+    .nav-looks-toggle:hover,
+    .nav-looks-toggle[aria-expanded="true"],
+    .menu-toggle:hover {
+        border-color: var(--vg-yellow);
+        color: var(--vg-yellow);
+    }
+
+    /* The pixel font has no ⌘, so the shortcut borrows the system's */
+    .nav-go-key {
+        border: 0;
+        font-family: system-ui, sans-serif;
+        font-size: 1.1em;
+    }
+
+    /* Go anywhere is a game menu too */
+    .go-dialog {
+        border-width: 4px;
+        line-height: 1.6;
+    }
+
+    .go-input {
+        color: var(--vg-yellow);
+    }
+
+    .go-heading {
+        color: var(--vg-yellow);
+        letter-spacing: 0;
+    }
+
+    .go-option[aria-selected="true"] {
+        background: var(--vg-red);
+    }
+
+    .go-desc {
+        font-family: 'VT323', monospace;
+        font-size: 1.7em;
+        line-height: 1;
+    }
+
+    .go-option[aria-selected="true"] .go-desc {
         color: var(--vg-white);
     }
 

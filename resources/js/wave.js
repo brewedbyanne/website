@@ -94,9 +94,11 @@
         }
     }, true);
 
-    // Opening the "This site is ugly" menu. toggle doesn't bubble, so this listens in the capture phase too.
-    document.addEventListener('toggle', function (ev) {
-        if (ev.target.matches && ev.target.matches('details.dropdown') && ev.target.open) {
+    // Opening the "This site is ugly" menu (the swatch button in the header). This also listens in
+    // the capture phase, while the button still says it's closed.
+    document.addEventListener('click', function (ev) {
+        var button = ev.target.closest && ev.target.closest('.nav-looks-toggle');
+        if (button && button.getAttribute('aria-expanded') !== 'true') {
             wave('ugly');
         }
     }, true);

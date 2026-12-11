@@ -1,6 +1,6 @@
 /*
  * Base styles shared by every theme: sensible defaults plus the layout pieces
- * (navbar, cards, project tabs). The themes in themes/ restyle all of it.
+ * (header, cards, project tabs). The themes in themes/ restyle all of it.
  */
 
 /* ---------- Defaults ---------- */
@@ -170,183 +170,639 @@ button {
     text-align: center;
 }
 
-/* ---------- Navbar (filled in from navbar.html) ---------- */
+/* ---------- Header: a floating pill (filled in from navbar.html) ---------- */
 
-#navbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    /* Reserve the navbar's height so the page doesn't jump down when navbar.html loads in */
-    min-height: 56px;
-    padding: .5rem 1rem;
-    background-color: #212529;
+/*
+ * Each theme sets these to give the pill its own look (see the Header section of each file in
+ * themes/). The :where() keeps them at zero specificity so a theme's values always win.
+ */
+:where(:root) {
+    --nav-font: inherit;
+    --nav-size: 15px;
+    --nav-bg: rgba(33, 37, 41, .94);
+    --nav-border: 1px solid rgba(255, 255, 255, .12);
+    --nav-radius: 999px;
+    --nav-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    --nav-text: #fff;
+    --nav-muted: rgba(255, 255, 255, .68);
+    --nav-accent: #ffc107;
+    --nav-line: rgba(255, 255, 255, .12);
+    --nav-hover-bg: rgba(255, 255, 255, .08);
+    --nav-item-radius: 999px;
+    --nav-field-bg: transparent;
+    --nav-field-border: 1px solid rgba(255, 255, 255, .16);
+    --nav-field-radius: 999px;
+    --nav-panel-bg: #2b3035;
+    --nav-panel-border: 1px solid rgba(255, 255, 255, .12);
+    --nav-panel-radius: 14px;
+    --nav-panel-shadow: 0 18px 40px rgba(0, 0, 0, .3);
+    --nav-option-radius: 10px;
+    --nav-hi-bg: var(--nav-accent);
+    --nav-hi-text: #212529;
+    --nav-hi-border: 0;
+    --nav-hi-radius: 999px;
+    --nav-name-font: inherit;
+    --nav-name-size: 1.25rem;
+    --nav-name-color: var(--nav-text);
 }
 
-#navbar ul {
+/* Jumping to a #section leaves room for the pill, which stays on screen */
+html {
+    scroll-padding-top: 88px;
+}
+
+#navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    /* Reserve the pill's height so the page doesn't jump down when navbar.html loads in */
+    min-height: 68px;
+    padding: 10px 12px 0;
+    /* The space around the pill lets clicks through to the page underneath */
+    pointer-events: none;
+}
+
+:where(#navbar) ul {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.site-name {
-    margin-right: 1rem;
-    padding: .3125rem 0;
-    color: #fff;
-    font-size: 1.25rem;
-    text-decoration: none;
-}
-
-.site-name:hover {
-    color: #fff;
-}
-
-.nav-links a,
-.dropdown > summary {
-    display: block;
-    padding: .5rem 0;
-    color: rgba(255, 255, 255, .55);
-    text-decoration: none;
-}
-
-.nav-links a:hover,
-.dropdown > summary:hover {
-    color: rgba(255, 255, 255, .75);
-}
-
-.nav-links a[aria-current="page"] {
-    color: #fff;
-}
-
-.social-links {
-    display: flex;
-    gap: 1rem;
-    padding: .5rem 0;
-}
-
-.social-links img {
-    width: 30px;
-    max-height: 30px;
-}
-
-/* The ☰ button that shows/hides the menu on small screens */
-.menu-toggle {
-    padding: .25rem .75rem;
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: .375rem;
-    background: transparent;
-    color: rgba(255, 255, 255, .55);
-    line-height: 1;
-    cursor: pointer;
-}
-
-@media (max-width: 991.98px) {
-    .site-menu {
-        flex-basis: 100%;
-    }
-
-    .menu-toggle[aria-expanded="false"] + .site-menu {
-        display: none;
-    }
-}
-
-@media (min-width: 992px) {
-    #navbar {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-    }
-
-    .menu-toggle {
-        display: none;
-    }
-
-    .site-menu {
-        display: flex;
-        flex-grow: 1;
-        align-items: center;
-    }
-
-    /* Push the social icons to the far right */
-    #navbar .nav-links {
-        display: flex;
-        margin-right: auto;
-    }
-
-    .nav-links a,
-    .dropdown > summary {
-        padding-inline: .5rem;
-    }
-
-    .social-links {
-        padding: 0;
-    }
-}
-
-/* ---------- Dropdown menu (the theme picker) ---------- */
-
-.dropdown {
+.nav-pill {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 1140px;
+    min-height: 54px;
+    margin: 0 auto;
+    padding: 6px 6px 6px 20px;
+    border: var(--nav-border);
+    border-radius: var(--nav-radius);
+    background: var(--nav-bg);
+    box-shadow: var(--nav-shadow);
+    color: var(--nav-text);
+    font-family: var(--nav-font);
+    font-size: var(--nav-size);
+    line-height: 1.3;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
-.dropdown > summary {
+.site-name,
+.site-name:hover {
+    margin-right: auto;
+    color: var(--nav-name-color);
+    font-family: var(--nav-name-font);
+    font-size: var(--nav-name-size);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Every button in the pill starts from nothing, so the themes only add what they want */
+:where(.nav-pill) button {
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
-    list-style: none;
 }
 
-.dropdown > summary::-webkit-details-marker {
-    display: none;
+/* The three menu buttons: Work, Play, This site */
+.nav-group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    padding: .5em 1em;
+    border-radius: var(--nav-item-radius);
+    color: var(--nav-muted);
+    white-space: nowrap;
 }
 
-/* Little ▾ after the label */
-.dropdown > summary::after {
+/* Little ▾ after each one, flipped while its menu is open */
+.nav-group-toggle::after {
     content: "";
-    display: inline-block;
-    margin-left: .255em;
-    vertical-align: .255em;
     border-top: .3em solid;
     border-right: .3em solid transparent;
     border-left: .3em solid transparent;
+    transition: transform .15s;
 }
 
-.dropdown-menu {
-    min-width: 10rem;
-    margin-top: .125rem;
-    padding: .5rem 0;
-    border: 1px solid rgba(0, 0, 0, .175);
-    border-radius: .375rem;
-    background-color: #fff;
-    text-align: left;
+.nav-group-toggle[aria-expanded="true"]::after {
+    transform: rotate(180deg);
 }
 
-.dropdown-menu button {
+.nav-group-toggle:hover,
+.nav-group-toggle[aria-expanded="true"] {
+    background: var(--nav-hover-bg);
+    color: var(--nav-text);
+}
+
+/* The menu holding the page you're on */
+.nav-group[data-current] .nav-group-toggle {
+    color: var(--nav-accent);
+}
+
+/* The menus that drop down from the pill */
+.nav-panel {
+    padding: 6px;
+    border: var(--nav-panel-border);
+    border-radius: var(--nav-panel-radius);
+    background: var(--nav-panel-bg);
+    box-shadow: var(--nav-panel-shadow);
+    color: var(--nav-text);
+}
+
+.nav-panel a {
     display: block;
-    width: 100%;
-    padding: .25rem 1rem;
-    border: 0;
-    background: none;
-    color: #212529;
-    text-align: inherit;
+    padding: .55em .85em;
+    border-radius: var(--nav-option-radius);
+    color: var(--nav-text);
+    text-decoration: none;
+}
+
+.nav-panel a strong {
+    display: block;
+}
+
+.nav-panel a span {
+    display: block;
+    color: var(--nav-muted);
+    font-size: .85em;
+}
+
+.nav-panel a:hover,
+.nav-panel a:focus-visible {
+    background: var(--nav-hover-bg);
+    color: var(--nav-text);
+}
+
+.nav-panel a[aria-current="page"] strong {
+    color: var(--nav-accent);
+}
+
+/* The Go anywhere button (opens go.js) */
+.nav-go {
+    display: inline-flex;
+    align-items: center;
+    gap: .55em;
+    padding: .45em .75em;
+    border: var(--nav-field-border);
+    border-radius: var(--nav-field-radius);
+    background: var(--nav-field-bg);
+    color: var(--nav-muted);
     white-space: nowrap;
+}
+
+.nav-go:hover {
+    color: var(--nav-text);
+}
+
+.nav-go-icon {
+    flex: none;
+}
+
+.nav-go-key {
+    padding: .1em .45em;
+    border: var(--nav-field-border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: .75em;
+}
+
+/* The This site is ugly button: a swatch of each theme's main color */
+.nav-looks-toggle {
+    display: inline-flex;
+    padding: .6em .7em;
+    border: var(--nav-field-border);
+    border-radius: var(--nav-field-radius);
+}
+
+.nav-looks-toggle:hover,
+.nav-looks-toggle[aria-expanded="true"] {
+    background: var(--nav-hover-bg);
+}
+
+.look-swatches {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.look-swatches i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+.look-swatches i:nth-child(1) { background: #e8a94f; }
+.look-swatches i:nth-child(2) { background: #f4efe4; box-shadow: inset 0 0 0 1px #1c1b19; }
+.look-swatches i:nth-child(3) { background: #6b8cff; }
+.look-swatches i:nth-child(4) { background: #ff1f3d; }
+.look-swatches i:nth-child(5) { background: #4dff8f; }
+
+.nav-looks-title {
+    margin: 0;
+    padding: .5em .75em .35em;
+    font-weight: 700;
+}
+
+.nav-looks-title span {
+    display: block;
+    color: var(--nav-muted);
+    font-size: .85em;
+    font-weight: 400;
+}
+
+.nav-looks-grid button {
+    display: flex;
+    align-items: center;
+    gap: .75em;
+    width: 100%;
+    padding: .45em .75em;
+    border-radius: var(--nav-option-radius);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.nav-looks-grid button:hover,
+.nav-looks-grid button:focus-visible {
+    background: var(--nav-hover-bg);
+}
+
+.nav-looks-grid button[aria-current="true"] {
+    color: var(--nav-accent);
+}
+
+.nav-looks-grid button[aria-current="true"]::after {
+    content: "✓";
+    content: "✓" / " (current)";
+    margin-left: auto;
+}
+
+/* A tiny picture of each theme */
+.look-chip {
+    flex: none;
+    width: 34px;
+    height: 22px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .4);
+}
+
+[data-set-theme="default"] .look-chip {
+    background: linear-gradient(#e8a94f, #e8a94f) 6px 7px / 14px 3px no-repeat,
+        linear-gradient(#b5a690, #b5a690) 6px 13px / 20px 2px no-repeat, #1b1613;
+}
+
+[data-set-theme="journalistic"] .look-chip {
+    background: linear-gradient(#1c1b19, #1c1b19) 5px 4px / 24px 3px no-repeat,
+        repeating-linear-gradient(#f4efe4 0 2px, #8d877b 2px 3px) 5px 10px / 24px 9px no-repeat, #f4efe4;
+}
+
+[data-set-theme="video-game"] .look-chip {
+    background: linear-gradient(#ffd23f, #ffd23f) 22px 5px / 5px 5px no-repeat,
+        linear-gradient(to top, #c8501c 0 3px, #2db84b 3px 6px, #6b8cff 6px);
+}
+
+[data-set-theme="upside-down"] .look-chip {
+    background: linear-gradient(#ff1f3d, #ff1f3d) 6px 8px / 22px 2px no-repeat,
+        radial-gradient(circle at 70% 30%, rgba(255, 42, 109, .45), transparent 60%), #07030c;
+}
+
+[data-set-theme="terminal"] .look-chip {
+    background: linear-gradient(#4dff8f, #4dff8f) 5px 6px / 4px 3px no-repeat,
+        linear-gradient(#19a957, #19a957) 11px 6px / 16px 3px no-repeat,
+        linear-gradient(#19a957, #19a957) 5px 12px / 12px 3px no-repeat, #050a06;
+}
+
+/* Say hi (the contact page) */
+.nav-hi {
+    padding: .5em 1.1em;
+    border: var(--nav-hi-border);
+    border-radius: var(--nav-hi-radius);
+    background: var(--nav-hi-bg);
+    color: var(--nav-hi-text);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-hi:hover {
+    color: var(--nav-hi-text);
+    filter: brightness(1.08);
+}
+
+/* The Menu button, only on small screens */
+.menu-toggle {
+    padding: .45em .9em;
+    border: var(--nav-field-border);
+    border-radius: var(--nav-field-radius);
+    background: var(--nav-field-bg);
+    color: var(--nav-text);
+}
+
+/* ---------- The header on wide screens: everything in one row ---------- */
+
+@media (min-width: 860px) {
+    .site-name {
+        margin-right: 0;
+    }
+
+    .menu-toggle,
+    .nav-group-label,
+    .nav-social {
+        display: none;
+    }
+
+    /* The sheet only exists on phones; here its pieces sit straight in the pill */
+    .site-menu {
+        display: contents;
+    }
+
+    .nav-groups {
+        order: 1;
+        display: flex;
+        gap: 2px;
+        margin-inline: auto;
+    }
+
+    .nav-go {
+        order: 2;
+    }
+
+    .nav-looks {
+        order: 3;
+    }
+
+    .nav-hi {
+        order: 4;
+    }
+
+    .nav-group,
+    .nav-looks {
+        position: relative;
+    }
+
+    .nav-panel {
+        position: absolute;
+        z-index: 1;
+        top: calc(100% + 14px);
+        left: 0;
+        min-width: 280px;
+    }
+
+    .nav-looks-panel {
+        right: 0;
+        left: auto;
+        min-width: 230px;
+    }
+
+    .nav-group-toggle[aria-expanded="false"] ~ .nav-panel,
+    .nav-looks-toggle[aria-expanded="false"] + .nav-panel {
+        display: none;
+    }
+}
+
+/* Between tablet and laptop widths the Go anywhere button keeps only its icon and shortcut */
+@media (min-width: 860px) and (max-width: 1099.98px) {
+    .nav-go-text {
+        display: none;
+    }
+}
+
+/* ---------- The header on phones: name, Go anywhere and a Menu sheet ---------- */
+
+@media (max-width: 859.98px) {
+    .nav-pill {
+        padding-left: 16px;
+    }
+
+    .nav-go-text,
+    .nav-go-key,
+    .nav-group-toggle,
+    .nav-looks-toggle {
+        display: none;
+    }
+
+    .nav-go {
+        padding: .55em .7em;
+    }
+
+    .site-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        left: 0;
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+        padding: 14px;
+        border: var(--nav-panel-border);
+        border-radius: var(--nav-panel-radius);
+        background: var(--nav-panel-bg);
+        box-shadow: var(--nav-panel-shadow);
+    }
+
+    .menu-toggle[aria-expanded="false"] ~ .site-menu {
+        display: none;
+    }
+
+    .nav-groups {
+        display: grid;
+        gap: 14px;
+    }
+
+    .nav-group-label {
+        display: block;
+        margin: 0 0 4px .5em;
+        color: var(--nav-muted);
+        font-size: .75em;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    /* In the sheet the menus are just lists, always open, with titles only */
+    .nav-panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .nav-panel a span {
+        display: none;
+    }
+
+    .nav-looks-panel {
+        display: block;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--nav-line);
+        border-radius: 0;
+    }
+
+    .nav-looks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .nav-hi {
+        display: inline-block;
+        margin-top: 16px;
+    }
+
+    .nav-social {
+        display: inline-flex;
+        gap: 4px;
+        margin-left: 8px;
+    }
+
+    .nav-social a {
+        display: inline-block;
+        padding: .5em .8em;
+        color: var(--nav-muted);
+    }
+}
+
+/* ---------- Go anywhere (resources/js/go.js) ---------- */
+
+.go-dialog {
+    width: min(580px, 100vw - 24px);
+    max-width: none;
+    max-height: min(540px, 100dvh - 100px);
+    margin: 11vh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: var(--nav-panel-border);
+    border-radius: var(--nav-panel-radius);
+    background: var(--nav-panel-bg);
+    box-shadow: var(--nav-panel-shadow);
+    color: var(--nav-text);
+    font-family: var(--nav-font);
+    font-size: var(--nav-size);
+}
+
+.go-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.go-dialog::backdrop {
+    background: rgba(0, 0, 0, .5);
+}
+
+.go-field {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: .75em;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--nav-line);
+}
+
+.go-field svg {
+    flex: none;
+    color: var(--nav-muted);
+}
+
+.go-ps1 {
+    display: none;
+}
+
+.go-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nav-text);
+    font: inherit;
+    font-size: 1.1em;
+    outline: none;
+}
+
+/* The box itself is the focus, so the input doesn't need the themes' focus ring too */
+.go-input:focus-visible {
+    outline: none;
+}
+
+.go-input::placeholder {
+    color: var(--nav-muted);
+    opacity: 1;
+}
+
+.go-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    overscroll-behavior: contain;
+}
+
+.go-heading {
+    margin: 0;
+    padding: .7em .8em .3em;
+    color: var(--nav-muted);
+    font-size: .72em;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.go-option {
+    display: flex;
+    align-items: baseline;
+    gap: .75em;
+    padding: .55em .8em;
+    border-radius: var(--nav-option-radius);
     cursor: pointer;
 }
 
-.dropdown-menu button:hover,
-.dropdown-menu button:focus-visible {
-    background-color: #e9ecef;
+.go-option[aria-selected="true"] {
+    background: var(--nav-hover-bg);
 }
 
-.dropdown-menu button[aria-current="true"] {
-    background-color: #0d6efd;
-    color: #fff;
+.go-title {
+    flex: none;
+    font-weight: 700;
 }
 
-/* On wide screens the menu floats over the page; in the phone menu it just opens in place */
-@media (min-width: 992px) {
-    .dropdown-menu {
-        position: absolute;
-        z-index: 1000;
-        top: 100%;
-        left: 0;
+.go-desc {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--nav-muted);
+    font-size: .88em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.go-cmd {
+    display: none;
+}
+
+.go-empty {
+    margin: 0;
+    padding: 1em 1.2em;
+    color: var(--nav-muted);
+}
+
+.go-foot {
+    flex: none;
+    margin: 0;
+    padding: 8px 18px;
+    border-top: 1px solid var(--nav-line);
+    color: var(--nav-muted);
+    font-size: .78em;
+}
+
+@media (max-width: 599.98px) {
+    .go-dialog {
+        margin-top: 70px;
+    }
+
+    .go-foot {
+        display: none;
     }
 }
 

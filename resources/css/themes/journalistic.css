@@ -49,74 +49,133 @@
         hyphens: auto;
     }
 
-    /* ---------- Navbar: the strip above the masthead ---------- */
+    /* ---------- Header: a boxed section index, like the ears on a front page ---------- */
 
-    #navbar {
-        border-bottom: 1px solid var(--news-ink);
-        background-color: var(--news-paper);
-        font-family: var(--news-sans);
+    & {
+        --nav-font: var(--news-sans);
+        --nav-size: 12px;
+        --nav-bg: var(--news-paper);
+        --nav-border: 1px solid var(--news-ink);
+        --nav-radius: 0;
+        --nav-shadow: none;
+        --nav-text: var(--news-ink);
+        --nav-muted: var(--news-ink);
+        --nav-accent: var(--news-red);
+        --nav-line: var(--news-rule);
+        --nav-hover-bg: rgba(28, 27, 25, .07);
+        --nav-item-radius: 0;
+        --nav-field-border: 1px solid var(--news-ink);
+        --nav-field-radius: 0;
+        --nav-panel-bg: var(--news-paper);
+        --nav-panel-border: 1px solid var(--news-ink);
+        --nav-panel-radius: 0;
+        --nav-panel-shadow: 4px 4px 0 var(--news-ink);
+        --nav-option-radius: 0;
+        --nav-hi-bg: var(--news-red);
+        --nav-hi-text: var(--news-paper);
+        --nav-hi-radius: 0;
+        --nav-name-font: var(--news-masthead);
+        --nav-name-size: 1.7rem;
     }
 
-    .site-name,
-    .site-name:hover {
-        color: var(--news-ink);
-        font-family: var(--news-masthead);
-        font-size: 1.6rem;
+    /* A second rule just outside the first, the way boxed items are set in a newspaper */
+    .nav-pill {
+        outline: 1px solid var(--news-ink);
+        outline-offset: 3px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
-    .nav-links a,
-    .dropdown > summary {
-        color: var(--news-ink);
-        font-size: .75rem;
+    .nav-group-toggle,
+    .nav-go,
+    .nav-hi,
+    .menu-toggle,
+    .nav-group-label {
         font-weight: 600;
         letter-spacing: .14em;
         text-transform: uppercase;
     }
 
-    .nav-links a:hover,
-    .dropdown > summary:hover {
+    .nav-group-toggle:hover,
+    .nav-group-toggle[aria-expanded="true"] {
         color: var(--news-red);
     }
 
-    .nav-links a[aria-current="page"] {
-        color: var(--news-ink);
+    .nav-group[data-current] .nav-group-toggle {
         text-decoration: underline;
         text-decoration-thickness: 2px;
-        text-underline-offset: 6px;
+        text-underline-offset: 5px;
     }
 
-    .social-links img {
-        filter: grayscale(1) contrast(1.2);
+    /* Inside the menus: headlines in the serif, with a rule between stories (not in the phone
+       sheet, where the pages sit side by side) */
+    @media (min-width: 860px) {
+        .nav-panel li + li {
+            border-top: 1px solid var(--news-rule);
+        }
     }
 
-    .menu-toggle {
-        border-color: var(--news-ink);
-        border-radius: 0;
-        color: var(--news-ink);
-    }
-
-    .dropdown-menu {
-        border: 1px solid var(--news-ink);
-        border-radius: 0;
-        background-color: var(--news-paper);
-        box-shadow: 4px 4px 0 var(--news-ink);
-    }
-
-    .dropdown-menu button {
-        color: var(--news-ink);
+    .nav-panel a strong,
+    .nav-looks-title {
         font-family: var(--news-serif);
+        font-size: 1.3em;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: none;
     }
 
-    .dropdown-menu button:hover,
-    .dropdown-menu button:focus-visible {
-        background-color: var(--news-ink);
+    .nav-panel a span,
+    .nav-looks-title span {
+        font-family: var(--news-serif);
+        font-size: 1.1em;
+        font-style: italic;
+    }
+
+    .nav-panel a:hover strong {
+        color: var(--news-red);
+    }
+
+    .nav-looks-grid button {
+        font-family: var(--news-serif);
+        font-size: 1.2em;
+    }
+
+    .nav-hi:hover {
+        background: var(--news-ink);
+        filter: none;
+    }
+
+    /* Go anywhere reads like the paper's index */
+    .go-dialog {
+        border-width: 2px;
+        font-size: 14px;
+    }
+
+    .go-input {
+        font-family: var(--news-serif);
+        font-size: 1.35em;
+        font-style: italic;
+    }
+
+    .go-heading {
+        margin: 0 .8em;
+        padding-inline: 0;
+        border-bottom: 1px solid var(--news-ink);
+        font-weight: 600;
+    }
+
+    .go-title {
+        font-family: var(--news-serif);
+        font-size: 1.15em;
+    }
+
+    .go-option[aria-selected="true"] {
+        background: var(--news-ink);
         color: var(--news-paper);
     }
 
-    .dropdown-menu button[aria-current="true"] {
-        background-color: transparent;
-        color: var(--news-ink);
-        font-weight: 700;
+    .go-option[aria-selected="true"] .go-desc {
+        color: var(--news-rule);
     }
 
     /* ---------- Mastheads ---------- */

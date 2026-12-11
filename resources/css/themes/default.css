@@ -54,62 +54,47 @@
         opacity: 1;
     }
 
-    /* ---------- Navbar ---------- */
+    /* ---------- Header: an espresso pill with an amber Say hi ---------- */
 
-    #navbar {
-        border-bottom: 1px solid var(--cafe-line);
-        background-color: #141110;
+    & {
+        --nav-font: 'Overlock', sans-serif;
+        --nav-size: 15px;
+        --nav-bg: rgba(38, 31, 26, .9);
+        --nav-border: 1px solid rgba(239, 227, 207, .13);
+        --nav-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        --nav-text: var(--cafe-text);
+        --nav-muted: var(--cafe-muted);
+        --nav-accent: var(--cafe-accent);
+        --nav-line: var(--cafe-line);
+        --nav-hover-bg: rgba(239, 227, 207, .07);
+        --nav-field-bg: rgba(0, 0, 0, .2);
+        --nav-field-border: 1px solid var(--cafe-line);
+        --nav-panel-bg: var(--cafe-surface-raised);
+        --nav-panel-border: 1px solid var(--cafe-line);
+        --nav-panel-radius: 16px;
+        --nav-panel-shadow: var(--cafe-shadow);
+        --nav-hi-bg: var(--cafe-accent);
+        --nav-hi-text: #1b1613;
+        --nav-name-font: var(--cafe-display);
+        --nav-name-size: 1.55rem;
     }
 
-    .site-name,
-    .site-name:hover {
-        color: var(--cafe-text);
-        font-family: var(--cafe-display);
-        font-size: 1.6rem;
+    .site-name {
+        line-height: 1;
     }
 
-    .nav-links a,
-    .dropdown > summary {
-        color: var(--cafe-muted);
+    /* The menu holding the page you're on gets a soft amber glow */
+    .nav-group[data-current] .nav-group-toggle {
+        background: var(--cafe-accent-soft);
     }
 
-    .nav-links a:hover,
-    .dropdown > summary:hover {
-        color: var(--cafe-text);
+    .nav-panel a strong {
+        font-weight: 700;
     }
 
-    /* The page you're on gets an amber underline */
-    .nav-links a[aria-current="page"] {
-        color: var(--cafe-accent);
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 8px;
-    }
-
-    .menu-toggle {
-        border-color: var(--cafe-line);
-        color: var(--cafe-muted);
-    }
-
-    .dropdown-menu {
-        border: 1px solid var(--cafe-line);
-        border-radius: 12px;
-        background-color: var(--cafe-surface-raised);
-        box-shadow: var(--cafe-shadow);
-    }
-
-    .dropdown-menu button {
-        color: var(--cafe-text);
-    }
-
-    .dropdown-menu button:hover,
-    .dropdown-menu button:focus-visible {
-        background-color: rgba(239, 227, 207, .06);
-    }
-
-    .dropdown-menu button[aria-current="true"] {
-        background-color: var(--cafe-accent-soft);
-        color: var(--cafe-accent);
+    .nav-hi:hover {
+        background: var(--cafe-accent-light);
+        filter: none;
     }
 
     /* ---------- Headings ---------- */

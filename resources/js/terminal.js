@@ -88,6 +88,8 @@
                 "history           what you've typed",
                 "clear             clear the screen",
                 "exit              leave the terminal (back to the default theme)",
+                "",
+                "Press Cmd+K (or Ctrl+K, or /) anywhere to jump straight to a page.",
             ].join("\n"));
         },
         ls: function () {
@@ -202,6 +204,13 @@
     box.addEventListener("click", function () {
         if (!window.getSelection().toString()) input.focus();
     });
+
+    // Go anywhere (go.js) hands over anything typed there that isn't a page, so its commands run here
+    window.termRun = function (text) {
+        run(text);
+        box.scrollIntoView({ block: "end" });
+        input.focus({ preventScroll: true });
+    };
 
     function mount() {
         var main = document.querySelector("main");

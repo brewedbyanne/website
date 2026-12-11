@@ -73,42 +73,61 @@ const gettingToKnowMe = {
     },
 };
 
-// Load the shared navbar into every page and highlight the link for the page we're on.
+// Load the shared header into every page and mark the link for the page we're on.
 // (The ?v= is explained in .htaccess.)
 function loadNavbar() {
-    $("#navbar").load("navbar.html?v=2", function () {
+    $("#navbar").load("navbar.html?v=3", function () {
         // The games page is also at /games (see .htaccess), so compare names without ".html"
         const currentPage = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") + ".html";
-        $(this).find(`.nav-links a[href="${currentPage}"]`).attr("aria-current", "page");
+        $(this).find(`a[href="${currentPage}"]`).attr("aria-current", "page");
+        // Its menu (Work, Play or This site) gets marked too
+        $(this).find(".nav-group").has("a[aria-current]").attr("data-current", "");
 
-        // Lets theme.js highlight the current theme in the menu
+        // Lets theme.js mark the current theme, and go.js read the links
         document.dispatchEvent(new Event("navbar-loaded"));
     });
 }
 
+// The header's menus: Work, Play and This site, the This site is ugly swatch, and on phones the
+// Menu button that opens all of it as one sheet. Each is a button whose aria-expanded the CSS
+// reads to show or hide what it controls. Only one stays open at a time.
 function setNavbarListeners() {
-    // The ☰ button on small screens. CSS shows or hides the menu based on aria-expanded.
-    $(document).on("click", ".menu-toggle", function () {
-        const isOpen = $(this).attr("aria-expanded") === "true";
-        $(this).attr("aria-expanded", String(!isOpen));
+    const TOGGLES = ".nav-group-toggle, .nav-looks-toggle, .menu-toggle";
+
+    function closeAll(except) {
+        $(TOGGLES).not(except).attr("aria-expanded", "false");
+    }
+
+    $(document).on("click", TOGGLES, function () {
+        const opening = $(this).attr("aria-expanded") !== "true";
+        // The Menu sheet holds the other menus, so opening one of those leaves it open
+        closeAll($(this).add(".menu-toggle[aria-expanded='true']"));
+        $(this).attr("aria-expanded", String(opening));
     });
 
-    // The theme menu is a <details> element, so the browser opens and closes it when its label
-    // is clicked. Also close it after a choice is made, on a click anywhere else, or on Escape.
+    // A click anywhere outside the open menu closes it. Picking a page closes it too; picking a
+    // look doesn't, so you can flip through all five.
     $(document).on("click", function (ev) {
-        $("details.dropdown[open]").each(function () {
-            if (!this.contains(ev.target) || $(ev.target).closest(".dropdown-menu button").length) {
-                this.open = false;
-            }
-        });
+        const $open = $(TOGGLES).filter("[aria-expanded='true']");
+        if (!$open.length) return;
+        const inside = $(ev.target).closest(".nav-group, .nav-looks, .menu-toggle, .site-menu").length;
+        if (!inside || $(ev.target).closest(".nav-panel a, .nav-hi").length) closeAll();
     });
+
+    // Escape closes the open menu and puts you back on its button
     $(document).on("keydown", function (ev) {
-        if (ev.key === "Escape") {
-            $("details.dropdown[open]").each(function () {
-                this.open = false;
-                $(this).children("summary").trigger("focus");
-            });
+        if (ev.key !== "Escape") return;
+        const $open = $(TOGGLES).filter("[aria-expanded='true']");
+        if ($open.length) {
+            closeAll();
+            $open.last().trigger("focus");
         }
+    });
+
+    // Tabbing out of a dropped-down menu closes it (on phones the sheet stays open)
+    $(document).on("focusout", ".nav-group, .nav-looks", function (ev) {
+        if (!ev.relatedTarget || this.contains(ev.relatedTarget)) return;
+        $(this).children(".nav-group-toggle, .nav-looks-toggle").attr("aria-expanded", "false");
     });
 }
 

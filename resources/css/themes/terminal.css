@@ -93,61 +93,46 @@
         pointer-events: none;
     }
 
-    /* ---------- Navbar: a tmux status bar ---------- */
+    /* ---------- Header: a tmux status bar (0:work 1:play 2:site) ---------- */
 
-    #navbar {
-        border-bottom: 1px solid var(--term-line);
-        background-color: #0a2a14;
-        font-size: 15px;
+    & {
+        --nav-font: var(--term-font);
+        --nav-size: 14px;
+        --nav-bg: #0a2a14;
+        --nav-border: 1px solid var(--term-line);
+        --nav-radius: 0;
+        --nav-shadow: none;
+        --nav-text: var(--term-text);
+        --nav-muted: var(--term-text);
+        --nav-accent: var(--term-bright);
+        --nav-line: var(--term-line);
+        --nav-hover-bg: rgba(77, 255, 143, .14);
+        --nav-item-radius: 0;
+        --nav-field-bg: #030704;
+        --nav-field-border: 1px solid var(--term-line);
+        --nav-field-radius: 0;
+        --nav-panel-bg: var(--term-panel);
+        --nav-panel-border: 1px solid var(--term-bright);
+        --nav-panel-radius: 0;
+        --nav-panel-shadow: none;
+        --nav-option-radius: 0;
+        --nav-hi-bg: transparent;
+        --nav-hi-text: var(--term-amber);
+        --nav-hi-radius: 0;
+        --nav-name-font: var(--term-font);
+        --nav-name-size: 15px;
+        --nav-name-color: var(--term-bright);
     }
 
-    .site-name,
-    .site-name:hover {
-        color: var(--term-bright);
+    .nav-pill {
+        padding-left: 14px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .site-name {
         font-weight: 700;
         text-shadow: var(--term-glow);
-        white-space: nowrap;
-    }
-
-    /* A monospace menu is wide, so it doesn't fit on one line until 1280px. Below that, keep
-       the folded ☰ menu main.css uses on phones (these undo its 992px-and-up rules, the same
-       way the video game theme does). */
-    @media (min-width: 992px) and (max-width: 1279.98px) {
-        #navbar {
-            flex-wrap: wrap;
-            justify-content: space-between;
-        }
-
-        .menu-toggle {
-            display: inline-block;
-        }
-
-        .site-menu {
-            display: block;
-            flex-basis: 100%;
-        }
-
-        .menu-toggle[aria-expanded="false"] + .site-menu {
-            display: none;
-        }
-
-        #navbar .nav-links {
-            display: block;
-            margin-right: 0;
-        }
-
-        .nav-links a,
-        .dropdown > summary {
-            padding-inline: 0;
-        }
-
-        .social-links {
-            padding: .5rem 0;
-        }
-
-        .dropdown-menu {
-            position: static;
-        }
     }
 
     .site-name::before {
@@ -156,53 +141,215 @@
         color: var(--term-dim);
     }
 
-    .nav-links a,
-    .dropdown > summary {
-        color: var(--term-text);
+    /* Windows are numbered like tmux's: 0:work 1:play 2:this site */
+    .nav-groups {
+        counter-reset: tmux -1;
+    }
+
+    .nav-group-toggle,
+    .nav-group-label,
+    .nav-panel a strong,
+    .nav-hi,
+    .nav-go-text,
+    .menu-toggle,
+    .nav-looks-grid button {
         text-transform: lowercase;
-        white-space: nowrap;
     }
 
-    .nav-links a:hover,
-    .dropdown > summary:hover {
+    .nav-group-toggle {
+        padding-inline: .6em;
+    }
+
+    .nav-group-toggle::before {
+        counter-increment: tmux;
+        content: counter(tmux, decimal) ":";
+        content: counter(tmux, decimal) ":" / "";
+        color: var(--term-dim);
+    }
+
+    /* No ▾. The window you're in gets tmux's * instead */
+    .nav-group-toggle::after {
+        content: none;
+    }
+
+    .nav-group[data-current] .nav-group-toggle::after {
+        content: "*";
+        content: "*" / "";
+        border: 0;
+        transform: none;
+    }
+
+    .nav-group-toggle {
+        gap: 0;
+    }
+
+    .nav-group[data-current] .nav-group-toggle {
         color: var(--term-bright);
+        text-shadow: var(--term-glow);
     }
 
-    /* The page you're on, in inverse video */
-    .nav-links a[aria-current="page"] {
-        background-color: var(--term-bright);
+    .nav-group-toggle[aria-expanded="true"],
+    .nav-group-toggle[aria-expanded="true"]::before {
+        background: var(--term-bright);
+        color: var(--term-bg);
+        text-shadow: none;
+    }
+
+    /* Inside a menu: an ls listing with a # comment for each page */
+    .nav-panel a strong::before {
+        content: "./";
+        content: "./" / "";
+        color: var(--term-dim);
+    }
+
+    .nav-panel a span::before {
+        content: "# ";
+        content: "# " / "";
+    }
+
+    .nav-panel a span {
+        color: var(--term-dim);
+    }
+
+    .nav-panel a:hover,
+    .nav-panel a:focus-visible {
+        background: var(--term-bright);
         color: var(--term-bg);
     }
 
-    .menu-toggle {
-        border-color: var(--term-line);
-        border-radius: 0;
-        color: var(--term-bright);
+    .nav-panel a:hover *,
+    .nav-panel a:focus-visible *,
+    .nav-panel a:hover strong::before,
+    .nav-panel a:focus-visible strong::before {
+        color: var(--term-bg);
     }
 
-    .dropdown-menu {
-        border: 1px solid var(--term-bright);
-        border-radius: 0;
-        background-color: var(--term-panel);
-    }
-
-    .dropdown-menu button {
+    /* Go anywhere is a prompt waiting for you: $ go anywhere█ */
+    .nav-go {
         color: var(--term-text);
-        font-family: var(--term-font);
     }
 
-    .dropdown-menu button:hover,
-    .dropdown-menu button:focus-visible {
-        background-color: rgba(77, 255, 143, .14);
+    .nav-go-text::before {
+        content: "$ ";
+        content: "$ " / "";
+        color: var(--term-dim);
     }
 
-    .dropdown-menu button[aria-current="true"] {
+    .nav-go-text::after {
+        content: "";
+        display: inline-block;
+        width: .55em;
+        height: 1.05em;
+        margin-left: .15em;
+        vertical-align: -.15em;
         background-color: var(--term-bright);
+        animation: terminal-blink 1.1s steps(1) infinite;
+    }
+
+    /* Once the words show (wide screens), the $ stands in for the magnifying glass */
+    @media (min-width: 1100px) {
+        .nav-go-icon {
+            display: none;
+        }
+    }
+
+    .nav-looks-grid button[aria-current="true"] {
+        background: var(--term-bright);
         color: var(--term-bg);
     }
 
-    .social-links img {
-        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(1.1) contrast(1.15);
+    .look-chip,
+    .look-swatches i {
+        border-radius: 0;
+    }
+
+    .nav-hi::before {
+        content: "./";
+        content: "./" / "";
+    }
+
+    .nav-hi:hover {
+        background: var(--term-amber);
+        color: var(--term-bg);
+        filter: none;
+    }
+
+    /* ---------- Go anywhere: a shell prompt that runs anything it doesn't know ---------- */
+
+    .go-dialog {
+        background: #030704;
+        box-shadow: 0 0 0 4px #030704, 0 0 40px rgba(77, 255, 143, .18);
+    }
+
+    .go-dialog::backdrop {
+        background: rgba(0, 6, 2, .75);
+    }
+
+    .go-field svg {
+        display: none;
+    }
+
+    .go-field {
+        gap: .6em;
+        border-bottom-style: dashed;
+    }
+
+    .go-ps1 {
+        display: inline;
+        flex: none;
+        color: var(--term-dim);
+    }
+
+    .go-input {
+        color: var(--term-bright);
+        font-size: 1em;
+        caret-color: var(--term-bright);
+        caret-shape: block;
+        text-shadow: var(--term-glow);
+    }
+
+    .go-input::placeholder {
+        color: rgba(115, 173, 132, .6);
+    }
+
+    .go-heading {
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--term-dim);
+        font-size: .85em;
+    }
+
+    .go-title {
+        display: none;
+    }
+
+    .go-cmd {
+        display: inline;
+        flex: none;
+        color: var(--term-bright);
+    }
+
+    .go-desc {
+        color: var(--term-dim);
+    }
+
+    .go-desc::before {
+        content: "# ";
+        content: "# " / "";
+    }
+
+    .go-option[aria-selected="true"] {
+        background: var(--term-bright);
+    }
+
+    .go-option[aria-selected="true"] .go-cmd,
+    .go-option[aria-selected="true"] .go-desc {
+        color: var(--term-bg);
+        text-shadow: none;
+    }
+
+    .go-foot {
+        border-top-style: dashed;
     }
 
     /* ---------- Type ---------- */
