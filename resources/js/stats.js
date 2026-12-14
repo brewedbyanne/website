@@ -19,7 +19,7 @@
         home: "Home", experience: "Experience", education: "Education", contact: "Contact Me",
         projects: "Projects (hidden)", games: "Games", books: "Books vs Pages", stats: "This page",
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
-        "story-bot": "Story Bot", query: "Query of the Day", "build-notes": "Build Notes",
+        "story-bot": "Story Bot", query: "Query of the Day", "build-notes": "Build Notes", now: "Now",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
@@ -35,6 +35,7 @@
     // of looking unloved. Anything older than the counting needs no date.
     const LAUNCHED = {
         games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02", "build-notes": "2026-12-02",
+        now: "2026-12-13",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
         "story-bot": "2026-12-08",
         terminal: "2026-12-03",

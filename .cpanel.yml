@@ -17,6 +17,7 @@ deployment:
     - /bin/cp monster-maze.html $DEPLOYPATH
     - /bin/cp monster-maze.webmanifest $DEPLOYPATH
     - /bin/cp navbar.html $DEPLOYPATH
+    - /bin/cp now.html $DEPLOYPATH
     - /bin/cp projects_details.html $DEPLOYPATH
     - /bin/cp projects.html $DEPLOYPATH
     - /bin/cp query.html $DEPLOYPATH
@@ -26,3 +27,5 @@ deployment:
     - /bin/cp word-mine.html $DEPLOYPATH
     - /bin/cp word-mine.webmanifest $DEPLOYPATH
     - /bin/cp -R resources $DEPLOYPATH
+    # The "Recently shipped" list on /now: the latest commits, so each publish updates it
+    - /opt/alt/python311/bin/python3.11 /home/aniel928/repositories/website/tools/now/shipped.py $DEPLOYPATH/resources/data/shipped.json

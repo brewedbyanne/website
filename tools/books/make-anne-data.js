@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /*
  * Bakes Anne's yearly reading totals into resources/js/books-anne-data.js for the
- * books page. Only totals per year go in: no titles, ratings or reviews.
+ * books page. Only totals per year go in there: no titles, ratings or reviews.
+ *
+ * It also writes resources/js/now-books.js for the /now page: the books on the
+ * currently-reading shelf and the last few finished. Titles only, still no ratings or reviews.
  *
  * To update after a new Goodreads export (My Books > Import and export > Export Library):
  *   node tools/books/make-anne-data.js ~/Downloads/goodreads_library_export.csv
@@ -49,8 +52,10 @@ if (fs.existsSync(dateFixesPath)) {
 
 const { years } = BookStats.summarize(books, fixes);
 
-const today = new Date();
-const asOf = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+// "As of" is the day the export was downloaded, so rerunning on an old export doesn't
+// make the numbers look newer than they are.
+const exported = fs.statSync(csvPath).mtime;
+const asOf = [exported.getFullYear(), exported.getMonth() + 1, exported.getDate()]
     .map((n) => String(n).padStart(2, "0")).join("-");
 const out = path.join(__dirname, "../../resources/js/books-anne-data.js");
 
@@ -67,3 +72,26 @@ for (const [year, y] of Object.entries(years)) {
     console.log(`  ${year}: ${y.books} books, ${y.pages} pages`
         + (y.missingPages ? ` (${y.missingPages} without a page count)` : ""));
 }
+
+// ---------- The /now page: what's on the nightstand ----------
+
+// "This Inevitable Ruin (Dungeon Crawler Carl #7)" -> title, series "Dungeon Crawler Carl", number "7"
+function splitSeries(title) {
+    const m = /^(.*?)\s*\(([^()]*?),?\s*#(\d+(?:\.\d+)?)\)$/.exec(title);
+    return m ? { title: m[1], series: m[2], number: m[3] } : { title };
+}
+const shelfBook = (b) => ({ ...splitSeries(b.title), author: b.author });
+
+const nowBooks = {
+    asOf,
+    reading: books.filter((b) => b.shelf === "currently-reading").map(shelfBook),
+    finished: books.filter((b) => b.shelf === "read" && b.dateRead)
+        .sort((a, b) => b.dateRead.localeCompare(a.dateRead))
+        .slice(0, 3)
+        .map((b) => ({ ...shelfBook(b), date: b.dateRead })),
+};
+const nowOut = path.join(__dirname, "../../resources/js/now-books.js");
+fs.writeFileSync(nowOut, `// What Anne is reading, for the /now page. Made by tools/books/make-anne-data.js. Don't edit by hand.
+window.ANNE_NOW_BOOKS = ${JSON.stringify(nowBooks, null, 4)};
+`);
+console.log(`Wrote ${path.relative(process.cwd(), nowOut)}: reading ${nowBooks.reading.map((b) => b.title).join(", ") || "nothing"}`);

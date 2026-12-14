@@ -16,6 +16,7 @@
         stats: "stats.html",
         "build-notes": "build-notes.html",
         query: "query.html",
+        now: "now.html",
     };
     var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal"];
     var history = [];

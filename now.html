@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What Anne Whitman is up to right now: what she's reading, what her son is into, work and the latest changes to this site.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=4'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/now.css'>
+
+    <title>Anne Whitman - Now</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='now-page'>
+        <!-- The Terminal theme shows the second span instead, typed at its prompt -->
+        <h1 class='page-title'><span class='now-title'>Now</span><span class='now-title-term' aria-hidden='true'>cat now.txt</span></h1>
+
+        <!--
+            The hand-written part. To refresh it, rewrite the sections below and change the date
+            in .now-updated (the page works out "X days ago" from it). Reading, Recently shipped and
+            Today's puzzle fill themselves in (see resources/js/now.js).
+        -->
+        <div class='now-grid'>
+            <div class='container now-item now-wide now-intro'>
+                <p>What I'm up to these days, in the spirit of <a href='https://nownownow.com/about'
+                        target='_blank' rel='noopener'>a /now page</a>. I write most of it myself. The reading list,
+                    the site's latest changes and today's puzzle keep themselves up to date.</p>
+                <p class='now-updated'>Updated <time datetime='2026-12-13'>December 13, 2026</time><span
+                        class='now-ago'></span></p>
+            </div>
+
+            <section class='container now-item now-wide' id='son' aria-labelledby='son-title'>
+                <h3 id='son-title'>My son is obsessed with</h3>
+                <p><strong>Reading</strong>, which is so awesome. On a road trip the other day he snuck a book into
+                    his backpack, then pulled it out and casually started reading. I nearly exploded with
+                    excitement and love.</p>
+                <p>He's also super into cars, Labubus, journaling and puzzles in general, which is why this site has
+                    <a href='games.html'>five games</a> made just for him.</p>
+            </section>
+
+            <section class='container now-item' id='fixation' aria-labelledby='fixation-title'>
+                <h3 id='fixation-title'>My current hyperfixation</h3>
+                <p><strong>Dungeon Crawler Carl.</strong> I'm trying so hard to stretch these books out and read
+                    something else between each one, but I'm almost done with the series and I'm going to be so
+                    lost.</p>
+                <p class='now-quote'>&ldquo;You will not break me.&rdquo;</p>
+            </section>
+
+            <section class='container now-item' id='reading' aria-labelledby='reading-title'>
+                <h3 id='reading-title'>Reading</h3>
+                <div class='now-books' hidden>
+                    <p class='now-label now-reading-label'>Right now</p>
+                    <ul class='now-book-list now-reading'></ul>
+                    <p class='now-label'>Just finished</p>
+                    <ul class='now-book-list now-finished'></ul>
+                    <p class='now-note'>From my Goodreads shelves as of <span class='now-books-asof'></span>.
+                        <a href='books.html'>How much I read each year</a></p>
+                </div>
+                <p class='now-note now-books-missing'><a href='books.html'>How much I read each year</a></p>
+            </section>
+
+            <section class='container now-item' id='work' aria-labelledby='work-title'>
+                <h3 id='work-title'>At work</h3>
+                <p>Work is ever changing. Every time I get comfortable, things shift around. I don't know what's
+                    next, but I do know that I'll keep flowing, taking on the new challenges and trying to crush
+                    them.</p>
+                <p class='now-note'>What I've done so far is on <a href='experience.html'>Experience</a> and
+                    <a href='build-notes.html#work'>Build Notes</a>.</p>
+            </section>
+
+            <section class='container now-item' id='also' aria-labelledby='also-title'>
+                <h3 id='also-title'>Watching, listening and learning</h3>
+                <dl class='now-also'>
+                    <dt>Watching</dt>
+                    <dd><cite>Shrinking</cite></dd>
+                    <dt>Listening to</dt>
+                    <dd>The Happy Fits</dd>
+                    <dt>Learning</dt>
+                    <dd>I want to learn something crafty, but I don't know what yet. Until then it's this website
+                        and my technical skills, even though that's also my day job.</dd>
+                </dl>
+            </section>
+
+            <section class='container now-item' id='shipped' aria-labelledby='shipped-title' hidden>
+                <h3 id='shipped-title'>Recently shipped here</h3>
+                <ol class='now-shipped'></ol>
+                <p class='now-note'>Straight from this site's <a
+                        href='https://github.com/brewedbyanne/website/commits/master' target='_blank'
+                        rel='noopener'>commit history</a>, updated every time the site is published.</p>
+            </section>
+
+            <section class='container now-item' id='puzzle' aria-labelledby='puzzle-title' hidden>
+                <h3 id='puzzle-title'>Today's puzzle</h3>
+                <p class='now-puzzle'><a class='now-puzzle-title' href='query.html'></a></p>
+                <p class='now-note now-puzzle-meta'></p>
+            </section>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=3"></script>
+    <script src="resources/js/go.js"></script>
+    <!-- The Terminal theme's command prompt (hidden in the other themes) -->
+    <script src="resources/js/terminal.js?v=2"></script>
+
+    <!-- Today's puzzle list, the reading shelf (made by tools/books/make-anne-data.js), then the page -->
+    <script src="resources/js/qotd-puzzles.js"></script>
+    <script src="resources/js/now-books.js"></script>
+    <script src="resources/js/now.js"></script>
+</body>
+
+</html>

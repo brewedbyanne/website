@@ -1,0 +1,376 @@
+/*
+ * The /now page (now.html; the reading list, recent changes and today's puzzle are filled in by
+ * resources/js/now.js). Each section is a .container, so every theme's card look carries over;
+ * this file lays them out in a grid and each theme adds its touches at the bottom.
+ */
+
+.now-page {
+    --now-muted: #6c757d;
+    --now-accent: inherit;
+}
+
+/* hidden wins over the grid and flex layouts below */
+.now-page [hidden] {
+    display: none !important;
+}
+
+/* The Terminal theme types "cat now.txt" at its prompt instead */
+.now-title-term {
+    display: none;
+}
+
+.now-updated {
+    margin-bottom: 0;
+    color: var(--now-muted);
+    font-size: .9em;
+}
+
+/* ---------- The cards ---------- */
+
+.now-grid {
+    display: grid;
+    gap: 1.5rem;
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 3rem;
+}
+
+@media (min-width: 860px) {
+    .now-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .now-wide {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The grid spaces the cards, so each theme's own spacing around a .container steps aside */
+.now-grid > .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.now-item h3 {
+    margin-top: 0;
+}
+
+.now-item > :last-child {
+    margin-bottom: 0;
+}
+
+.now-note {
+    color: var(--now-muted);
+    font-size: .9em;
+}
+
+.now-note a {
+    white-space: nowrap;
+}
+
+.now-quote {
+    color: var(--now-accent);
+    font-size: 1.3em;
+    font-style: italic;
+    font-weight: 700;
+}
+
+/* ---------- Reading ---------- */
+
+.now-label {
+    margin: 0 0 .35rem;
+    color: var(--now-muted);
+    font-size: .78em;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.now-book-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.now-book-list li + li {
+    margin-top: .55rem;
+}
+
+.now-book-list cite {
+    display: block;
+    font-weight: 700;
+}
+
+.now-reading cite {
+    color: var(--now-accent);
+    font-size: 1.15em;
+}
+
+.now-by {
+    display: block;
+    color: var(--now-muted);
+    font-size: .85em;
+}
+
+/* ---------- Watching, listening and learning ---------- */
+
+.now-also {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .55rem 1rem;
+    margin: 0;
+}
+
+.now-also dt {
+    font-weight: 700;
+}
+
+.now-also dd {
+    margin: 0;
+}
+
+@media (max-width: 480px) {
+    .now-also {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .now-also dd + dt {
+        margin-top: .7rem;
+    }
+}
+
+/* ---------- Recently shipped ---------- */
+
+.now-shipped {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.now-shipped li {
+    display: grid;
+    grid-template-columns: 4em 1fr;
+    gap: .75rem;
+}
+
+.now-shipped li + li {
+    margin-top: .5rem;
+}
+
+.now-shipped time {
+    padding-top: .1em;
+    color: var(--now-muted);
+    font-size: .85em;
+}
+
+.now-hash {
+    display: none;
+}
+
+/* Commit subjects read as a list, not a wall of links */
+.now-shipped a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.now-shipped a:hover,
+.now-shipped a:focus-visible {
+    text-decoration: underline;
+}
+
+/* ---------- Today's puzzle ---------- */
+
+.now-puzzle-title {
+    font-size: 1.3em;
+    font-weight: 700;
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .now-page {
+    --now-muted: var(--cafe-muted);
+    --now-accent: var(--cafe-accent);
+}
+
+:where(:root[data-theme="default"]) {
+    .now-quote {
+        font-family: var(--cafe-display);
+        font-style: normal;
+        font-weight: 400;
+    }
+
+    .now-label,
+    .now-also dt {
+        color: var(--cafe-rose);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .now-page {
+    --now-muted: var(--news-muted);
+    --now-accent: var(--news-red);
+}
+
+:where(:root[data-theme="journalistic"]) {
+    /* Stories on the page, each under a rule, rather than cards */
+    .now-grid {
+        gap: 2rem 2.5rem;
+        width: min(100% - 32px, 1120px);
+    }
+
+    .now-grid > .container {
+        padding: 1rem 0 0;
+        border-top: 3px double var(--news-ink);
+    }
+
+    .now-intro p,
+    .now-item p,
+    .now-also dd {
+        text-align: left;
+    }
+
+    .now-label,
+    .now-also dt,
+    .now-updated,
+    .now-note,
+    .now-shipped time {
+        font-family: var(--news-sans);
+    }
+
+    .now-label,
+    .now-also dt {
+        color: var(--news-ink);
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+    }
+
+    .now-also dt {
+        padding-top: .3em;
+        text-transform: uppercase;
+    }
+
+    .now-quote {
+        font-family: var(--news-serif);
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .now-page {
+    --now-muted: #5a5a6e;
+    --now-accent: var(--vg-red);
+}
+
+:where(:root[data-theme="video-game"]) {
+    /* Room for each box's pixel frame */
+    .now-grid {
+        gap: 2.5rem;
+        width: min(100% - 48px, 1000px);
+        margin-top: 2.5rem;
+    }
+
+    .now-quote,
+    .now-label,
+    .now-also dt,
+    .now-puzzle-title {
+        font-family: var(--vg-pixel-font);
+        font-style: normal;
+        font-weight: normal;
+        line-height: 1.7;
+    }
+
+    .now-quote {
+        font-size: .85rem;
+    }
+
+    .now-label,
+    .now-also dt {
+        color: var(--vg-ink);
+        font-size: .6rem;
+        letter-spacing: 0;
+    }
+
+    .now-also dt {
+        padding-top: .45em;
+    }
+
+    .now-puzzle-title {
+        font-size: .8rem;
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .now-page {
+    --now-muted: #a79fbd;
+    --now-accent: var(--ud-gold);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .now-quote {
+        font-family: 'Fraunces', serif;
+        font-weight: 900;
+        text-shadow: 0 0 12px rgba(255, 204, 51, .45);
+    }
+
+    .now-label,
+    .now-also dt {
+        color: var(--ud-cyan);
+    }
+}
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .now-page {
+    --now-muted: var(--term-dim);
+    --now-accent: var(--term-bright);
+}
+
+:where(:root[data-theme="terminal"]) {
+    /* The word "Now" stays for screen readers; the screen shows the command */
+    .now-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .now-title-term {
+        display: inline;
+    }
+
+    .now-quote,
+    .now-book-list cite {
+        font-style: normal;
+    }
+
+    .now-quote {
+        text-shadow: var(--term-glow);
+    }
+
+    .now-label,
+    .now-also dt {
+        color: var(--term-amber);
+        letter-spacing: 0;
+        text-transform: lowercase;
+    }
+
+    /* Like `git log --oneline`: the hash, then the subject */
+    .now-shipped li {
+        grid-template-columns: 1fr;
+    }
+
+    .now-shipped time {
+        display: none;
+    }
+
+    .now-hash {
+        display: inline;
+        color: var(--term-amber);
+    }
+}
