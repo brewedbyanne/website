@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A daily espresso puzzle. Every day a new bag of beans has a hidden sweet spot. Set the grind, dose and water, taste the shot and dial it in within six.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=4'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/dial-it-in.css'>
+
+    <title>Anne Whitman - Dial It In</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='di-page'>
+        <h1 class='page-title'>Dial It In</h1>
+
+        <div class='container di-intro'>
+            <p>Every day, a new bag of beans from Copperline Roasters, who supply the café in
+                <a href='query.html'>Query of the Day</a>. Each bag has one sweet spot. Set the grind, the dose and the water, pull a shot and taste it, then adjust. You
+                have six shots before the bag runs out.</p>
+        </div>
+
+        <section class='container di-game' id='di-game'>
+            <p class='di-meta'>
+                <span id='di-round'></span>
+                <span id='di-date'></span>
+                <span class='di-cups' id='di-cups' aria-label='Shots left'></span>
+            </p>
+
+            <div class='di-top'>
+                <article class='di-bag' id='di-bag' aria-label='Today’s beans'></article>
+
+                <div class='di-machine'>
+                    <div class='di-dials' id='di-dials'>
+                        <div class='di-dial' data-dial='g'>
+                            <label class='di-dial-name' for='di-g'>Grind</label>
+                            <p class='di-dial-value' id='di-g-value' aria-hidden='true'></p>
+                            <div class='di-dial-row'>
+                                <button type='button' class='di-step' data-dial='g' data-by='-1' aria-label='Grind finer'>−</button>
+                                <input type='range' id='di-g' class='di-range' data-dial='g'>
+                                <button type='button' class='di-step' data-dial='g' data-by='1' aria-label='Grind coarser'>+</button>
+                            </div>
+                            <p class='di-dial-ends'><span>Fine</span><span>Coarse</span></p>
+                        </div>
+                        <div class='di-dial' data-dial='d'>
+                            <label class='di-dial-name' for='di-d'>Dose</label>
+                            <p class='di-dial-value' id='di-d-value' aria-hidden='true'></p>
+                            <div class='di-dial-row'>
+                                <button type='button' class='di-step' data-dial='d' data-by='-1' aria-label='Half a gram less'>−</button>
+                                <input type='range' id='di-d' class='di-range' data-dial='d'>
+                                <button type='button' class='di-step' data-dial='d' data-by='1' aria-label='Half a gram more'>+</button>
+                            </div>
+                            <p class='di-dial-ends'><span>Less coffee</span><span>More</span></p>
+                        </div>
+                        <div class='di-dial' data-dial='t'>
+                            <label class='di-dial-name' for='di-t'>Water</label>
+                            <p class='di-dial-value' id='di-t-value' aria-hidden='true'></p>
+                            <div class='di-dial-row'>
+                                <button type='button' class='di-step' data-dial='t' data-by='-1' aria-label='One degree cooler'>−</button>
+                                <input type='range' id='di-t' class='di-range' data-dial='t'>
+                                <button type='button' class='di-step' data-dial='t' data-by='1' aria-label='One degree hotter'>+</button>
+                            </div>
+                            <p class='di-dial-ends'><span>Cooler</span><span>Hotter</span></p>
+                        </div>
+                    </div>
+
+                    <div class='di-pull-row'>
+                        <button type='button' class='di-button di-primary game-button' id='di-pull'>Pull a shot</button>
+                        <div class='di-shot' id='di-shot' aria-live='polite'>
+                            <svg class='di-cup' viewBox='0 0 120 100' aria-hidden='true'>
+                                <defs>
+                                    <clipPath id='di-cup-inside'>
+                                        <path d='M22 30 h64 l-6 44 a10 10 0 0 1 -10 9 h-32 a10 10 0 0 1 -10 -9 z' />
+                                    </clipPath>
+                                </defs>
+                                <g clip-path='url(#di-cup-inside)'>
+                                    <rect class='di-coffee' id='di-coffee' x='16' y='84' width='76' height='0' />
+                                    <rect class='di-crema' id='di-crema' x='16' y='84' width='76' height='0' />
+                                </g>
+                                <path class='di-cup-line' d='M22 30 h64 l-6 44 a10 10 0 0 1 -10 9 h-32 a10 10 0 0 1 -10 -9 z' />
+                                <path class='di-cup-line' d='M84 40 h6 a10 10 0 0 1 0 20 h-8' />
+                                <path class='di-cup-line' d='M10 88 h88' />
+                            </svg>
+                            <p class='di-timer' id='di-timer'>0 s</p>
+                        </div>
+                    </div>
+
+                    <p class='di-tasting' id='di-tasting'>Set the dials and pull your first shot.</p>
+                </div>
+            </div>
+
+            <div class='di-log-wrap'>
+                <table class='di-log' id='di-log' hidden>
+                    <thead>
+                        <tr><th scope='col'>Shot</th><th scope='col'>Grind</th><th scope='col'>Dose</th><th scope='col'>Water</th><th scope='col'>Time</th><th scope='col'>Taste</th><th scope='col'>Body</th></tr>
+                    </thead>
+                    <tbody id='di-log-body'></tbody>
+                </table>
+            </div>
+
+            <div class='di-done' id='di-done' hidden>
+                <p class='di-done-title' id='di-done-title'></p>
+                <p id='di-done-text'></p>
+                <p class='di-actions'>
+                    <button type='button' class='di-button di-primary game-button' id='di-share'>Share my result</button>
+                    <span class='di-copied' id='di-copied' hidden>Copied!</span>
+                    <button type='button' class='di-button game-button' id='di-practice'>Practice: open another bag</button>
+                    <a class='di-link-button' id='di-today' href='dial-it-in.html' hidden>Back to today's bag</a>
+                </p>
+            </div>
+        </section>
+
+        <section class='container di-notes'>
+            <h3>Barista's notes</h3>
+            <ul class='di-note-list'>
+                <li>A perfect shot runs <strong>28 seconds</strong>, tastes <strong>balanced</strong> and has
+                    <strong>just-right body</strong>.</li>
+                <li><strong>Grind</strong>: finer runs slower and tastes more bitter; coarser runs faster and more sour.
+                    Each step moves the taste one notch and the time 2 to 4 seconds, depending on the beans. Two shots
+                    with different grinds tell you which.</li>
+                <li><strong>Dose</strong>: more coffee gives a heavier body (one notch per half gram) and runs a little
+                    slower (about 3 seconds per gram). It doesn't change the taste.</li>
+                <li><strong>Water</strong>: hotter tastes more bitter, cooler more sour, one notch per degree. It
+                    doesn't change the time.</li>
+                <li><strong>The words</strong>: “a touch” means 1 or 2 notches off, the plain word means 3 or 4,
+                    and “very”, “watery” or “syrupy” means 5 or more.</li>
+            </ul>
+            <p class='di-muted'>Real espresso is messier than this, but not by as much as you'd think.</p>
+        </section>
+
+        <section class='container di-side'>
+            <div>
+                <h3>Your stats</h3>
+                <div class='di-tiles' id='di-stats'></div>
+                <p class='di-muted'>Kept in this browser only. A streak counts bags dialed in on their own day.</p>
+            </div>
+            <div>
+                <h3>Shots to dial in</h3>
+                <ol class='di-bars' id='di-bars'></ol>
+            </div>
+        </section>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=3"></script>
+    <script src="resources/js/go.js"></script>
+    <!-- The Terminal theme's command prompt (hidden in the other themes) -->
+    <script src="resources/js/terminal.js?v=2"></script>
+
+    <!-- The beans and the shot math (checked by tools/dial-it-in-check.js), then the game -->
+    <script src="resources/js/dial-it-in-engine.js"></script>
+    <script src="resources/js/dial-it-in.js"></script>
+</body>
+
+</html>

@@ -8,6 +8,7 @@ deployment:
     - /bin/cp car-coder.html $DEPLOYPATH
     - /bin/cp car-coder.webmanifest $DEPLOYPATH
     - /bin/cp contact.html $DEPLOYPATH
+    - /bin/cp dial-it-in.html $DEPLOYPATH
     - /bin/cp education.html $DEPLOYPATH
     - /bin/cp experience.html $DEPLOYPATH
     - /bin/cp games.html $DEPLOYPATH
@@ -21,6 +22,7 @@ deployment:
     - /bin/cp projects_details.html $DEPLOYPATH
     - /bin/cp projects.html $DEPLOYPATH
     - /bin/cp query.html $DEPLOYPATH
+    - /bin/cp ship-it.html $DEPLOYPATH
     - /bin/cp stats.html $DEPLOYPATH
     - /bin/cp story-bot.html $DEPLOYPATH
     - /bin/cp story-bot.webmanifest $DEPLOYPATH

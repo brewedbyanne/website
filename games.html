@@ -38,33 +38,13 @@
 
         <!--
             Every game on the site, in every theme. (The video game theme's home page links here.)
-            Tapping anywhere on a card plays it: see .game-card-play in main.css.
+            Three groups: the kids' games, Squash the Bugs (which everyone plays) and the daily puzzles
+            for grown-ups. Tapping anywhere on a card plays it: see .game-card-play in main.css.
         -->
-        <div class='container'>
+        <section class='container game-group' aria-labelledby='games-kids'>
+            <h3 id='games-kids'>For kids</h3>
+            <p class='game-group-note'>Made for my son. Each one can go on a phone or tablet's home screen like an app.</p>
             <div class='card-grid game-cards'>
-                <article class='card game-card qotd-card'>
-                    <div class='game-card-art'>
-                        <img src='resources/img/qotd-icon.svg' alt=''>
-                    </div>
-                    <div class='card-body'>
-                        <h4>Query of the Day</h4>
-                        <p>For grown-ups: a new SQL puzzle every day about a late-night café and bookshop. Monday's easy, Saturday's mean and Sunday's a mystery.</p>
-                        <a class='game-button game-card-play' href='query.html'>Play</a>
-                    </div>
-                </article>
-
-                <article class='card game-card bug-squash-card'>
-                    <div class='game-card-art'>
-                        <img src='resources/img/bug-squash-icon.svg' alt=''>
-                    </div>
-                    <div class='card-body'>
-                        <h4>Squash the Bugs</h4>
-                        <p>Bugs are climbing out of the pipes. Squash as many as you can in 30 seconds before they ship to production.</p>
-                        <!-- functions.js opens the game, loading resources/js/bug-squash.js the first time -->
-                        <button type='button' id='bug-squash-start' class='game-button game-card-play'>Play</button>
-                    </div>
-                </article>
-
                 <article class='card game-card make-way-card'>
                     <div class='game-card-art'>
                         <img src='resources/img/make-way-icon-512.png' alt=''>
@@ -120,7 +100,63 @@
                     </div>
                 </article>
             </div>
-        </div>
+        </section>
+
+        <section class='container game-group' aria-labelledby='games-everyone'>
+            <h3 id='games-everyone'>For everyone</h3>
+            <div class='card-grid game-cards'>
+                <article class='card game-card bug-squash-card'>
+                    <div class='game-card-art'>
+                        <img src='resources/img/bug-squash-icon.svg' alt=''>
+                    </div>
+                    <div class='card-body'>
+                        <h4>Squash the Bugs</h4>
+                        <p>Bugs are climbing out of the pipes. Squash as many as you can in 30 seconds before they ship to production.</p>
+                        <!-- functions.js opens the game, loading resources/js/bug-squash.js the first time -->
+                        <button type='button' id='bug-squash-start' class='game-button game-card-play'>Play</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class='container game-group' aria-labelledby='games-grown-ups'>
+            <h3 id='games-grown-ups'>For grown-ups</h3>
+            <p class='game-group-note'>Daily puzzles: a new one each day, the same for everyone, with a result to share.</p>
+            <div class='card-grid game-cards'>
+                <article class='card game-card qotd-card'>
+                    <div class='game-card-art'>
+                        <img src='resources/img/qotd-icon.svg' alt=''>
+                    </div>
+                    <div class='card-body'>
+                        <h4>Query of the Day</h4>
+                        <p>A new SQL puzzle every day about a late-night café and bookshop. Monday's easy, Saturday's mean and Sunday's a mystery.</p>
+                        <a class='game-button game-card-play' href='query.html'>Play</a>
+                    </div>
+                </article>
+
+                <article class='card game-card ship-it-card'>
+                    <div class='game-card-art'>
+                        <img src='resources/img/ship-it-icon.svg' alt=''>
+                    </div>
+                    <div class='card-body'>
+                        <h4>Ship It?</h4>
+                        <p>Five made-up A/B test results a day. Ship B, keep A, keep it running or call it broken. Some of the tests are traps.</p>
+                        <a class='game-button game-card-play' href='ship-it.html'>Play</a>
+                    </div>
+                </article>
+
+                <article class='card game-card dial-it-in-card'>
+                    <div class='game-card-art'>
+                        <img src='resources/img/dial-it-in-icon.svg' alt=''>
+                    </div>
+                    <div class='card-body'>
+                        <h4>Dial It In</h4>
+                        <p>A new bag of beans every day with one perfect shot hiding in it. Adjust the grind, dose and water and taste your way there in six shots.</p>
+                        <a class='game-button game-card-play' href='dial-it-in.html'>Play</a>
+                    </div>
+                </article>
+            </div>
+        </section>
     </main>
 
     <!-- jQuery -->

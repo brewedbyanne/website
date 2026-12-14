@@ -1,0 +1,940 @@
+/*
+ * Ship It? (ship-it.html, resources/js/ship-it.js).
+ *
+ * The --si-* settings, set per theme at the bottom: the theme's accent, muted ink and lines,
+ * the colors for A and B in the tables and chart, and good, bad and warn for the badges.
+ * Badges and calls always carry words too, so color is never the only clue.
+ */
+
+.si-page {
+    --si-accent: #2a78d6;
+    --si-accent-ink: #fff;
+    --si-muted: #6c757d;
+    --si-line: rgba(0, 0, 0, .15);
+    --si-chip: rgba(0, 0, 0, .05);
+    --si-panel: rgba(0, 0, 0, .025);
+    --si-a: #8a8f98;
+    --si-b: #2a78d6;
+    --si-good: #2e8b57;
+    --si-bad: #c0392b;
+    --si-warn: #c98a00;
+    --si-radius: 8px;
+    --si-mono: 'Courier Prime', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* hidden wins over the flex and grid layouts below */
+.si-page [hidden] {
+    display: none !important;
+}
+
+.si-muted {
+    color: var(--si-muted);
+}
+
+/* ---------- Round header ---------- */
+
+.si-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    align-items: center;
+    margin: 0 0 .75rem;
+    color: var(--si-muted);
+    font-size: .9em;
+}
+
+.si-meta span:first-child {
+    font-weight: 700;
+}
+
+.si-dots {
+    display: inline-flex;
+    gap: .35rem;
+    margin-left: auto;
+}
+
+.si-dot {
+    width: .8rem;
+    height: .8rem;
+    border: 2px solid var(--si-line);
+    border-radius: 50%;
+}
+
+.si-dot.is-now {
+    border-color: var(--si-accent);
+}
+
+.si-dot.is-right {
+    border-color: var(--si-good);
+    background-color: var(--si-good);
+}
+
+.si-dot.is-wrong {
+    border-color: var(--si-bad);
+    background-color: var(--si-bad);
+}
+
+/* ---------- The card ---------- */
+
+.si-card {
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--si-line);
+    border-radius: var(--si-radius);
+    background-color: var(--si-panel);
+}
+
+.si-kicker {
+    margin: 0;
+    color: var(--si-muted);
+    font-size: .8em;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.si-title {
+    margin: .2rem 0 .3rem;
+}
+
+.si-change {
+    margin: 0 0 .75rem;
+    font-size: 1.05em;
+}
+
+.si-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.75rem;
+    margin: 0 0 1rem;
+}
+
+.si-facts div {
+    min-width: 0;
+}
+
+.si-facts dt {
+    color: var(--si-muted);
+    font-size: .75em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.si-facts dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* The headline numbers: the table beside the lift */
+.si-result {
+    display: grid;
+    gap: .75rem 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 760px) {
+    .si-result {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .si-split {
+        grid-column: 1 / -1;
+    }
+}
+
+.si-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.si-table th,
+.si-table td {
+    padding: .35rem .5rem;
+    border-bottom: 1px solid var(--si-line);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.si-table th[scope="row"],
+.si-table thead th:first-child {
+    text-align: left;
+}
+
+.si-table thead th {
+    color: var(--si-muted);
+    font-size: .8em;
+    font-weight: 700;
+}
+
+.si-small {
+    font-size: .9em;
+}
+
+.si-key {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    margin-right: .4rem;
+    border-radius: 2px;
+    vertical-align: -.05em;
+}
+
+.si-key.is-a {
+    background-color: var(--si-a);
+}
+
+.si-key.is-b {
+    background-color: var(--si-b);
+}
+
+.si-lift p {
+    margin: 0;
+}
+
+.si-lift-label {
+    color: var(--si-muted);
+    font-size: .8em;
+    font-weight: 700;
+}
+
+.si-lift-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.si-lift-range {
+    margin-bottom: .35rem !important;
+    color: var(--si-muted);
+    font-size: .9em;
+}
+
+.si-badge {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: .8em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.si-badge.is-better {
+    color: var(--si-good);
+}
+
+.si-badge.is-worse {
+    color: var(--si-bad);
+}
+
+.si-badge.is-unclear {
+    color: var(--si-muted);
+}
+
+.si-range {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin-top: .4rem;
+}
+
+.si-range-axis,
+.si-range-zero {
+    stroke: var(--si-muted);
+    stroke-width: 1.5;
+}
+
+.si-range-zero {
+    stroke-dasharray: 3 3;
+}
+
+.si-range-bar {
+    fill: var(--si-muted);
+    opacity: .45;
+}
+
+.si-range.is-better .si-range-bar {
+    fill: var(--si-good);
+}
+
+.si-range.is-worse .si-range-bar {
+    fill: var(--si-bad);
+}
+
+.si-range-dot {
+    fill: var(--si-b);
+}
+
+.si-range-text {
+    fill: var(--si-muted);
+    font-size: 9px;
+}
+
+.si-split {
+    margin: 0;
+    color: var(--si-muted);
+    font-size: .9em;
+}
+
+/* ---------- The chart ---------- */
+
+.si-chart {
+    margin: 1.1rem 0 0;
+}
+
+.si-chart figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    justify-content: space-between;
+    margin-bottom: .25rem;
+    color: var(--si-muted);
+    font-size: .8em;
+    font-weight: 700;
+}
+
+.si-legend {
+    display: inline-flex;
+    gap: .35rem;
+    align-items: center;
+}
+
+.si-legend .si-key:not(:first-child) {
+    margin-left: .6rem;
+}
+
+.si-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.si-grid {
+    stroke: var(--si-line);
+    stroke-width: 1;
+}
+
+.si-axis {
+    fill: var(--si-muted);
+    font-size: 11px;
+}
+
+.si-line {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.si-line.is-a {
+    stroke: var(--si-a);
+}
+
+.si-line.is-b {
+    stroke: var(--si-b);
+}
+
+.si-line.is-later {
+    stroke-dasharray: 5 5;
+    opacity: .7;
+}
+
+.si-point.is-a {
+    fill: var(--si-a);
+}
+
+.si-point.is-b {
+    fill: var(--si-b);
+}
+
+.si-future {
+    fill: var(--si-chip);
+}
+
+.si-future-text {
+    fill: var(--si-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.si-now {
+    stroke: var(--si-muted);
+    stroke-dasharray: 2 4;
+}
+
+.si-final {
+    margin: .4rem 0 0;
+    font-weight: 600;
+}
+
+/* ---------- Extra panels ---------- */
+
+.si-block {
+    margin-top: 1.1rem;
+}
+
+.si-block-title,
+.si-extras summary {
+    margin: 0 0 .25rem;
+    color: var(--si-muted);
+    font-size: .8em;
+    font-weight: 700;
+}
+
+.si-extras summary {
+    cursor: pointer;
+}
+
+.si-extras .si-table {
+    margin-top: .35rem;
+}
+
+.si-quote {
+    margin: 1.2rem 0 0;
+    padding: .65rem .9rem;
+    border-left: 3px solid var(--si-accent);
+    border-radius: 0 var(--si-radius) var(--si-radius) 0;
+    background-color: var(--si-chip);
+}
+
+.si-quote p {
+    margin: 0;
+    font-size: 1.05em;
+}
+
+.si-quote footer {
+    margin-top: .3rem;
+    color: var(--si-muted);
+    font-size: .85em;
+}
+
+.si-quote footer::before {
+    content: "— ";
+}
+
+/* ---------- The four calls ---------- */
+
+.si-calls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+    margin: 1rem 0 0;
+}
+
+@media (min-width: 760px) {
+    .si-calls {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* The video game theme draws its own chunky button (.game-button) */
+:where(:root:not([data-theme="video-game"])) :is(.si-call, .si-button) {
+    padding: .55rem 1rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:where(:root:not([data-theme="video-game"])) .si-primary {
+    border-color: var(--si-accent);
+    background-color: var(--si-accent);
+    color: var(--si-accent-ink);
+}
+
+:where(:root:not([data-theme="video-game"])) .si-call:not(:disabled):hover {
+    border-color: var(--si-accent);
+    color: var(--si-accent);
+}
+
+.si-call:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.si-call.is-answer,
+.si-call.is-picked {
+    opacity: 1;
+}
+
+:where(:root:not([data-theme="video-game"])) .si-call.is-answer {
+    border-color: var(--si-good);
+    background-color: var(--si-good);
+    color: var(--si-accent-ink);
+}
+
+:where(:root:not([data-theme="video-game"])) .si-call.is-picked:not(.is-answer) {
+    border-color: var(--si-bad);
+    color: var(--si-bad);
+    text-decoration: line-through;
+}
+
+.si-call.is-answer::after {
+    content: " ✓";
+}
+
+/* ---------- The reveal ---------- */
+
+.si-reveal {
+    margin-top: 1rem;
+    padding: .85rem 1rem;
+    border-left: 4px solid var(--si-accent);
+    border-radius: 0 var(--si-radius) var(--si-radius) 0;
+    background-color: var(--si-chip);
+}
+
+.si-reveal p {
+    margin: 0 0 .5rem;
+}
+
+.si-verdict {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+
+.si-verdict.is-right {
+    color: var(--si-good);
+}
+
+.si-verdict.is-wrong {
+    color: var(--si-bad);
+}
+
+.si-trap {
+    color: var(--si-muted);
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.si-truth {
+    color: var(--si-muted);
+    font-style: italic;
+}
+
+.si-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    align-items: center;
+    margin: .75rem 0 0 !important;
+}
+
+.si-link-button {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- The end of a round ---------- */
+
+.si-done {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--si-line);
+    border-radius: var(--si-radius);
+    background-color: var(--si-panel);
+}
+
+.si-score {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.si-marks {
+    margin: 0 0 .5rem;
+    font-size: 1.3rem;
+    letter-spacing: .1em;
+}
+
+.si-copied {
+    color: var(--si-good);
+    font-weight: 700;
+}
+
+/* ---------- The rules ---------- */
+
+.si-rule-list {
+    margin: 0 0 .75rem;
+    padding-left: 1.4rem;
+}
+
+.si-rule-list li {
+    margin-bottom: .5rem;
+}
+
+/* ---------- Stats and traps ---------- */
+
+.si-side {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 900px) {
+    .si-side {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.si-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.si-tile p {
+    margin: 0;
+}
+
+.si-tile-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.si-tile-label {
+    color: var(--si-muted);
+    font-size: .8em;
+}
+
+.si-traps {
+    display: grid;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.si-trap-item {
+    padding: .35rem .6rem;
+    border-radius: 6px;
+    background-color: var(--si-chip);
+    color: var(--si-muted);
+}
+
+.si-trap-item.is-met {
+    color: inherit;
+}
+
+.si-trap-note {
+    display: block;
+    color: var(--si-muted);
+    font-size: .85em;
+}
+
+@media (max-width: 560px) {
+    .si-card {
+        padding: .85rem .75rem;
+    }
+
+    .si-table th,
+    .si-table td {
+        padding: .3rem .3rem;
+    }
+
+    /* Tables scroll sideways instead of widening the page (a last resort: the layouts below
+       make them fit at phone width) */
+    .si-block,
+    .si-result > .si-table {
+        overflow-x: auto;
+    }
+
+    /* Ranges go under their number */
+    .si-table td .si-muted {
+        display: block;
+    }
+
+    /* Guardrails and weeks take two lines each:
+         guardrails: the name and its badge, then A, B and the change
+         weeks:      the week and B vs A, then the split, A and B */
+    :is(.si-guards, .si-weeks),
+    :is(.si-guards, .si-weeks) tbody {
+        display: block;
+    }
+
+    :is(.si-guards, .si-weeks) thead {
+        display: none;
+    }
+
+    :is(.si-guards, .si-weeks) tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .15rem .75rem;
+        align-items: baseline;
+        padding: .4rem 0;
+        border-bottom: 1px solid var(--si-line);
+    }
+
+    :is(.si-guards, .si-weeks) :is(th, td) {
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+
+    /* First line: the name, and the badge or B vs A pushed right */
+    :is(.si-guards, .si-weeks) th[scope="row"] {
+        flex: 1 1 0;
+        order: 1;
+        white-space: normal;
+    }
+
+    .si-guards td:nth-child(5),
+    .si-weeks td:nth-child(5) {
+        order: 2;
+        text-align: right;
+    }
+
+    /* Then a forced new line for the rest */
+    :is(.si-guards, .si-weeks) tr::after {
+        content: "";
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    :is(.si-guards, .si-weeks) td {
+        order: 4;
+    }
+
+    .si-guards td:nth-child(4) {
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .si-weeks td:nth-child(5) {
+        margin-left: auto;
+    }
+
+    :is(.si-guards td:nth-child(2), .si-weeks td:nth-child(3))::before {
+        content: "A ";
+        color: var(--si-muted);
+    }
+
+    :is(.si-guards td:nth-child(3), .si-weeks td:nth-child(4))::before {
+        content: "B ";
+        color: var(--si-muted);
+    }
+
+    .si-weeks td:nth-child(2)::before {
+        content: "Split ";
+        color: var(--si-muted);
+    }
+
+    .si-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .si-page {
+    --si-accent: #c4852f;
+    --si-accent-ink: #1b1613;
+    --si-muted: var(--cafe-muted);
+    --si-line: rgba(239, 227, 207, .16);
+    --si-chip: var(--cafe-surface-raised);
+    --si-panel: rgba(239, 227, 207, .03);
+    --si-a: #a99a86;
+    --si-b: #e8a94f;
+    --si-good: #9cc77a;
+    --si-bad: #e58a78;
+    --si-warn: #e8b04f;
+}
+
+:where(:root[data-theme="default"]) {
+    .si-page h3 {
+        color: var(--cafe-accent);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .si-page {
+    --si-accent: #b3312a;
+    --si-muted: var(--news-muted);
+    --si-line: rgba(28, 27, 25, .35);
+    --si-chip: rgba(28, 27, 25, .06);
+    --si-panel: transparent;
+    --si-a: #8c857a;
+    --si-b: #1c1b19;
+    --si-good: #2e6b3a;
+    --si-bad: var(--news-red);
+    --si-warn: #8a6100;
+    --si-radius: 0;
+}
+
+:where(:root[data-theme="journalistic"]) {
+    :is(.si-call, .si-button) {
+        border-width: 1px;
+        border-radius: 0;
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .si-meta,
+    .si-kicker,
+    .si-facts dt,
+    .si-table,
+    .si-chart figcaption,
+    .si-block-title,
+    .si-extras summary,
+    .si-badge,
+    .si-trap,
+    .si-tile-label {
+        font-family: var(--news-sans);
+    }
+
+    .si-card,
+    .si-done {
+        border-width: 1px 0;
+        border-color: var(--news-ink);
+    }
+
+    .si-badge,
+    .si-dot,
+    .si-trap-item {
+        border-radius: 0;
+    }
+
+    /* The paper justifies its paragraphs; short lines just get gappy */
+    .si-page p {
+        text-align: left;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .si-page {
+    --si-accent: #e4205c;
+    --si-muted: #5a5a6e;
+    --si-line: rgba(29, 29, 43, .3);
+    --si-chip: rgba(29, 29, 43, .07);
+    --si-panel: transparent;
+    --si-a: #8d8da0;
+    --si-b: var(--vg-blue);
+    --si-good: #2a9d4b;
+    --si-bad: var(--vg-red);
+    --si-warn: #e09a00;
+    --si-radius: 0;
+}
+
+:where(:root[data-theme="video-game"]) {
+    .si-card,
+    .si-done {
+        border: 3px solid var(--vg-ink);
+    }
+
+    .si-lift-value,
+    .si-score,
+    .si-tile-value {
+        font-family: var(--vg-pixel-font);
+        font-size: 1.2rem;
+        font-weight: normal;
+        line-height: 1.6;
+    }
+
+    .si-badge,
+    .si-dot,
+    .si-trap-item {
+        border-radius: 0;
+    }
+
+    .si-call {
+        width: 100%;
+    }
+
+    .si-call.is-answer {
+        background-color: #2a9d4b;
+    }
+
+    .si-call.is-picked:not(.is-answer) {
+        background-color: var(--vg-red);
+        text-decoration: line-through;
+    }
+
+    .si-primary {
+        background-color: var(--vg-red);
+        color: var(--vg-white);
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .si-page {
+    --si-accent: #ff2a6d;
+    --si-accent-ink: #120a1c;
+    --si-muted: #a79fbd;
+    --si-line: rgba(45, 226, 230, .3);
+    --si-chip: rgba(45, 226, 230, .07);
+    --si-panel: rgba(18, 10, 28, .5);
+    --si-a: #a79fbd;
+    --si-b: var(--ud-cyan);
+    --si-good: var(--ud-cyan);
+    --si-bad: var(--ud-red);
+    --si-warn: var(--ud-gold);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .si-primary {
+        box-shadow: 0 0 12px rgba(255, 42, 109, .45);
+    }
+
+    .si-line.is-b {
+        filter: drop-shadow(0 0 3px rgba(45, 226, 230, .8));
+    }
+
+    .si-lift-value,
+    .si-score,
+    .si-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+}
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .si-page {
+    --si-accent: var(--term-bright);
+    --si-accent-ink: var(--term-bg);
+    --si-muted: var(--term-dim);
+    --si-line: var(--term-line);
+    --si-chip: rgba(77, 255, 143, .07);
+    --si-panel: transparent;
+    --si-a: #a970ff;
+    --si-b: var(--term-bright);
+    --si-good: var(--term-bright);
+    --si-bad: #ff6b5e;
+    --si-warn: var(--term-amber);
+    --si-radius: 0;
+}
+
+:where(:root[data-theme="terminal"]) {
+    :is(.si-call, .si-button) {
+        border-width: 1px;
+        border-radius: 0;
+    }
+
+    .si-badge,
+    .si-dot,
+    .si-trap-item {
+        border-radius: 0;
+    }
+
+    .si-lift-value,
+    .si-score,
+    .si-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+}

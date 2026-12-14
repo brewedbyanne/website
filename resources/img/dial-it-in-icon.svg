@@ -1,0 +1,22 @@
+<!-- Dial It In's picture on the games page: a grinder's dial behind an espresso cup with crema -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <rect width="120" height="120" fill="#3b2416"/>
+
+    <!-- The dial, with its ticks and pointer -->
+    <circle cx="60" cy="50" r="34" fill="#5c3a24" stroke="#e8c49a" stroke-width="3"/>
+    <g stroke="#e8c49a" stroke-width="3" stroke-linecap="round">
+        <path d="M60 20v6"/>
+        <path d="M81 29l-4 4"/>
+        <path d="M90 50h-6"/>
+        <path d="M39 29l4 4"/>
+        <path d="M30 50h6"/>
+    </g>
+    <path d="M60 50l14-15" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="60" cy="50" r="5" fill="#f2a93b"/>
+
+    <!-- The cup and saucer -->
+    <ellipse cx="60" cy="103" rx="34" ry="6" fill="#f3e6cf"/>
+    <path d="M82 76h4a8 8 0 0 1 0 16h-5" fill="none" stroke="#f3e6cf" stroke-width="5"/>
+    <path d="M36 70h48l-4 24a8 8 0 0 1-8 7H48a8 8 0 0 1-8-7z" fill="#f3e6cf"/>
+    <ellipse cx="60" cy="72" rx="22" ry="4" fill="#c98a4b"/>
+</svg>

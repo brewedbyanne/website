@@ -1,6 +1,7 @@
 # annelwhitman.com/games shows the games page (games.html), /books the books page (books.html),
 # /stats the stats page (stats.html), /build-notes the build notes (build-notes.html), /query
-# Query of the Day (query.html) and /now the now page (now.html).
+# Query of the Day (query.html), /now the now page (now.html), /ship-it Ship It? (ship-it.html)
+# and /dial-it-in Dial It In (dial-it-in.html).
 # /games/ goes to /games (and so on), since the pages' links are relative and would point
 # inside a games/ folder that isn't there.
 <IfModule mod_rewrite.c>
@@ -17,6 +18,10 @@
     RewriteRule ^query$ query.html [L]
     RewriteRule ^now/$ /now [R=301,L]
     RewriteRule ^now$ now.html [L]
+    RewriteRule ^ship-it/$ /ship-it [R=301,L]
+    RewriteRule ^ship-it$ ship-it.html [L]
+    RewriteRule ^dial-it-in/$ /dial-it-in [R=301,L]
+    RewriteRule ^dial-it-in$ dial-it-in.html [L]
 </IfModule>
 
 # The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze, Car Coder and Story Bot (*.webmanifest)

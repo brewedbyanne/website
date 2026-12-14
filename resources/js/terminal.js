@@ -17,6 +17,8 @@
         "build-notes": "build-notes.html",
         query: "query.html",
         now: "now.html",
+        "ship-it": "ship-it.html",
+        "dial-it-in": "dial-it-in.html",
     };
     var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal"];
     var history = [];
@@ -123,7 +125,8 @@
             setTheme(args[0]);
         },
         play: function () {
-            say("Grown-ups: try 'cd query' for today's SQL puzzle. Kids (and kids at heart): 'cd games'.");
+            say("Grown-ups: today's puzzles are at 'cd query' (SQL), 'cd ship-it' (A/B tests) and 'cd dial-it-in' (espresso).\n" +
+                "Kids (and kids at heart): 'cd games'.");
         },
         date: function () {
             say(new Date().toString());

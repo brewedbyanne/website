@@ -985,6 +985,20 @@ html {
     background-color: #33416a;
 }
 
+.ship-it-card .game-card-art {
+    background-color: #2c5a85;
+}
+
+.dial-it-in-card .game-card-art {
+    background-color: #7a4e30;
+}
+
+/* The page's three groups: for kids, for everyone and for grown-ups */
+.game-group-note {
+    margin-top: -.25rem;
+    opacity: .8;
+}
+
 /* The game cards: two across, or three across on a wide screen */
 @media (min-width: 768px) {
     .game-cards {

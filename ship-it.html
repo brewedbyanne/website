@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Five made-up A/B tests a day from The Night Owl café's website. Read the results and make the call: ship it, keep it, wait or call out the bug.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=4'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/ship-it.css'>
+
+    <title>Anne Whitman - Ship It?</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='si-page'>
+        <h1 class='page-title'>Ship It?</h1>
+
+        <div class='container si-intro'>
+            <p>Every day, five made-up A/B tests from the website of The Night Owl, the late-night café and
+                bookshop from <a href='query.html'>Query of the Day</a>. Read each result and make the call. The
+                team will tell you what they think. They're not always right.</p>
+        </div>
+
+        <section class='container si-game' id='si-game' aria-live='polite'>
+            <p class='si-meta'>
+                <span id='si-round'></span>
+                <span id='si-date'></span>
+                <span class='si-dots' id='si-dots' aria-label='Your calls so far'></span>
+            </p>
+
+            <div id='si-play'>
+                <article class='si-card' id='si-card'></article>
+
+                <div class='si-calls' id='si-calls' role='group' aria-label='Your call'>
+                    <button type='button' class='si-call game-button' data-call='ship'>Ship B</button>
+                    <button type='button' class='si-call game-button' data-call='keep'>Keep A</button>
+                    <button type='button' class='si-call game-button' data-call='wait'>Keep it running</button>
+                    <button type='button' class='si-call game-button' data-call='broken'>Something's broken</button>
+                </div>
+
+                <div class='si-reveal' id='si-reveal' hidden>
+                    <p class='si-verdict' id='si-verdict'></p>
+                    <p class='si-trap' id='si-trap'></p>
+                    <p id='si-explain'></p>
+                    <p class='si-truth' id='si-truth'></p>
+                    <p class='si-actions'>
+                        <button type='button' class='si-button si-primary game-button' id='si-next'>Next test</button>
+                    </p>
+                </div>
+            </div>
+
+            <div class='si-done' id='si-done' hidden>
+                <p class='si-score' id='si-score'></p>
+                <p class='si-marks' id='si-marks'></p>
+                <p id='si-done-text'></p>
+                <p class='si-actions'>
+                    <button type='button' class='si-button si-primary game-button' id='si-share'>Share my result</button>
+                    <span class='si-copied' id='si-copied' hidden>Copied!</span>
+                    <button type='button' class='si-button game-button' id='si-practice'>Practice: five more</button>
+                    <a class='si-link-button' id='si-today' href='ship-it.html' hidden>Back to today's five</a>
+                </p>
+            </div>
+        </section>
+
+        <section class='container si-rules'>
+            <h3>The rules</h3>
+            <p class='si-muted'>Go down the list. The first one that fits makes the call.</p>
+            <ol class='si-rule-list'>
+                <li><strong>Is the test set up right?</strong> The split should land within 1 point of the plan
+                    (a 50/50 test between 49/51 and 51/49), stay the same the whole time and have data for both sides
+                    every day. If not: <em>Something's broken</em>.</li>
+                <li><strong>Is it finished?</strong> Before its planned last day, it's <em>Keep it running</em>, however
+                    good or bad it looks.</li>
+                <li><strong>Did a guardrail clearly get worse?</strong> Guardrails are numbers that mustn't suffer for a
+                    win, like refunds. If one is clearly worse: <em>Keep A</em>.</li>
+                <li><strong>Did the lift last?</strong> If B's lead faded to nothing by the last week, that was just
+                    newness: <em>Keep A</em>.</li>
+                <li><strong>Is the main number's whole range above zero?</strong> Then <em>Ship B</em>, even if it's
+                    small. Otherwise, <em>Keep A</em>. Other numbers and slices don't count: track enough of them and
+                    one always “wins” by luck.</li>
+            </ol>
+            <p class='si-muted'>The range is where the real change probably is (95% sure). If it crosses zero, the
+                real change could be nothing at all.</p>
+        </section>
+
+        <section class='container si-side'>
+            <div>
+                <h3>Your stats</h3>
+                <div class='si-tiles' id='si-stats'></div>
+                <p class='si-muted'>Kept in this browser only. A streak counts days played on the day.</p>
+            </div>
+            <div>
+                <h3>Traps you've met</h3>
+                <ul class='si-traps' id='si-traps'></ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=3"></script>
+    <script src="resources/js/go.js"></script>
+    <!-- The Terminal theme's command prompt (hidden in the other themes) -->
+    <script src="resources/js/terminal.js?v=2"></script>
+
+    <!-- The made-up tests (checked by tools/ship-it-check.js), then the game -->
+    <script src="resources/js/ship-it-engine.js"></script>
+    <script src="resources/js/ship-it.js"></script>
+</body>
+
+</html>

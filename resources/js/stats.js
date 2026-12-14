@@ -20,6 +20,7 @@
         projects: "Projects (hidden)", games: "Games", books: "Books vs Pages", stats: "This page",
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
         "story-bot": "Story Bot", query: "Query of the Day", "build-notes": "Build Notes", now: "Now",
+        "ship-it": "Ship It?", "dial-it-in": "Dial It In",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
@@ -38,6 +39,8 @@
         now: "2026-12-13",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
         "story-bot": "2026-12-08",
+        // Same as EPOCH in ship-it.js and dial-it-in.js: set all four to the day they go live
+        "ship-it": "2026-12-14", "dial-it-in": "2026-12-14",
         terminal: "2026-12-03",
     };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];

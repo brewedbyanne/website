@@ -1,0 +1,785 @@
+/*
+ * Dial It In (dial-it-in.html, resources/js/dial-it-in.js).
+ *
+ * The --di-* settings, set per theme at the bottom: the theme's accent, muted ink and lines,
+ * and good, warn and bad for how far a shot is off (green on target, amber close, red far).
+ * Every shot also says it in words, so color is never the only clue.
+ */
+
+.di-page {
+    --di-accent: #8a5a2b;
+    --di-accent-ink: #fff;
+    --di-muted: #6c757d;
+    --di-line: rgba(0, 0, 0, .15);
+    --di-chip: rgba(0, 0, 0, .05);
+    --di-panel: rgba(0, 0, 0, .025);
+    --di-good: #2e8b57;
+    --di-warn: #c98a00;
+    --di-bad: #c0392b;
+    --di-cup: currentColor;
+    --di-crema: #d9a35c;
+    --di-radius: 8px;
+}
+
+/* hidden wins over the flex and grid layouts below */
+.di-page [hidden] {
+    display: none !important;
+}
+
+.di-muted {
+    color: var(--di-muted);
+}
+
+/* ---------- Bag header ---------- */
+
+.di-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    align-items: center;
+    margin: 0 0 .75rem;
+    color: var(--di-muted);
+    font-size: .9em;
+}
+
+.di-meta span:first-child {
+    font-weight: 700;
+}
+
+.di-cups {
+    display: inline-flex;
+    gap: .35rem;
+    margin-left: auto;
+}
+
+.di-cup-dot {
+    width: .8rem;
+    height: .8rem;
+    border: 2px solid var(--di-accent);
+    border-radius: 50%;
+    background-color: var(--di-accent);
+}
+
+.di-cup-dot.is-used {
+    border-color: var(--di-line);
+    background-color: transparent;
+}
+
+.di-cup-dot.is-perfect {
+    border-color: var(--di-good);
+    background-color: var(--di-good);
+}
+
+/* ---------- The bag and the machine ---------- */
+
+.di-top {
+    display: grid;
+    gap: 1rem 1.5rem;
+    align-items: start;
+}
+
+@media (min-width: 860px) {
+    .di-top {
+        grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    }
+}
+
+.di-bag {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--di-line);
+    border-radius: var(--di-radius);
+    background-color: var(--di-panel);
+}
+
+.di-bag p {
+    margin: 0 0 .4rem;
+}
+
+.di-bag-maker {
+    color: var(--di-muted);
+    font-size: .75em;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.di-bag-name {
+    margin: .1rem 0 .2rem;
+}
+
+.di-bag-origin {
+    font-weight: 600;
+}
+
+.di-bag-roast {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    color: var(--di-muted);
+    font-size: .9em;
+}
+
+.di-roast-dots {
+    display: inline-flex;
+    gap: .2rem;
+}
+
+.di-roast-dots span {
+    width: .6rem;
+    height: .6rem;
+    border: 1.5px solid var(--di-muted);
+    border-radius: 50%;
+}
+
+.di-roast-dots span.is-on {
+    background-color: var(--di-muted);
+}
+
+.di-bag-notes {
+    font-style: italic;
+}
+
+.di-bag-tip {
+    margin-bottom: 0 !important;
+    color: var(--di-muted);
+    font-size: .9em;
+}
+
+.di-machine {
+    min-width: 0;
+}
+
+.di-dials {
+    display: grid;
+    gap: .75rem;
+}
+
+@media (min-width: 620px) {
+    .di-dials {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.di-dial {
+    padding: .7rem .8rem .55rem;
+    border: 1px solid var(--di-line);
+    border-radius: var(--di-radius);
+    background-color: var(--di-panel);
+    text-align: center;
+}
+
+.di-dial-name {
+    display: block;
+    color: var(--di-muted);
+    font-size: .8em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.di-dial-value {
+    margin: .1rem 0 .35rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.di-dial-row {
+    display: flex;
+    gap: .4rem;
+    align-items: center;
+}
+
+.di-range {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--di-accent);
+}
+
+.di-step {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 2px solid var(--di-line);
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.di-step:not(:disabled):hover {
+    border-color: var(--di-accent);
+    color: var(--di-accent);
+}
+
+.di-step:disabled,
+.di-range:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.di-dial-ends {
+    display: flex;
+    justify-content: space-between;
+    margin: .25rem 0 0;
+    color: var(--di-muted);
+    font-size: .75em;
+}
+
+/* ---------- Pulling a shot ---------- */
+
+.di-pull-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+/* The video game theme draws its own chunky button (.game-button) */
+:where(:root:not([data-theme="video-game"])) .di-button {
+    padding: .55rem 1.1rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:where(:root:not([data-theme="video-game"])) .di-primary {
+    border-color: var(--di-accent);
+    background-color: var(--di-accent);
+    color: var(--di-accent-ink);
+}
+
+.di-button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.di-shot {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+}
+
+.di-cup {
+    width: 4.5rem;
+    height: auto;
+}
+
+.di-cup-line {
+    fill: none;
+    stroke: var(--di-cup);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.di-coffee {
+    fill: #6e3f1c;
+}
+
+.di-crema {
+    fill: var(--di-crema);
+}
+
+.di-timer {
+    margin: 0;
+    min-width: 3.5ch;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.di-tasting {
+    margin: .85rem 0 0;
+    padding: .65rem .9rem;
+    border-left: 4px solid var(--di-accent);
+    border-radius: 0 var(--di-radius) var(--di-radius) 0;
+    background-color: var(--di-chip);
+    font-size: 1.05em;
+}
+
+.di-tasting.is-perfect {
+    border-left-color: var(--di-good);
+    font-weight: 700;
+}
+
+/* ---------- The shot log ---------- */
+
+.di-log-wrap {
+    overflow-x: auto;
+}
+
+.di-log {
+    width: 100%;
+    margin-top: 1.1rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.di-log th,
+.di-log td {
+    padding: .35rem .5rem;
+    border-bottom: 1px solid var(--di-line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.di-log thead th {
+    color: var(--di-muted);
+    font-size: .8em;
+    font-weight: 700;
+}
+
+/* How far off each result is: a colored mark before the words */
+.di-log td[class*="is-level-"]::before {
+    content: "";
+    display: inline-block;
+    width: .6rem;
+    height: .6rem;
+    margin-right: .4rem;
+    border-radius: 2px;
+    vertical-align: .05em;
+}
+
+.di-log td.is-level-0::before {
+    background-color: var(--di-good);
+}
+
+.di-log td.is-level-1::before {
+    background-color: var(--di-warn);
+}
+
+.di-log td.is-level-2::before {
+    background-color: var(--di-bad);
+}
+
+.di-log tr.is-perfect {
+    background-color: var(--di-chip);
+    font-weight: 700;
+}
+
+/* ---------- The end of a bag ---------- */
+
+.di-done {
+    margin-top: 1.1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--di-line);
+    border-radius: var(--di-radius);
+    background-color: var(--di-panel);
+}
+
+.di-done p {
+    margin: 0 0 .5rem;
+}
+
+.di-done-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.di-done.is-won .di-done-title {
+    color: var(--di-good);
+}
+
+.di-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    align-items: center;
+    margin: .75rem 0 0 !important;
+}
+
+.di-copied {
+    color: var(--di-good);
+    font-weight: 700;
+}
+
+.di-link-button {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- Barista's notes ---------- */
+
+.di-note-list {
+    margin: 0 0 .75rem;
+    padding-left: 1.2rem;
+}
+
+.di-note-list li {
+    margin-bottom: .5rem;
+}
+
+/* ---------- Stats ---------- */
+
+.di-side {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 900px) {
+    .di-side {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.di-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.di-tile p {
+    margin: 0;
+}
+
+.di-tile-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.di-tile-label {
+    color: var(--di-muted);
+    font-size: .8em;
+}
+
+.di-bars {
+    display: grid;
+    gap: .3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.di-bar {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 2.5rem;
+    gap: .5rem;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.di-bar-label {
+    color: var(--di-muted);
+    font-weight: 700;
+    text-align: center;
+}
+
+.di-bar-track {
+    display: block;
+    height: 1.1rem;
+}
+
+.di-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--di-muted);
+    opacity: .5;
+}
+
+.di-bar.is-mine .di-bar-fill {
+    background-color: var(--di-accent);
+    opacity: 1;
+}
+
+.di-bar-count {
+    color: var(--di-muted);
+}
+
+@media (max-width: 619px) {
+    /* Each dial on one short row: name and value on the left, the slider on the right */
+    .di-dials {
+        gap: .5rem;
+    }
+
+    .di-dial {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: 0 .6rem;
+        align-items: center;
+        padding: .5rem .6rem .4rem;
+        text-align: left;
+    }
+
+    .di-dial-name {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .di-dial-value {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .di-dial-row {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+
+    .di-dial-ends {
+        grid-column: 2;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .di-bag,
+    .di-done {
+        padding: .85rem .75rem;
+    }
+
+    .di-bag-tip {
+        font-size: .85em;
+    }
+
+    /* Seven columns don't fit, so each shot takes two lines: the settings, then what came out */
+    .di-log,
+    .di-log tbody {
+        display: block;
+    }
+
+    .di-log thead {
+        display: none;
+    }
+
+    .di-log tr {
+        display: grid;
+        grid-template-columns: 1.25rem 4.25rem repeat(2, minmax(0, 1fr));
+        gap: .15rem .5rem;
+        padding: .45rem .25rem;
+        border-bottom: 1px solid var(--di-line);
+    }
+
+    .di-log th,
+    .di-log td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .di-log th[scope="row"] {
+        grid-row: 1 / 3;
+        font-weight: 700;
+    }
+
+    .di-log td:nth-child(2)::before {
+        content: "Grind ";
+        color: var(--di-muted);
+    }
+
+    .di-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .di-page {
+    --di-accent: #c4852f;
+    --di-accent-ink: #1b1613;
+    --di-muted: var(--cafe-muted);
+    --di-line: rgba(239, 227, 207, .16);
+    --di-chip: var(--cafe-surface-raised);
+    --di-panel: rgba(239, 227, 207, .03);
+    --di-good: #9cc77a;
+    --di-warn: #e8b04f;
+    --di-bad: #e58a78;
+    --di-cup: #efe3cf;
+}
+
+:where(:root[data-theme="default"]) {
+    .di-page h3 {
+        color: var(--cafe-accent);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .di-page {
+    --di-accent: #b3312a;
+    --di-muted: var(--news-muted);
+    --di-line: rgba(28, 27, 25, .35);
+    --di-chip: rgba(28, 27, 25, .06);
+    --di-panel: transparent;
+    --di-good: #2e6b3a;
+    --di-warn: #8a6100;
+    --di-bad: var(--news-red);
+    --di-cup: var(--news-ink);
+    --di-radius: 0;
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .di-button {
+        border-width: 1px;
+        border-radius: 0;
+        font-family: var(--news-sans);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .di-meta,
+    .di-bag-maker,
+    .di-dial-name,
+    .di-dial-ends,
+    .di-log,
+    .di-tile-label,
+    .di-bars {
+        font-family: var(--news-sans);
+    }
+
+    .di-bag,
+    .di-dial,
+    .di-done {
+        border-width: 1px 0;
+        border-color: var(--news-ink);
+    }
+
+    .di-step,
+    .di-cup-dot,
+    .di-bar-fill {
+        border-radius: 0;
+    }
+
+    /* The paper justifies its paragraphs; short lines just get gappy */
+    .di-page p {
+        text-align: left;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .di-page {
+    --di-accent: #e4205c;
+    --di-muted: #5a5a6e;
+    --di-line: rgba(29, 29, 43, .3);
+    --di-chip: rgba(29, 29, 43, .07);
+    --di-panel: transparent;
+    --di-good: #2a9d4b;
+    --di-warn: #e09a00;
+    --di-bad: var(--vg-red);
+    --di-cup: var(--vg-ink);
+    --di-radius: 0;
+}
+
+:where(:root[data-theme="video-game"]) {
+    .di-bag,
+    .di-dial,
+    .di-done {
+        border: 3px solid var(--vg-ink);
+    }
+
+    .di-dial-value,
+    .di-timer,
+    .di-done-title,
+    .di-tile-value {
+        font-family: var(--vg-pixel-font);
+        font-size: 1.1rem;
+        font-weight: normal;
+        line-height: 1.6;
+    }
+
+    .di-step {
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+    }
+
+    .di-cup-dot,
+    .di-bar-fill {
+        border-radius: 0;
+    }
+
+    .di-primary {
+        background-color: var(--vg-red);
+        color: var(--vg-white);
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .di-page {
+    --di-accent: #ff2a6d;
+    --di-accent-ink: #120a1c;
+    --di-muted: #a79fbd;
+    --di-line: rgba(45, 226, 230, .3);
+    --di-chip: rgba(45, 226, 230, .07);
+    --di-panel: rgba(18, 10, 28, .5);
+    --di-good: var(--ud-cyan);
+    --di-warn: var(--ud-gold);
+    --di-bad: var(--ud-red);
+    --di-cup: var(--ud-cyan);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .di-primary {
+        box-shadow: 0 0 12px rgba(255, 42, 109, .45);
+    }
+
+    .di-cup-line {
+        filter: drop-shadow(0 0 3px rgba(45, 226, 230, .8));
+    }
+
+    .di-dial-value,
+    .di-timer,
+    .di-done-title,
+    .di-tile-value {
+        color: var(--ud-gold);
+        font-family: 'Fraunces', serif;
+    }
+}
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .di-page {
+    --di-accent: var(--term-bright);
+    --di-accent-ink: var(--term-bg);
+    --di-muted: var(--term-dim);
+    --di-line: var(--term-line);
+    --di-chip: rgba(77, 255, 143, .07);
+    --di-panel: transparent;
+    --di-good: var(--term-bright);
+    --di-warn: var(--term-amber);
+    --di-bad: #ff6b5e;
+    --di-cup: var(--term-bright);
+    --di-crema: var(--term-amber);
+    --di-radius: 0;
+}
+
+:where(:root[data-theme="terminal"]) {
+    .di-button,
+    .di-step {
+        border-width: 1px;
+        border-radius: 0;
+    }
+
+    .di-cup-dot,
+    .di-bar-fill {
+        border-radius: 0;
+    }
+
+    .di-dial-value,
+    .di-timer,
+    .di-done-title,
+    .di-tile-value {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+}

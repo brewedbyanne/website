@@ -1,0 +1,23 @@
+<!-- Ship It?'s picture on the games page: two versions of a page, A and B, and a question mark over B -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <rect width="120" height="120" fill="#16324f"/>
+
+    <!-- Page A -->
+    <rect x="14" y="34" width="42" height="62" rx="6" fill="#e9eef5"/>
+    <rect x="14" y="34" width="42" height="9" rx="4" fill="#9aa6b5"/>
+    <text x="35" y="68" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22"
+        font-weight="700" fill="#16324f">A</text>
+    <rect x="22" y="78" width="26" height="9" rx="4.5" fill="#9aa6b5"/>
+
+    <!-- Page B, the new one -->
+    <rect x="64" y="34" width="42" height="62" rx="6" fill="#e9eef5"/>
+    <rect x="64" y="34" width="42" height="9" rx="4" fill="#f2a93b"/>
+    <text x="85" y="68" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22"
+        font-weight="700" fill="#16324f">B</text>
+    <rect x="72" y="78" width="26" height="9" rx="4.5" fill="#f2a93b"/>
+
+    <!-- The question -->
+    <circle cx="96" cy="24" r="14" fill="#f2a93b"/>
+    <text x="96" y="31" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20"
+        font-weight="700" fill="#16324f">?</text>
+</svg>

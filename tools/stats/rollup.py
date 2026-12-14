@@ -63,6 +63,8 @@ PAGES = {
     "/word-mine.html": "word-mine", "/car-coder.html": "car-coder", "/story-bot.html": "story-bot",
     "/query": "query", "/query.html": "query",
     "/now": "now", "/now.html": "now",
+    "/ship-it": "ship-it", "/ship-it.html": "ship-it",
+    "/dial-it-in": "dial-it-in", "/dial-it-in.html": "dial-it-in",
 }
 THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal"}
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
