@@ -12,6 +12,7 @@ deployment:
     - /bin/cp education.html $DEPLOYPATH
     - /bin/cp experience.html $DEPLOYPATH
     - /bin/cp games.html $DEPLOYPATH
+    - /bin/cp guestbook.html $DEPLOYPATH
     - /bin/cp index.html $DEPLOYPATH
     - /bin/cp make-way.html $DEPLOYPATH
     - /bin/cp make-way.webmanifest $DEPLOYPATH
@@ -29,5 +30,10 @@ deployment:
     - /bin/cp word-mine.html $DEPLOYPATH
     - /bin/cp word-mine.webmanifest $DEPLOYPATH
     - /bin/cp -R resources $DEPLOYPATH
+    # The guestbook's endpoint, and its approval page. The password on guestbook-admin/ is an
+    # .htaccess that cPanel's Directory Privacy keeps on the server; the repo has none there, so
+    # this copy never overwrites it. The entries themselves live in ~/guestbook, outside public_html.
+    - /bin/cp -R api $DEPLOYPATH
+    - /bin/cp -R guestbook-admin $DEPLOYPATH
     # The "Recently shipped" list on /now: the latest commits, so each publish updates it
     - /opt/alt/python311/bin/python3.11 /home/aniel928/repositories/website/tools/now/shipped.py $DEPLOYPATH/resources/data/shipped.json

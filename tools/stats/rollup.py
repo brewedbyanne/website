@@ -65,6 +65,7 @@ PAGES = {
     "/now": "now", "/now.html": "now",
     "/ship-it": "ship-it", "/ship-it.html": "ship-it",
     "/dial-it-in": "dial-it-in", "/dial-it-in.html": "dial-it-in",
+    "/guestbook": "guestbook", "/guestbook.html": "guestbook",
 }
 THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal"}
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
@@ -107,6 +108,9 @@ PROBES = [
     ("Admin panels", re.compile(r"admin|phpmyadmin|cpanel|login|manager|console", re.I)),
     ("Other PHP scripts", re.compile(r"\.php", re.I)),
 ]
+# The site's own scripts: a refused guestbook signature, or the password prompt on the
+# guestbook's approval page, is a person using the site, not a bot hunting for something
+OWN_SCRIPTS = ("/api/", "/guestbook-admin")
 
 LINE = re.compile(r'^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"')
 
@@ -232,7 +236,7 @@ def total_day(records, ignored):
             elif event != "ignore":
                 dropped += 1
 
-        elif status >= 400 and not page:
+        elif status >= 400 and not page and not path.startswith(OWN_SCRIPTS):
             for name, rx in PROBES:
                 if rx.search(path):
                     probes[name] += 1
@@ -344,6 +348,10 @@ def summarize(days, now):
         human += sum(day["views"].values())
     now_totals = totals(window)
 
+    # Every visit since the logs begin, for the guestbook's "You are visitor #N" counter
+    all_time = {"visits": sum(day["visits"] for day in days.values()),
+                "views": sum(sum(day["views"].values()) for day in days.values())}
+
     # When people visit: page views by weekday (Monday first) and hour, over 90 days
     heat = [[0] * 24 for _ in range(7)]
     for d in span(max(first, today - timedelta(89)), today):
@@ -382,6 +390,7 @@ def summarize(days, now):
         "today": today.isoformat(),
         "daily": daily,
         "last30": now_totals,
+        "allTime": all_time,
         "prev30": totals(before) if first <= before[0] else None,
         "pages": ranked(pages),
         "refs": ranked(refs),

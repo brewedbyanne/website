@@ -1,0 +1,571 @@
+/*
+ * The guestbook page (guestbook.html, drawn by resources/js/guestbook.js). The signing form sits
+ * beside the signatures on wide screens and above them on phones. The --gb-* settings give each
+ * theme its own fields, button and counter; each theme's block is at the bottom.
+ */
+
+.gb-page {
+    --gb-muted: #6c757d;
+    --gb-accent: inherit;
+    --gb-line: rgba(0, 0, 0, .12);
+    --gb-field-bg: #fff;
+    --gb-field-border: rgba(0, 0, 0, .3);
+    --gb-field-text: inherit;
+    --gb-focus: #2a78d6;
+    --gb-radius: 8px;
+    --gb-button-bg: #2a78d6;
+    --gb-button-text: #fff;
+    --gb-error: #b3261e;
+    --gb-digit-bg: #111;
+    --gb-digit-text: #7cfc00;
+}
+
+/* hidden wins over the grid and flex layouts below */
+.gb-page [hidden] {
+    display: none !important;
+}
+
+/* The Terminal theme types "guestbook --sign" at its prompt instead */
+.gb-title-term {
+    display: none;
+}
+
+/* ---------- Layout ---------- */
+
+.gb-layout {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 3rem;
+}
+
+@media (min-width: 860px) {
+    .gb-layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+}
+
+/* The form stays in view while you read down the signatures, on screens tall enough to show
+   all of it (a sticky card taller than the window would hide its own Sign button) */
+@media (min-width: 860px) and (min-height: 860px) {
+    .gb-sign-card {
+        position: sticky;
+        top: 88px;
+    }
+}
+
+/* The grid spaces the cards, so each theme's own spacing around a .container steps aside */
+.gb-layout > .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.gb-layout h3 {
+    margin-top: 0;
+}
+
+.gb-layout .container > :last-child {
+    margin-bottom: 0;
+}
+
+.gb-total {
+    color: var(--gb-muted);
+    font-size: .75em;
+    font-weight: normal;
+}
+
+/* ---------- The form ---------- */
+
+.gb-form {
+    display: grid;
+    gap: .35rem;
+    margin-top: 1.25rem;
+}
+
+.gb-form label {
+    margin-top: .4rem;
+    font-size: .9em;
+    font-weight: 700;
+}
+
+.gb-form input,
+.gb-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1px solid var(--gb-field-border);
+    border-radius: var(--gb-radius);
+    background: var(--gb-field-bg);
+    color: var(--gb-field-text);
+    font: inherit;
+}
+
+.gb-form textarea {
+    min-height: 7.5rem;
+    resize: vertical;
+}
+
+.gb-form input:focus-visible,
+.gb-form textarea:focus-visible,
+.gb-page button:focus-visible {
+    outline: 2px solid var(--gb-focus);
+    outline-offset: 2px;
+}
+
+.gb-count {
+    margin: 0;
+    color: var(--gb-muted);
+    font-size: .8em;
+    text-align: right;
+}
+
+/* The bots-only field: off screen, out of the tab order and hidden from screen readers */
+.gb-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.gb-sign,
+.gb-more {
+    justify-self: start;
+    padding: .65rem 1.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--gb-button-bg);
+    color: var(--gb-button-text);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gb-sign {
+    margin-top: .6rem;
+}
+
+.gb-more {
+    margin-top: 1rem;
+    border: 1px solid var(--gb-field-border);
+    background: transparent;
+    color: inherit;
+}
+
+.gb-sign:disabled,
+.gb-more:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.gb-status {
+    min-height: 1.5em;
+    margin: .2rem 0 0;
+    font-size: .9em;
+}
+
+.gb-status.is-error,
+.gb-error {
+    color: var(--gb-error);
+}
+
+.gb-rules {
+    font-size: .95em;
+}
+
+/* ---------- The visitor counter ---------- */
+
+.gb-counter {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--gb-line);
+    font-size: .9em;
+    text-align: center;
+}
+
+.gb-digits {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: .35em;
+    vertical-align: middle;
+}
+
+.gb-digits span {
+    min-width: 1.15em;
+    padding: .15em .1em;
+    border-radius: 2px;
+    background: var(--gb-digit-bg);
+    color: var(--gb-digit-text);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* ---------- The signatures ---------- */
+
+.gb-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gb-entry {
+    padding: 1rem 0;
+    border-top: 1px solid var(--gb-line);
+}
+
+.gb-entry:first-child {
+    padding-top: .25rem;
+    border-top: 0;
+}
+
+.gb-message {
+    margin: 0 0 .4rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.gb-by {
+    margin: 0;
+    color: var(--gb-muted);
+    font-size: .9em;
+}
+
+.gb-name {
+    color: var(--gb-accent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.gb-name::before {
+    content: "— ";
+    content: "— " / "";
+}
+
+/* Your own entry, shown only to you until it's approved */
+.gb-entry.is-mine {
+    margin-bottom: .5rem;
+    padding: .9rem 1rem;
+    border: 1px dashed var(--gb-field-border);
+    border-radius: var(--gb-radius);
+}
+
+.gb-entry.is-mine + .gb-entry {
+    border-top: 0;
+}
+
+.gb-waiting {
+    margin: .4rem 0 0;
+    color: var(--gb-muted);
+    font-size: .8em;
+    font-style: italic;
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .gb-page {
+    --gb-muted: var(--cafe-muted);
+    --gb-accent: var(--cafe-accent);
+    --gb-line: var(--cafe-line);
+    --gb-field-bg: var(--cafe-surface-raised);
+    --gb-field-border: rgba(239, 227, 207, .22);
+    --gb-field-text: var(--cafe-text);
+    --gb-focus: var(--cafe-accent);
+    --gb-radius: 12px;
+    --gb-button-bg: var(--cafe-accent);
+    --gb-button-text: var(--cafe-bg);
+    --gb-error: #ffa08c;
+    --gb-digit-bg: #120e0b;
+    --gb-digit-text: var(--cafe-accent-light);
+}
+
+:where(:root[data-theme="default"]) {
+    .gb-rules strong {
+        color: var(--cafe-rose);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .gb-page {
+    --gb-muted: var(--news-muted);
+    --gb-accent: var(--news-ink);
+    --gb-line: var(--news-rule);
+    --gb-field-bg: #fffdf8;
+    --gb-field-border: var(--news-ink);
+    --gb-focus: var(--news-red);
+    --gb-radius: 0;
+    --gb-button-bg: var(--news-ink);
+    --gb-button-text: var(--news-paper);
+    --gb-error: var(--news-red);
+    --gb-digit-bg: var(--news-ink);
+    --gb-digit-text: var(--news-paper);
+}
+
+:where(:root[data-theme="journalistic"]) {
+    /* Letters to the editor: the letter first, then who wrote it */
+    .gb-layout {
+        gap: 2rem 2.5rem;
+        width: min(100% - 32px, 1120px);
+    }
+
+    /* Each heading already has the theme's thick rule above it, like a news section */
+    .gb-layout > .container {
+        padding: 0;
+    }
+
+    .gb-page p {
+        text-align: left;
+    }
+
+    .gb-page .gb-count {
+        text-align: right;
+    }
+
+    .gb-page .gb-counter {
+        text-align: center;
+    }
+
+    .gb-form label,
+    .gb-sign,
+    .gb-more,
+    .gb-count,
+    .gb-counter,
+    .gb-status,
+    .gb-by time {
+        font-family: var(--news-sans);
+    }
+
+    .gb-form label {
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .gb-sign,
+    .gb-more {
+        border-radius: 0;
+        font-size: .75rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .gb-digits span {
+        border-radius: 0;
+        font-family: var(--news-serif);
+    }
+
+    .gb-message {
+        font-size: 1.05em;
+    }
+
+    .gb-name {
+        font-style: italic;
+        font-weight: 600;
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .gb-page {
+    --gb-muted: #5a5a6e;
+    --gb-accent: var(--vg-red);
+    --gb-line: var(--vg-ink);
+    --gb-field-bg: var(--vg-white);
+    --gb-field-border: var(--vg-ink);
+    --gb-focus: var(--vg-blue);
+    --gb-radius: 0;
+    --gb-button-bg: var(--vg-red);
+    --gb-button-text: var(--vg-white);
+    --gb-error: var(--vg-red-dark);
+    --gb-digit-bg: var(--vg-ink);
+    --gb-digit-text: var(--vg-yellow);
+}
+
+:where(:root[data-theme="video-game"]) {
+    /* Room for each box's pixel frame */
+    .gb-layout {
+        gap: 2.5rem;
+        width: min(100% - 48px, 1000px);
+        margin-top: 2.5rem;
+    }
+
+    .gb-form input,
+    .gb-form textarea {
+        border-width: 3px;
+    }
+
+    .gb-sign,
+    .gb-more,
+    .gb-name,
+    .gb-digits span {
+        font-family: var(--vg-pixel-font);
+        font-weight: normal;
+    }
+
+    .gb-sign,
+    .gb-more {
+        border-radius: 0;
+        font-size: .7rem;
+        line-height: 1.6;
+    }
+
+    .gb-sign {
+        box-shadow: inset 0 -4px 0 var(--vg-red-dark);
+    }
+
+    .gb-name {
+        font-size: .65rem;
+    }
+
+    .gb-digits span {
+        border-radius: 0;
+        font-size: .75rem;
+        line-height: 1.6;
+    }
+
+    .gb-entry {
+        border-top: 3px dashed var(--vg-ink);
+    }
+
+    .gb-entry.is-mine {
+        border: 3px dashed var(--vg-ink);
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .gb-page {
+    --gb-muted: #a79fbd;
+    --gb-accent: var(--ud-cyan);
+    --gb-line: rgba(45, 226, 230, .3);
+    --gb-field-bg: rgba(5, 2, 10, .6);
+    --gb-field-border: rgba(255, 42, 109, .6);
+    --gb-field-text: var(--ud-text);
+    --gb-focus: var(--ud-cyan);
+    --gb-radius: 4px;
+    --gb-button-bg: transparent;
+    --gb-button-text: var(--ud-cyan);
+    --gb-error: #ff8aa8;
+    --gb-digit-bg: #0a0410;
+    --gb-digit-text: var(--ud-red);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .gb-sign {
+        border: 1px solid var(--ud-cyan);
+        box-shadow: 0 0 12px rgba(45, 226, 230, .35);
+    }
+
+    .gb-sign:hover {
+        background: rgba(45, 226, 230, .12);
+    }
+
+    .gb-digits span {
+        text-shadow: 0 0 6px var(--ud-red);
+    }
+
+    .gb-rules strong {
+        color: var(--ud-gold);
+    }
+}
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .gb-page {
+    --gb-muted: var(--term-dim);
+    --gb-accent: var(--term-amber);
+    --gb-line: var(--term-line);
+    --gb-field-bg: #030704;
+    --gb-field-border: var(--term-line);
+    --gb-field-text: var(--term-bright);
+    --gb-focus: var(--term-bright);
+    --gb-radius: 0;
+    --gb-button-bg: transparent;
+    --gb-button-text: var(--term-bright);
+    --gb-error: #ff7b6b;
+    --gb-digit-bg: transparent;
+    --gb-digit-text: var(--term-bright);
+}
+
+:where(:root[data-theme="terminal"]) {
+    /* "Guestbook" stays for screen readers; the screen shows the command */
+    .gb-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .gb-title-term {
+        display: inline;
+    }
+
+    .gb-form label {
+        color: var(--term-amber);
+        font-weight: 400;
+        text-transform: lowercase;
+    }
+
+    .gb-form label::after {
+        content: ":";
+    }
+
+    .gb-form input,
+    .gb-form textarea {
+        caret-shape: block;
+    }
+
+    .gb-sign,
+    .gb-more {
+        border: 1px solid var(--term-bright);
+        border-radius: 0;
+    }
+
+    .gb-sign::before {
+        content: "$ ";
+        content: "$ " / "";
+    }
+
+    .gb-sign:hover,
+    .gb-more:hover {
+        background: var(--term-bright);
+        color: var(--term-bg);
+    }
+
+    .gb-digits {
+        gap: 0;
+    }
+
+    .gb-digits span {
+        min-width: 0;
+        padding: 0;
+        text-shadow: var(--term-glow);
+    }
+
+    /* Like a log: who and when first, then what they said */
+    .gb-entry {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gb-by {
+        order: -1;
+        margin-bottom: .25rem;
+    }
+
+    .gb-name::before {
+        content: "<";
+        content: "<" / "";
+    }
+
+    .gb-name::after {
+        content: ">";
+        content: ">" / "";
+    }
+}

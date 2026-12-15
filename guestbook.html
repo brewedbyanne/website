@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sign Anne Whitman's guestbook, like it's 1998. Every entry is read before it goes up.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=4'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/guestbook.css'>
+
+    <title>Anne Whitman - Guestbook</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='gb-page'>
+        <!-- The Terminal theme shows the second span instead, typed at its prompt -->
+        <h1 class='page-title'><span class='gb-title'>Guestbook</span><span class='gb-title-term'
+                aria-hidden='true'>guestbook --sign</span></h1>
+
+        <div class='gb-layout'>
+            <section class='container gb-sign-card' aria-labelledby='gb-sign-title'>
+                <h3 id='gb-sign-title'>Sign my guestbook</h3>
+                <p>Websites used to have guestbooks, so mine does too. Say hi, tell me how you found this place or
+                    which look you like best.</p>
+                <p class='gb-rules'><strong>House rules:</strong> be nice. I read every entry before it goes up.</p>
+
+                <form class='gb-form' novalidate>
+                    <label for='gb-name'>Your name</label>
+                    <input id='gb-name' name='name' maxlength='40' autocomplete='nickname' required>
+
+                    <label for='gb-message'>Your message</label>
+                    <textarea id='gb-message' name='message' maxlength='500' rows='5' required
+                        aria-describedby='gb-count'></textarea>
+                    <p class='gb-count' id='gb-count'><span>0</span> / 500</p>
+
+                    <!-- Only bots fill this in (people never see it), so anything here gets thrown away -->
+                    <div class='gb-trap' aria-hidden='true'>
+                        <label for='gb-website'>Leave this empty</label>
+                        <input id='gb-website' name='website' tabindex='-1' autocomplete='off'>
+                    </div>
+
+                    <button type='submit' class='gb-sign'>Sign the guestbook</button>
+                    <p class='gb-status' role='status' aria-live='polite'></p>
+                </form>
+
+                <p class='gb-counter' hidden>You are visitor <span class='gb-digits'></span></p>
+            </section>
+
+            <section class='container gb-book' aria-labelledby='gb-book-title'>
+                <h3 id='gb-book-title'>Signatures <span class='gb-total'></span></h3>
+                <ol class='gb-entries'></ol>
+                <p class='gb-empty' hidden>No one has signed yet. You could be first!</p>
+                <p class='gb-error' hidden>The guestbook isn't answering right now. Try again in a bit.</p>
+                <button type='button' class='gb-more' hidden>Older entries</button>
+            </section>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=3"></script>
+    <script src="resources/js/go.js"></script>
+    <!-- The Terminal theme's command prompt (hidden in the other themes) -->
+    <script src="resources/js/terminal.js?v=2"></script>
+
+    <!-- Talks to api/guestbook.php -->
+    <script src="resources/js/guestbook.js"></script>
+</body>
+
+</html>

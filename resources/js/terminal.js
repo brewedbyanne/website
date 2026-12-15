@@ -19,6 +19,7 @@
         now: "now.html",
         "ship-it": "ship-it.html",
         "dial-it-in": "dial-it-in.html",
+        guestbook: "guestbook.html",
     };
     var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal"];
     var history = [];
@@ -86,6 +87,7 @@
                 "whoami            who's this site about?",
                 "theme [name]      list the themes, or switch to one",
                 "play              something to do",
+                "guestbook --sign  sign my guestbook",
                 "date              what time is it here?",
                 "echo <words>      say something back",
                 "history           what you've typed",
@@ -123,6 +125,17 @@
             }
             say(args[0] === current ? "Already using " + args[0] + "." : "Switching to " + args[0] + "...");
             setTheme(args[0]);
+        },
+        // On the guestbook page this jumps to the form; anywhere else it goes there
+        guestbook: function () {
+            var name = document.getElementById("gb-name");
+            if (!name) {
+                go("guestbook");
+                return;
+            }
+            say("Opening the form. Be nice!");
+            name.scrollIntoView({ block: "center" });
+            name.focus();
         },
         play: function () {
             say("Grown-ups: today's puzzles are at 'cd query' (SQL), 'cd ship-it' (A/B tests) and 'cd dial-it-in' (espresso).\n" +

@@ -1,0 +1,7 @@
+# The guestbook's endpoint is guestbook.php. guestbook-lib.php only holds shared code, so the
+# web can't open it (it answers 404 on its own too). Folder listings are already off site-wide.
+<Files "guestbook-lib.php">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</Files>
