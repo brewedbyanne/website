@@ -1,0 +1,652 @@
+/* Beer: the whole page is a pint. Golden beer behind everything, bubbles rising through it,
+   a foam head across the top and the content on cream labels, like a craft beer bottle. */
+
+/*
+ * Animations can't go inside the :where(...) block below (CSS only allows them at the top
+ * level), so their names start with "beer-" to keep them from clashing with other themes.
+ * The bubbles are the only thing that moves, and they hold still for visitors who've asked
+ * their device to reduce motion.
+ */
+
+/* Bubbles rise one tile per loop, so the loop never shows a seam */
+@keyframes beer-fizz {
+    to {
+        transform: translateY(-240px);
+    }
+}
+
+@keyframes beer-fizz-slow {
+    to {
+        transform: translateY(-180px);
+    }
+}
+
+/*
+ * Everything is nested inside this one selector, so it only applies while
+ * <html data-theme="beer">. :where() adds zero specificity, so these rules
+ * compete with main.css exactly as if they weren't nested.
+ */
+:where(:root[data-theme="beer"]) {
+    --pint-gold: #f3b333;
+    --pint-gold-light: #f8cf62;
+    --pint-ink: #2b1a0e;
+    --pint-brown: #4a250c;
+    --pint-red: #a8341a;
+    --pint-red-dark: #7f2410;
+    --pint-cream: #fff8e6;
+    --pint-foam: #fffaf0;
+    --pint-muted: #75573a;
+    --pint-line: rgba(74, 37, 12, .2);
+    --pint-display: 'Alfa Slab One', 'Rockwell', serif;
+    --pint-body: 'Bitter', Georgia, serif;
+    --pint-shadow: 0 16px 34px rgba(110, 55, 10, .28);
+
+    background: #e9a22a;
+
+    /* The beer behind it is drawn by &::before below, so the page itself stays see-through */
+    body {
+        background: transparent;
+        color: var(--pint-ink);
+        font-family: var(--pint-body);
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    a {
+        color: var(--pint-red);
+        text-decoration-color: rgba(168, 52, 26, .4);
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+    }
+
+    a:hover {
+        color: var(--pint-red-dark);
+        text-decoration-color: currentColor;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--pint-red);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    hr {
+        margin: 2rem 0;
+        border-top: 2px dashed var(--pint-line);
+        opacity: 1;
+    }
+
+    /* ---------- The pint behind the page (all fixed to the screen) ---------- */
+
+    /* The beer itself: lighter at the top, deeper toward the bottom of the glass */
+    &::before {
+        content: "";
+        position: fixed;
+        z-index: -2;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 60% 40% at 18% 30%, rgba(255, 240, 190, .35), transparent 70%),
+            linear-gradient(180deg, var(--pint-gold-light) 0%, var(--pint-gold) 40%, #d98a1e 100%);
+        pointer-events: none;
+    }
+
+    /* Bubbles rising, in two layers moving at different speeds */
+    body::before,
+    main::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        left: 0;
+        right: 0;
+        top: 0;
+        pointer-events: none;
+    }
+
+    body::before {
+        bottom: -240px;
+        background-image:
+            radial-gradient(circle at 30px 60px, rgba(255, 255, 255, .8) 0 1.6px, rgba(255, 255, 255, .25) 2.2px, transparent 3px),
+            radial-gradient(circle at 150px 20px, rgba(255, 255, 255, .7) 0 1.2px, transparent 2.2px),
+            radial-gradient(circle at 200px 170px, rgba(255, 255, 255, .75) 0 2px, rgba(255, 255, 255, .2) 2.6px, transparent 3.4px),
+            radial-gradient(circle at 95px 210px, rgba(255, 255, 255, .6) 0 1px, transparent 1.8px);
+        background-size: 240px 240px;
+        animation: beer-fizz 16s linear infinite;
+    }
+
+    main::before {
+        bottom: -180px;
+        background-image:
+            radial-gradient(circle at 60px 40px, rgba(255, 255, 255, .55) 0 1px, transparent 1.8px),
+            radial-gradient(circle at 130px 120px, rgba(255, 255, 255, .5) 0 1.4px, transparent 2.2px);
+        background-size: 180px 180px;
+        animation: beer-fizz-slow 24s linear infinite;
+    }
+
+    /* The foam head across the top of the glass. The header floats on it, and the page slips
+       under it as it scrolls. */
+    &::after {
+        content: "";
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 74px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='74' viewBox='0 0 240 74'%3E%3Cpath d='M0 0H240V56Q225 66 210 58T180 59T150 55T120 62T90 56T60 60T30 55T0 59Z' fill='%23fffaf0'/%3E%3Cg fill='none' stroke='%23e2cc9f' stroke-width='1.2'%3E%3Ccircle cx='22' cy='44' r='4'/%3E%3Ccircle cx='71' cy='50' r='2.5'/%3E%3Ccircle cx='118' cy='46' r='5'/%3E%3Ccircle cx='166' cy='51' r='3'/%3E%3Ccircle cx='208' cy='45' r='3.5'/%3E%3Ccircle cx='140' cy='54' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 74px repeat-x;
+        filter: drop-shadow(0 3px 2px rgba(120, 70, 10, .25));
+        pointer-events: none;
+    }
+
+    /* ---------- Header: a brown bottle with a gold cap for Say hi ---------- */
+
+    & {
+        --nav-font: var(--pint-body);
+        --nav-size: 15px;
+        --nav-bg: rgba(74, 37, 12, .95);
+        --nav-border: 1px solid rgba(255, 244, 220, .22);
+        --nav-shadow: 0 8px 22px rgba(90, 45, 12, .35);
+        --nav-text: #fff4dc;
+        --nav-muted: rgba(255, 244, 220, .75);
+        --nav-accent: var(--pint-gold);
+        --nav-line: rgba(255, 244, 220, .15);
+        --nav-hover-bg: rgba(255, 244, 220, .1);
+        --nav-field-bg: rgba(0, 0, 0, .18);
+        --nav-field-border: 1px solid rgba(255, 244, 220, .2);
+        --nav-panel-bg: #4a250c;
+        --nav-panel-border: 1px solid rgba(255, 244, 220, .2);
+        --nav-panel-radius: 14px;
+        --nav-panel-shadow: var(--pint-shadow);
+        --nav-hi-bg: var(--pint-gold);
+        --nav-hi-text: var(--pint-ink);
+        --nav-name-font: var(--pint-display);
+        --nav-name-size: 1.2rem;
+        --nav-name-color: #fff4dc;
+    }
+
+    .site-name {
+        letter-spacing: .02em;
+    }
+
+    .nav-group[data-current] .nav-group-toggle {
+        background: rgba(243, 179, 51, .18);
+    }
+
+    .nav-panel a strong {
+        font-weight: 700;
+    }
+
+    .nav-hi {
+        font-weight: 700;
+    }
+
+    .nav-hi:hover {
+        background: var(--pint-gold-light);
+        filter: none;
+    }
+
+    /* ---------- Headings ---------- */
+
+    /* Page titles hang on a ribbon, like the banner across a beer label */
+    .page-title {
+        display: table;
+        margin: 2.75rem auto 2rem;
+        padding: .3em 1.5em .35em;
+        background: var(--pint-brown);
+        box-shadow: inset 0 0 0 4px var(--pint-brown), inset 0 0 0 5.5px rgba(255, 244, 220, .5);
+        color: #fff4dc;
+        font-family: var(--pint-display);
+        font-size: clamp(1.8rem, 5vw, 3rem);
+        font-weight: normal;
+        line-height: 1.15;
+        clip-path: polygon(0 0, 100% 0, calc(100% - .6em) 50%, 100% 100%, 0 100%, .6em 50%);
+    }
+
+    h3 {
+        margin-bottom: 1rem;
+        color: var(--pint-red);
+        font-family: var(--pint-display);
+        font-size: 1.75rem;
+        font-weight: normal;
+    }
+
+    h4 {
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    h5,
+    .project-facts dt {
+        margin: 1.5rem 0 .4rem;
+        color: var(--pint-brown);
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    /* ---------- Labels: every panel is a cream bottle label with a thin inner rule ---------- */
+
+    .container {
+        max-width: 1000px;
+        margin: 0 auto 3.5rem;
+        padding: 2.5rem 3rem;
+        border: 3px solid var(--pint-brown);
+        border-radius: 12px;
+        background-color: var(--pint-cream);
+        box-shadow: inset 0 0 0 5px var(--pint-cream), inset 0 0 0 6.5px rgba(74, 37, 12, .4), var(--pint-shadow);
+    }
+
+    /* Cards sit straight on the beer rather than inside another label */
+    .container:has(> .card-grid) {
+        max-width: 1100px;
+        padding: 0 1rem;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .card {
+        border: 3px solid var(--pint-brown);
+        border-radius: 12px;
+        background-color: var(--pint-cream);
+        box-shadow: 0 10px 24px rgba(110, 55, 10, .25);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 34px rgba(110, 55, 10, .35);
+    }
+
+    .card-body {
+        padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .card h4 {
+        margin-bottom: .25rem;
+    }
+
+    .card-body p {
+        margin-bottom: .5rem;
+        color: var(--pint-muted);
+    }
+
+    /* ---------- Home page ---------- */
+
+    .personal-info {
+        max-width: 1100px;
+        padding: 0 1rem;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .personal-info > hr,
+    .my-info > hr,
+    .emptyAfterTitle {
+        display: none;
+    }
+
+    #site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem 3rem;
+        padding: 3.5rem 0 3rem;
+    }
+
+    /* The photo in a bottle cap */
+    .profilePic {
+        width: 220px;
+        height: 220px;
+        object-fit: cover;
+        border: 6px solid var(--pint-cream);
+        border-radius: 50%;
+        box-shadow: 0 0 0 5px var(--pint-red), 0 0 0 7px var(--pint-brown), 0 18px 36px rgba(90, 45, 12, .35);
+    }
+
+    .name {
+        margin: 0;
+        color: var(--pint-ink);
+        font-family: var(--pint-display);
+        font-size: clamp(2.8rem, 7vw, 4.75rem);
+        font-weight: normal;
+        line-height: 1.05;
+        text-shadow: 3px 3px 0 rgba(255, 244, 220, .75);
+    }
+
+    .title {
+        margin-top: .75rem;
+        color: var(--pint-brown);
+        font-size: clamp(.95rem, 2vw, 1.15rem);
+        font-weight: 800;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+    }
+
+    .name b,
+    .title b {
+        font-weight: inherit;
+    }
+
+    .my-info {
+        display: grid;
+        gap: 1.75rem;
+        align-items: start;
+        margin-bottom: 4rem;
+    }
+
+    #about-me,
+    #skills,
+    #around {
+        padding: 2rem 2.25rem;
+        border: 3px solid var(--pint-brown);
+        border-radius: 12px;
+        background-color: var(--pint-cream);
+        box-shadow: inset 0 0 0 5px var(--pint-cream), inset 0 0 0 6.5px rgba(74, 37, 12, .4), var(--pint-shadow);
+    }
+
+    #skills h5:first-child {
+        margin-top: 0;
+    }
+
+    #skills p {
+        margin-bottom: .6rem;
+    }
+
+    .site-tour a,
+    .site-tour button {
+        border: 2px solid var(--pint-line);
+        border-radius: 10px;
+        background-color: #fffdf6;
+        transition: border-color .2s, transform .2s;
+    }
+
+    .site-tour a:hover,
+    .site-tour button:hover {
+        border-color: var(--pint-red);
+        transform: translateY(-2px);
+    }
+
+    .site-tour a:hover b,
+    .site-tour button:hover b {
+        text-decoration: none;
+    }
+
+    .site-tour b {
+        color: var(--pint-red);
+    }
+
+    .site-tour span {
+        color: var(--pint-muted);
+    }
+
+    .noShowLink,
+    .noShowLink:hover,
+    .noShowLink:visited {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    /* ---------- Experience: a timeline of bottle caps ---------- */
+
+    .container:has(> .job),
+    .experience-intro {
+        max-width: 880px;
+    }
+
+    .job {
+        position: relative;
+        padding-left: 2.25rem;
+    }
+
+    .job::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: .45rem;
+        width: 17px;
+        height: 17px;
+        border: 3px dotted var(--pint-brown);
+        border-radius: 50%;
+        background-color: var(--pint-red);
+    }
+
+    .job::after {
+        content: "";
+        position: absolute;
+        left: 7.5px;
+        top: 2rem;
+        bottom: -3.4rem;
+        width: 2px;
+        background-color: rgba(74, 37, 12, .22);
+    }
+
+    .job:last-of-type::after {
+        display: none;
+    }
+
+    .job + hr {
+        margin: 1.5rem 0;
+        visibility: hidden;
+    }
+
+    .job h2 {
+        margin-bottom: 1rem;
+        color: var(--pint-ink);
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .job h2 b {
+        color: var(--pint-red);
+        font-family: var(--pint-display);
+        font-size: 1.7rem;
+        font-weight: normal;
+        line-height: 1.2;
+    }
+
+    .job h2 a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .job h2 a:hover b {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+    }
+
+    .job h2 i {
+        color: var(--pint-muted);
+        font-weight: 400;
+    }
+
+    .job p {
+        text-align: left;
+    }
+
+    /* ---------- Education ---------- */
+
+    .school {
+        gap: 2.5rem;
+    }
+
+    .school h2 {
+        margin-bottom: .5rem;
+        color: var(--pint-red);
+        font-family: var(--pint-display);
+        font-size: 1.7rem;
+        font-weight: normal;
+    }
+
+    .school p {
+        margin-bottom: .4rem;
+    }
+
+    .school i {
+        color: var(--pint-muted);
+    }
+
+    .cert-mark {
+        border: 3px solid var(--pint-brown);
+        border-radius: 12px;
+        background-color: #fffdf6;
+        color: var(--pint-brown);
+    }
+
+    /* ---------- Contact: coasters with gold bottle-cap icons ---------- */
+
+    .container:has(> .contact-links) {
+        max-width: 860px;
+    }
+
+    .contact-card {
+        border: 2px solid var(--pint-line);
+        border-radius: 14px;
+        background-color: #fffdf6;
+        transition: transform .2s, border-color .2s;
+    }
+
+    .contact-card:hover,
+    .contact-card:focus-within {
+        transform: translateY(-2px);
+        border-color: var(--pint-red);
+    }
+
+    .contact-card > a {
+        color: var(--pint-ink);
+    }
+
+    .contact-card > a:hover strong {
+        color: var(--pint-red);
+    }
+
+    .contact-icon {
+        box-sizing: content-box;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: .7rem;
+        border: 2px dotted var(--pint-brown);
+        border-radius: 50%;
+        background-color: var(--pint-gold);
+        color: var(--pint-brown);
+    }
+
+    .contact-detail {
+        color: var(--pint-muted);
+    }
+
+    .contact-copy {
+        border: 2px solid var(--pint-brown);
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--pint-brown);
+        font-weight: 700;
+    }
+
+    .contact-copy:hover {
+        background-color: var(--pint-gold);
+    }
+
+    /* ---------- Games ---------- */
+
+    .game-card-play {
+        border-color: var(--pint-red);
+        color: var(--pint-red);
+        transition: background-color .2s, color .2s;
+    }
+
+    .game-card:hover .game-card-play {
+        background-color: var(--pint-red);
+        color: var(--pint-cream);
+    }
+
+    /* ---------- Project pages (currently hidden) ---------- */
+
+    .project-list {
+        border-color: var(--pint-line);
+    }
+
+    .project-list a {
+        background-color: #fffdf6;
+        color: var(--pint-ink);
+    }
+
+    .project-list a + a {
+        border-top-color: var(--pint-line);
+    }
+
+    .project-list a:hover {
+        background-color: #fbeccb;
+    }
+
+    .project-list a[aria-current="true"] {
+        background-color: var(--pint-red);
+        color: var(--pint-cream);
+    }
+
+    /* ---------- Layout by screen size ---------- */
+
+    @media (min-width: 900px) {
+        .my-info {
+            grid-template-columns: 1fr 1.3fr;
+        }
+    }
+
+    @media (max-width: 767px) {
+        &::after {
+            height: 66px;
+        }
+
+        .container {
+            margin-inline: 12px;
+            padding: 1.75rem 1.25rem;
+        }
+
+        .container:has(> .card-grid) {
+            padding: 0;
+        }
+
+        .personal-info {
+            margin-inline: 0;
+            padding: 0 12px;
+        }
+
+        #site-header {
+            flex-direction: column;
+            padding: 2.5rem 0 2rem;
+            text-align: center;
+        }
+
+        .profilePic {
+            width: 170px;
+            height: 170px;
+        }
+
+        #about-me,
+        #skills,
+        #around {
+            padding: 1.5rem 1.25rem;
+        }
+
+        .job {
+            padding-left: 1.75rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        body::before,
+        main::before {
+            animation: none;
+        }
+
+        *,
+        *::before,
+        *::after {
+            transition: none !important;
+        }
+    }
+}

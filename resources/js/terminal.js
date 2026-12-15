@@ -20,8 +20,9 @@
         "ship-it": "ship-it.html",
         "dial-it-in": "dial-it-in.html",
         guestbook: "guestbook.html",
+        beer: "beer.html",
     };
-    var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal"];
+    var THEMES = ["default", "journalistic", "video-game", "upside-down", "terminal", "beer"];
     var history = [];
     var historyAt = 0;
 
@@ -252,7 +253,7 @@
             say("Brewing... ☕ Done. That's cup three. Don't tell anyone.");
         },
         beer: function () {
-            say("🍺 It's five o'clock somewhere. (The nearest brewery is a weekend thing.)");
+            say("🍺 It's five o'clock somewhere. Try 'cd beer' for my brewery passport.");
         },
         hello: function () {
             say("Hi! Type 'help' to see what I can do.");

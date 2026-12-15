@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The New Jersey breweries Anne Whitman has been to and what she orders at each, a deck to compare your own, and Guess the Pour, a daily beer style game.">
+
+    <!-- Favicon: chunky glasses (drawn by tools/favicon). Modern browsers use the vector one, which
+         is sharp at any size; the .ico (16, 32 and 48px) is for Safari and older browsers. Its
+         sizes="32x32" stops Chrome picking it over the vector one. -->
+    <link rel="icon" href="/resources/img/favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="/resources/img/favicon.svg">
+    <link rel="apple-touch-icon" href="/resources/img/apple-touch-icon.png">
+
+    <!-- Puts the saved theme in place before the page is drawn. Must stay in <head> and not be deferred. -->
+    <script src="resources/js/theme.js"></script>
+    <!-- Counts visits and a few events for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+
+    <!-- Fonts used by the themes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bitter:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Grenze+Gotisch&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Press+Start+2P&family=Swanky+and+Moo+Moo&family=VT323&display=swap"
+        rel="stylesheet">
+
+    <link rel='stylesheet' href='resources/css/main.css?v=4'>
+    <link rel='stylesheet' href='resources/css/themes.css'>
+    <link rel='stylesheet' href='resources/css/beer.css'>
+
+    <title>Anne Whitman - Brewery Passport</title>
+</head>
+
+<body>
+    <nav id='navbar'></nav>
+    <main class='beer-page'>
+        <!-- The Terminal theme shows the second span instead, typed at its prompt -->
+        <h1 class='page-title'><span class='bp-title'>Brewery Passport</span><span class='bp-title-term'
+                aria-hidden='true'>beer --passport</span></h1>
+
+        <div class='bp-layout'>
+            <div class='container bp-intro'>
+                <p>On weekends you can usually find me at a New Jersey brewery. Here's every one I've been to,
+                    stamped on a map with what I'd order. Swipe through them to see how many we share, and if
+                    I'm missing a good one, <a href='#recommend'>tell me about it</a>.</p>
+                <p class='bp-tally' aria-live='polite'></p>
+            </div>
+
+            <!-- My stamps: the map and the list, from api/beer.php -->
+            <section class='container bp-passport' id='passport' aria-labelledby='passport-title'>
+                <h3 id='passport-title'>My stamps</h3>
+                <div class='bp-filters' role='group' aria-label='Show breweries in'>
+                    <button type='button' data-region='' aria-pressed='true'>All</button>
+                    <button type='button' data-region='N' aria-pressed='false'>North</button>
+                    <button type='button' data-region='C' aria-pressed='false'>Central</button>
+                    <button type='button' data-region='S' aria-pressed='false'>South</button>
+                </div>
+                <div class='bp-body'>
+                    <figure class='bp-map-wrap'>
+                        <div class='bp-map' id='bp-map'></div>
+                        <figcaption class='bp-picked' id='bp-picked' aria-live='polite'>Tap a stamp to see what I'd order.</figcaption>
+                    </figure>
+                    <div class='bp-list' id='bp-list'>
+                        <p class='bp-loading'>Pouring the list…</p>
+                    </div>
+                </div>
+                <p class='bp-source'>Brewery list from <a href='https://www.openbrewerydb.org' target='_blank'
+                        rel='noopener'>Open Brewery DB</a>, plus a few it's missing. The faint dots are the ones I
+                    haven't been to yet.</p>
+            </section>
+
+            <!-- Visitors' own deck: answers stay in their browser (localStorage beer.mine) -->
+            <section class='container bp-yours' id='yours' aria-labelledby='yours-title'>
+                <h3 id='yours-title'>Your turn: been there?</h3>
+                <p class='bp-yours-intro'>Swipe right on the ones you've been to and left on the ones you haven't.
+                    Your answers stay in this browser. I never see them.</p>
+                <div class='bp-deck' id='bp-deck'></div>
+                <div class='bp-compare' id='bp-compare' hidden></div>
+            </section>
+
+            <!-- Notes and recommendations: they wait for my OK (guestbook-admin/beer.php) -->
+            <section class='container bp-notes' id='recommend' aria-labelledby='recommend-title'>
+                <h3 id='recommend-title'>Recommend one</h3>
+                <p>Been somewhere great, or have a tip for one of mine? Leave a note. It shows up here once I've
+                    read it.</p>
+                <form class='bp-form' id='bp-form' novalidate>
+                    <label for='bp-place'>Brewery</label>
+                    <input id='bp-place' name='place' list='bp-places' autocomplete='off' maxlength='80' required
+                        placeholder='Start typing a name or town'>
+                    <datalist id='bp-places'></datalist>
+                    <div class='bp-form-row'>
+                        <div>
+                            <label for='bp-pour'>What to order <span>(optional)</span></label>
+                            <input id='bp-pour' name='pour' maxlength='80'>
+                        </div>
+                        <div>
+                            <label for='bp-name'>Your name</label>
+                            <input id='bp-name' name='name' maxlength='40' required autocomplete='nickname'>
+                        </div>
+                    </div>
+                    <label for='bp-message'>Your note</label>
+                    <textarea id='bp-message' name='message' rows='3' maxlength='400' required></textarea>
+                    <!-- Only bots fill this in -->
+                    <div class='bp-trap' aria-hidden='true'>
+                        <label for='bp-website'>Leave this empty</label>
+                        <input id='bp-website' name='website' tabindex='-1' autocomplete='off'>
+                    </div>
+                    <div class='bp-form-foot'>
+                        <button type='submit' class='bp-button'>Send it</button>
+                        <p class='bp-status' id='bp-status' role='status'></p>
+                    </div>
+                </form>
+                <div class='bp-recs' id='bp-recs' hidden>
+                    <h4>From visitors</h4>
+                    <ul class='bp-rec-list' id='bp-rec-list'></ul>
+                </div>
+            </section>
+
+            <!-- Guess the Pour: a daily flight of five styles (resources/js/beer-styles.js) -->
+            <section class='container pour' id='pour' aria-labelledby='pour-title'>
+                <h3 id='pour-title'>Guess the Pour</h3>
+                <p class='pour-intro'>Five tasters a day. Check the color, the strength and the tasting notes, then
+                    name the style.</p>
+                <p class='pour-meta'><span id='pour-flight'></span><span id='pour-date'></span></p>
+                <ol class='pour-paddle' id='pour-paddle' aria-label='Today’s flight'></ol>
+                <div class='pour-stage' id='pour-stage'>
+                    <figure class='pour-glass' id='pour-glass'></figure>
+                    <div class='pour-info'>
+                        <dl class='pour-clues' id='pour-clues'></dl>
+                        <p class='pour-notes' id='pour-notes'></p>
+                        <div class='pour-options' id='pour-options' role='group' aria-label='Which style is it?'></div>
+                        <p class='pour-result' id='pour-result' aria-live='polite'></p>
+                        <button type='button' class='bp-button pour-next' id='pour-next' hidden>Next pour</button>
+                    </div>
+                </div>
+                <div class='pour-done' id='pour-done' hidden>
+                    <p class='pour-score' id='pour-score'></p>
+                    <ol class='pour-recap' id='pour-recap'></ol>
+                    <div class='pour-done-buttons'>
+                        <button type='button' class='bp-button' id='pour-share'>Share my flight</button>
+                        <button type='button' class='bp-button bp-button-quiet' id='pour-practice'>Pour a practice flight</button>
+                    </div>
+                    <p class='pour-come-back' id='pour-come-back'></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous">
+        </script>
+
+    <!-- Site specific (the ?v= is explained in .htaccess) -->
+    <script src="resources/js/functions.js?v=3"></script>
+    <script src="resources/js/go.js"></script>
+    <!-- The Terminal theme's command prompt (hidden in the other themes) -->
+    <script src="resources/js/terminal.js?v=2"></script>
+
+    <!-- The breweries (made by tools/beer/make-breweries.py), the styles, the swipe deck, then the page -->
+    <script src="resources/js/beer-breweries.js"></script>
+    <script src="resources/js/beer-styles.js"></script>
+    <script src="resources/js/beer-deck.js"></script>
+    <script src="resources/js/beer.js"></script>
+</body>
+
+</html>

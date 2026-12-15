@@ -374,3 +374,10 @@
         color: var(--term-amber);
     }
 }
+
+/* ---------- Beer: a pint behind cream labels ---------- */
+
+:where(:root[data-theme="beer"]) .now-page {
+    --now-muted: var(--pint-muted);
+    --now-accent: var(--pint-red);
+}

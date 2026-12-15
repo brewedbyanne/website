@@ -21,9 +21,10 @@
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
         "story-bot": "Story Bot", query: "Query of the Day", "build-notes": "Build Notes", now: "Now",
         "ship-it": "Ship It?", "dial-it-in": "Dial It In", guestbook: "Guestbook",
+        beer: "Brewery Passport",
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
-    const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal" };
+    const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal", beer: "Beer" };
     // [key, name, one beaten, more than one]
     const GAMES = [
         ["make-way", "Make Way!", "level"],
@@ -41,6 +42,8 @@
         "story-bot": "2026-12-08",
         // Same as EPOCH in ship-it.js and dial-it-in.js
         "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
+        // The /beer page (same as EPOCH in beer.js) and the Beer theme, which shares its key
+        beer: "2026-12-15",
         terminal: "2026-12-03",
     };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];

@@ -66,8 +66,9 @@ PAGES = {
     "/ship-it": "ship-it", "/ship-it.html": "ship-it",
     "/dial-it-in": "dial-it-in", "/dial-it-in.html": "dial-it-in",
     "/guestbook": "guestbook", "/guestbook.html": "guestbook",
+    "/beer": "beer", "/beer.html": "beer",
 }
-THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal"}
+THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal", "beer"}
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds

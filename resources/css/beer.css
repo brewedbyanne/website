@@ -1,0 +1,1697 @@
+/*
+ * /beer, the Brewery Passport (beer.html, drawn by resources/js/beer.js and beer-deck.js).
+ * Each section is a .container, so every theme's card look carries over. The layout comes
+ * first, then each theme sets the --bp- and --pour- colors and adds its touches at the bottom.
+ */
+
+.beer-page {
+    --bp-muted: #6c757d;
+    --bp-accent: #b45309;
+    --bp-line: rgba(0, 0, 0, .14);
+    --bp-chip: rgba(0, 0, 0, .05);
+    --bp-radius: 10px;
+    --bp-land: #f4ecdc;
+    --bp-coast: #5c4a32;
+    --bp-coast-width: 1.6px;
+    --bp-label: rgba(60, 45, 30, .45);
+    --bp-water-label: #5f7f9e;
+    --bp-map-font: inherit;
+    --bp-stamp: #b45309;
+    --bp-stamp-edge: #fff;
+    --bp-fav: #b91c1c;
+    --bp-faint: rgba(60, 45, 30, .3);
+    --bp-pick: #1d4ed8;
+    --bp-tag-bg: #1f1a14;
+    --bp-tag-ink: #fff;
+    --bp-card-bg: #fff;
+    --bp-card-ink: inherit;
+    --bp-card-line: var(--bp-line);
+    --bp-card-shadow: 0 10px 28px rgba(0, 0, 0, .14);
+    --bp-yes: #1f8a4c;
+    --bp-no: #c2410c;
+    --bp-field-bg: #fff;
+    --bp-field-line: rgba(0, 0, 0, .25);
+    --bp-button-bg: var(--bp-accent);
+    --bp-button-ink: #fff;
+    --pour-glass: #6b6b6b;
+    --pour-glass-fill: rgba(120, 120, 120, .3);
+    --pour-empty: rgba(255, 255, 255, .06);
+    --pour-paddle: linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 9px) 0 0 / 23px 100%, #c8a06a;
+    --pour-right: #1f8a4c;
+    --pour-wrong: #c2410c;
+}
+
+/* hidden wins over the grid and flex layouts below */
+.beer-page [hidden] {
+    display: none !important;
+}
+
+/* The Terminal theme types "beer --passport" at its prompt instead */
+.bp-title-term {
+    display: none;
+}
+
+.bp-layout {
+    display: grid;
+    gap: 1.5rem;
+    width: min(100% - 32px, 1040px);
+    margin: 0 auto 3rem;
+}
+
+/* The grid spaces the cards, so each theme's own spacing around a .container steps aside */
+.bp-layout > .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.bp-layout h3 {
+    margin-top: 0;
+}
+
+.bp-layout .container > :last-child {
+    margin-bottom: 0;
+}
+
+.bp-tally {
+    color: var(--bp-muted);
+}
+
+.bp-loading {
+    color: var(--bp-muted);
+}
+
+/* A button that reads like a link */
+.bp-link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bp-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.bp-button {
+    padding: .55rem 1.25rem;
+    border: 2px solid var(--bp-button-bg);
+    border-radius: 999px;
+    background: var(--bp-button-bg);
+    color: var(--bp-button-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bp-button-quiet {
+    background: transparent;
+    color: var(--bp-accent);
+}
+
+.bp-button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+/* ---------- My stamps: filters, map and list ---------- */
+
+.bp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: 1.25rem;
+}
+
+.bp-filters button {
+    padding: .3rem .9rem;
+    border: 1px solid var(--bp-line);
+    border-radius: 999px;
+    background: transparent;
+    font-size: .9em;
+    cursor: pointer;
+}
+
+.bp-filters button[aria-pressed="true"] {
+    border-color: var(--bp-button-bg);
+    background: var(--bp-button-bg);
+    color: var(--bp-button-ink);
+}
+
+.bp-body {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.bp-map-wrap {
+    margin: 0;
+}
+
+/* New Jersey is tall and thin: on phones it stays narrow so it doesn't fill several screens */
+.bp-map {
+    width: min(100%, 270px);
+    margin-inline: auto;
+}
+
+@media (min-width: 860px) {
+    .bp-body {
+        grid-template-columns: minmax(240px, 330px) 1fr;
+        align-items: start;
+    }
+
+    /* The map stays in view while the list scrolls past it */
+    .bp-map-wrap {
+        position: sticky;
+        top: 96px;
+    }
+
+    .bp-map {
+        width: 100%;
+    }
+}
+
+.bp-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--bp-map-font);
+}
+
+.bp-land {
+    fill: var(--bp-land);
+    stroke: var(--bp-coast);
+    stroke-width: var(--bp-coast-width);
+    stroke-linejoin: round;
+}
+
+.bp-region-label {
+    fill: var(--bp-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .25em;
+    text-anchor: middle;
+}
+
+.bp-region-aside,
+.bp-water-label {
+    font-size: 9.5px;
+    font-style: italic;
+    text-anchor: middle;
+}
+
+.bp-region-aside {
+    fill: var(--bp-label);
+}
+
+.bp-water-label {
+    fill: var(--bp-water-label);
+}
+
+.bp-state-label {
+    fill: var(--bp-label);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-anchor: middle;
+}
+
+.bp-faint circle {
+    fill: var(--bp-faint);
+}
+
+.bp-stamp {
+    cursor: pointer;
+    outline: none;
+}
+
+.bp-dot {
+    fill: var(--bp-stamp);
+    stroke: var(--bp-stamp-edge);
+    stroke-width: 1.5px;
+    transition: transform .15s;
+}
+
+/* The Video Game theme's stamps are square coins instead */
+.bp-pixel {
+    display: none;
+    fill: var(--bp-stamp);
+    stroke: var(--bp-stamp-edge);
+    stroke-width: 2px;
+}
+
+.bp-ring {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 2px;
+}
+
+.bp-stamp.is-fav .bp-ring {
+    stroke: var(--bp-fav);
+}
+
+.bp-stamp:hover .bp-dot,
+.bp-stamp.is-picked .bp-dot {
+    transform: scale(1.3);
+}
+
+.bp-stamp.is-picked .bp-ring,
+.bp-stamp:focus-visible .bp-ring {
+    stroke: var(--bp-pick);
+    stroke-width: 2.5px;
+}
+
+.bp-stamp:focus-visible .bp-ring {
+    stroke-dasharray: 3 2;
+}
+
+.bp-svg .is-dim {
+    opacity: .15;
+}
+
+.bp-tag-box {
+    fill: var(--bp-tag-bg);
+}
+
+.bp-tag-text {
+    fill: var(--bp-tag-ink);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.bp-picked {
+    min-height: 2.8em;
+    margin-top: .75rem;
+    color: var(--bp-muted);
+    font-size: .92em;
+    text-align: center;
+}
+
+.bp-picked strong {
+    color: var(--bp-accent);
+}
+
+.bp-group + .bp-group {
+    margin-top: 1.5rem;
+}
+
+.bp-group h4 {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: 0 0 .6rem;
+    color: var(--bp-muted);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.bp-count {
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: var(--bp-chip);
+    letter-spacing: 0;
+}
+
+.bp-group ul {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bp-entry {
+    padding: .85rem 1rem;
+    border: 1px solid var(--bp-line);
+    border-radius: var(--bp-radius);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.bp-entry.is-picked {
+    border-color: var(--bp-pick);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--bp-pick) 35%, transparent);
+}
+
+.bp-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem .6rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bp-entry-name {
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+.bp-entry-town {
+    flex-basis: 100%;
+    color: var(--bp-muted);
+    font-size: .9em;
+}
+
+.bp-badge {
+    padding: .05rem .5rem;
+    border-radius: 999px;
+    background: var(--bp-fav);
+    color: #fff;
+    font-size: .7em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.bp-entry p {
+    margin: .4rem 0 0;
+}
+
+.bp-entry-order span {
+    color: var(--bp-muted);
+}
+
+.bp-entry-note {
+    font-style: italic;
+}
+
+.bp-entry-you {
+    color: var(--bp-yes);
+    font-size: .85em;
+    font-weight: 700;
+}
+
+.bp-entry-you::before {
+    content: "✓ ";
+}
+
+.bp-entry-link {
+    font-size: .85em;
+}
+
+.bp-visitor-note {
+    margin: .6rem 0 0;
+    padding-left: .75rem;
+    border-left: 3px solid var(--bp-line);
+}
+
+.bp-visitor-note p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bp-visitor-note footer {
+    color: var(--bp-muted);
+    font-size: .85em;
+}
+
+.bp-visitor-note footer::before {
+    content: "— ";
+}
+
+.bp-source {
+    margin: 1.25rem 0 0;
+    color: var(--bp-muted);
+    font-size: .82em;
+}
+
+/* ---------- Your turn: the swipe deck (beer-deck.js) ---------- */
+
+.bp-yours-intro {
+    max-width: 40rem;
+}
+
+.bp-deck {
+    max-width: 26rem;
+    margin: 0 auto;
+}
+
+.deck-stack {
+    position: relative;
+    height: 14rem;
+    margin: .75rem 0 1.25rem;
+}
+
+.deck-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--bp-card-line);
+    border-radius: calc(var(--bp-radius) + 6px);
+    background: var(--bp-card-bg);
+    box-shadow: var(--bp-card-shadow);
+    color: var(--bp-card-ink);
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+    transition: transform .25s, opacity .25s;
+}
+
+.deck-card.is-next {
+    transform: scale(.94) translateY(16px);
+    opacity: .55;
+}
+
+.deck-card.is-dragging {
+    transition: none;
+    cursor: grabbing;
+}
+
+.deck-card:focus-visible {
+    outline: 3px solid var(--bp-pick);
+    outline-offset: 3px;
+}
+
+/* The passport stamp that fades in as you drag */
+.deck-stamp {
+    position: absolute;
+    top: 1rem;
+    padding: .05rem .6rem;
+    border: 3px solid;
+    border-radius: 6px;
+    font-size: .9rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.deck-stamp-yes {
+    right: 1rem;
+    color: var(--bp-yes);
+    opacity: calc(var(--deck-pull, 0) * 1.5);
+    transform: rotate(12deg);
+}
+
+.deck-stamp-no {
+    left: 1rem;
+    color: var(--bp-no);
+    opacity: calc(var(--deck-pull, 0) * -1.5);
+    transform: rotate(-12deg);
+}
+
+.deck-buttons {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+}
+
+.deck-buttons button {
+    min-width: 7.5rem;
+    padding: .6rem 1rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.deck-no {
+    color: var(--bp-no);
+}
+
+.deck-yes {
+    color: var(--bp-yes);
+}
+
+.deck-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.deck.is-empty .deck-stack {
+    display: grid;
+    place-items: center;
+    height: auto;
+    padding: 1.25rem;
+    border: 2px dashed var(--bp-line);
+    border-radius: calc(var(--bp-radius) + 6px);
+    color: var(--bp-muted);
+}
+
+.deck.is-empty .deck-stack::after {
+    content: "All swiped. Cheers!";
+}
+
+.deck.is-empty .deck-buttons {
+    display: none;
+}
+
+.bp-card-town,
+.bp-card-order,
+.bp-card-fav {
+    margin: 0;
+}
+
+.bp-card-town {
+    color: var(--bp-muted);
+    font-size: .85em;
+}
+
+.bp-card-name {
+    margin: .25rem 0 .6rem;
+    font-size: 1.6em;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.bp-card-fav {
+    margin-top: .4rem;
+    color: var(--bp-fav);
+    font-size: .85em;
+    font-weight: 700;
+}
+
+.bp-deck-after {
+    margin: .9rem 0 0;
+    text-align: center;
+}
+
+.bp-compare {
+    max-width: 34rem;
+    margin: 1.25rem auto 0;
+    padding: 1rem 1.25rem;
+    border-radius: var(--bp-radius);
+    background: var(--bp-chip);
+    text-align: center;
+}
+
+.bp-compare p {
+    margin: 0 0 .5rem;
+}
+
+.bp-compare-big {
+    font-size: 1.15em;
+}
+
+.bp-compare-left {
+    color: var(--bp-muted);
+}
+
+/* ---------- Recommend one ---------- */
+
+.bp-form {
+    display: grid;
+    gap: .3rem;
+    max-width: 40rem;
+    margin-top: 1rem;
+}
+
+.bp-form label {
+    font-size: .9em;
+    font-weight: 700;
+}
+
+.bp-form label span {
+    color: var(--bp-muted);
+    font-weight: 400;
+}
+
+.bp-form input,
+.bp-form textarea {
+    width: 100%;
+    margin-bottom: .55rem;
+    padding: .55rem .7rem;
+    border: 1px solid var(--bp-field-line);
+    border-radius: calc(var(--bp-radius) - 2px);
+    background: var(--bp-field-bg);
+    color: inherit;
+    font: inherit;
+}
+
+.bp-form textarea {
+    resize: vertical;
+}
+
+.bp-form-row {
+    display: grid;
+    gap: 0 1rem;
+}
+
+.bp-form-row > div {
+    display: grid;
+    gap: .3rem;
+}
+
+@media (min-width: 600px) {
+    .bp-form-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.bp-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.bp-form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+}
+
+.bp-status {
+    margin: 0;
+    color: var(--bp-no);
+}
+
+.bp-status.is-good {
+    color: var(--bp-yes);
+}
+
+.bp-recs {
+    margin-top: 1.75rem;
+}
+
+.bp-recs h4 {
+    margin-bottom: .75rem;
+    font-size: 1.1rem;
+}
+
+.bp-rec-list {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bp-rec-list li {
+    padding: .75rem 1rem;
+    border-left: 3px solid var(--bp-accent);
+    border-radius: 0 var(--bp-radius) var(--bp-radius) 0;
+    background: var(--bp-chip);
+}
+
+.bp-rec-list p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bp-rec-by {
+    color: var(--bp-muted);
+    font-size: .85em;
+}
+
+.bp-rec-by::before {
+    content: "— ";
+}
+
+/* ---------- Guess the Pour ---------- */
+
+.pour-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .6rem;
+    color: var(--bp-muted);
+    font-size: .9em;
+}
+
+#pour-date::before {
+    content: "· ";
+}
+
+/* The flight paddle: five tasters on a board */
+.pour-paddle {
+    display: flex;
+    justify-content: center;
+    gap: clamp(.5rem, 3vw, 1.1rem);
+    width: fit-content;
+    max-width: 100%;
+    margin: .5rem auto 1.5rem;
+    padding: .55rem clamp(.8rem, 4vw, 1.5rem) .3rem;
+    border-radius: 999px;
+    background: var(--pour-paddle);
+    list-style: none;
+}
+
+.pour-taste {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform .2s, opacity .2s;
+}
+
+.pour-taste.is-later {
+    opacity: .45;
+}
+
+.pour-taste.is-now {
+    transform: translateY(-4px);
+}
+
+.pour-taster {
+    width: 26px;
+    height: 37px;
+}
+
+.pour-taster-outline {
+    fill: none;
+    stroke: rgba(0, 0, 0, .35);
+    stroke-width: 1px;
+}
+
+.pour-taste-mark {
+    min-height: 1.3em;
+    color: #3b2a1a;
+    font-size: .85rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.pour-taste.is-right .pour-taste-mark {
+    color: #135c2f;
+}
+
+.pour-taste.is-wrong .pour-taste-mark {
+    color: #8c1c0c;
+}
+
+.pour-stage {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (min-width: 700px) {
+    .pour-stage {
+        grid-template-columns: 170px 1fr;
+    }
+}
+
+.pour-glass {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+.pour-svg {
+    width: 140px;
+    height: auto;
+    overflow: visible;
+}
+
+.pour-outline {
+    fill: none;
+    stroke: var(--pour-glass);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+}
+
+.pour-solid {
+    fill: var(--pour-glass-fill);
+    stroke: var(--pour-glass);
+    stroke-width: 1.5px;
+}
+
+.pour-handle {
+    fill: none;
+    stroke: var(--pour-glass);
+    stroke-width: 7px;
+    stroke-linecap: round;
+}
+
+.pour-empty {
+    fill: var(--pour-empty);
+}
+
+.pour-bubble {
+    fill: rgba(255, 255, 255, .7);
+    animation: pour-rise 3.2s linear infinite;
+}
+
+@keyframes pour-rise {
+    from {
+        transform: translateY(0);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: .9;
+    }
+
+    to {
+        transform: translateY(-60px);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pour-bubble {
+        animation: none;
+        opacity: .6;
+    }
+}
+
+.pour-clues {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem 1.25rem;
+    margin: 0 0 1rem;
+}
+
+.pour-clues dt,
+.pour-label {
+    color: var(--bp-muted);
+    font-size: .75em;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.pour-clues dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.pour-meter {
+    display: block;
+    height: 5px;
+    margin-top: .3rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--bp-chip);
+}
+
+.pour-meter i {
+    display: block;
+    height: 100%;
+    background: var(--bp-accent);
+}
+
+.pour-notes {
+    margin: 0 0 1.1rem;
+}
+
+.pour-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+}
+
+.pour-option {
+    padding: .65rem .75rem;
+    border: 2px solid var(--bp-line);
+    border-radius: var(--bp-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.pour-option:hover:not(:disabled),
+.pour-option:focus-visible {
+    border-color: var(--bp-accent);
+}
+
+.pour-option:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.pour-option.is-right,
+.pour-option.is-wrong {
+    opacity: 1;
+}
+
+.pour-option.is-right {
+    border-color: var(--pour-right);
+    background: color-mix(in srgb, var(--pour-right) 16%, transparent);
+}
+
+.pour-option.is-wrong {
+    border-color: var(--pour-wrong);
+    background: color-mix(in srgb, var(--pour-wrong) 14%, transparent);
+    text-decoration: line-through;
+}
+
+.pour-result {
+    margin: 1rem 0 .75rem;
+}
+
+.pour-result:empty {
+    display: none;
+}
+
+.pour-result.is-right strong {
+    color: var(--pour-right);
+}
+
+.pour-result.is-wrong strong {
+    color: var(--pour-wrong);
+}
+
+.pour-done {
+    text-align: center;
+}
+
+.pour-score {
+    font-size: 1.3em;
+}
+
+.pour-recap {
+    display: inline-grid;
+    gap: .45rem;
+    margin: .25rem auto 1.25rem;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.pour-recap li {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.pour-said {
+    color: var(--bp-muted);
+}
+
+.pour-done-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+}
+
+.pour-come-back {
+    margin-top: 1rem;
+    color: var(--bp-muted);
+    font-size: .9em;
+    white-space: pre-line;
+}
+
+@media (max-width: 480px) {
+    .pour-options {
+        grid-template-columns: 1fr;
+    }
+
+    .deck-buttons button {
+        min-width: 0;
+        flex: 1;
+    }
+}
+
+/* ---------- Default: coffeehouse after dark ---------- */
+
+:where(:root[data-theme="default"]) .beer-page {
+    --bp-muted: var(--cafe-muted);
+    --bp-accent: var(--cafe-accent);
+    --bp-line: rgba(239, 227, 207, .16);
+    --bp-chip: rgba(239, 227, 207, .07);
+    --bp-radius: 14px;
+    --bp-land: var(--cafe-surface-raised);
+    --bp-coast: rgba(237, 227, 211, .85);
+    --bp-label: rgba(237, 227, 211, .32);
+    --bp-water-label: #8fb0c4;
+    --bp-stamp: var(--cafe-accent);
+    --bp-stamp-edge: var(--cafe-bg);
+    --bp-fav: var(--cafe-rose);
+    --bp-faint: rgba(237, 227, 211, .22);
+    --bp-pick: var(--cafe-text);
+    --bp-tag-bg: var(--cafe-text);
+    --bp-tag-ink: var(--cafe-bg);
+    --bp-card-bg: var(--cafe-surface-raised);
+    --bp-card-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+    --bp-yes: #86d29f;
+    --bp-no: var(--cafe-rose);
+    --bp-field-bg: rgba(0, 0, 0, .22);
+    --bp-field-line: var(--cafe-line);
+    --bp-button-ink: var(--cafe-bg);
+    --pour-glass: rgba(237, 227, 211, .7);
+    --pour-glass-fill: rgba(237, 227, 211, .2);
+    --pour-paddle: linear-gradient(90deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 9px) 0 0 / 23px 100%, #8a5d36;
+    --pour-right: #86d29f;
+    --pour-wrong: var(--cafe-rose);
+}
+
+:where(:root[data-theme="default"]) {
+    /* The coastline in a slightly shaky hand */
+    .bp-land {
+        filter: url(#bp-wobble);
+    }
+
+    .bp-filters button {
+        border-color: var(--cafe-line);
+        color: var(--cafe-text);
+    }
+
+    .bp-filters button[aria-pressed="true"] {
+        color: var(--cafe-bg);
+    }
+
+    /* Each stamp in the list looks stamped: a dashed passport border */
+    .bp-entry {
+        border-style: dashed;
+        background: rgba(0, 0, 0, .12);
+    }
+
+    .bp-card-name,
+    .pour-score strong {
+        color: var(--cafe-accent);
+        font-family: var(--cafe-display);
+        font-weight: 400;
+    }
+
+    .bp-card-name {
+        font-size: 2.1em;
+    }
+
+    .bp-group h4,
+    .pour-clues dt,
+    .pour-label {
+        color: var(--cafe-rose);
+    }
+
+    .pour-taste-mark {
+        color: var(--cafe-text);
+    }
+}
+
+/* ---------- Journalistic: The Whitman Times ---------- */
+
+:where(:root[data-theme="journalistic"]) .beer-page {
+    --bp-muted: var(--news-muted);
+    --bp-accent: var(--news-red);
+    --bp-line: var(--news-rule);
+    --bp-chip: rgba(28, 27, 25, .06);
+    --bp-radius: 0;
+    --bp-land: #fffdf8;
+    --bp-coast: var(--news-ink);
+    --bp-coast-width: 1.3px;
+    --bp-label: rgba(28, 27, 25, .5);
+    --bp-water-label: var(--news-muted);
+    --bp-map-font: var(--news-sans);
+    --bp-stamp: var(--news-ink);
+    --bp-stamp-edge: var(--news-paper);
+    --bp-fav: var(--news-red);
+    --bp-faint: rgba(28, 27, 25, .3);
+    --bp-pick: var(--news-red);
+    --bp-tag-bg: var(--news-ink);
+    --bp-tag-ink: var(--news-paper);
+    --bp-card-bg: #fffdf8;
+    --bp-card-line: var(--news-ink);
+    --bp-card-shadow: 5px 5px 0 var(--news-ink);
+    --bp-yes: #2e6b3a;
+    --bp-no: var(--news-red);
+    --bp-field-bg: #fffdf8;
+    --bp-field-line: var(--news-ink);
+    --bp-button-bg: var(--news-ink);
+    --bp-button-ink: var(--news-paper);
+    --pour-glass: var(--news-ink);
+    --pour-glass-fill: rgba(28, 27, 25, .15);
+    --pour-right: #2e6b3a;
+    --pour-wrong: var(--news-red);
+}
+
+:where(:root[data-theme="journalistic"]) {
+    .bp-layout {
+        gap: 2rem 2.5rem;
+        width: min(100% - 32px, 1120px);
+    }
+
+    .beer-page p {
+        text-align: left;
+    }
+
+    .bp-compare p,
+    .pour-done p {
+        text-align: center;
+    }
+
+    /* The sea gets engraving-style hatching */
+    .bp-svg {
+        background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(28, 27, 25, .07) 5px 6px);
+    }
+
+    .bp-filters button,
+    .bp-group h4,
+    .bp-badge,
+    .bp-tally,
+    .bp-picked,
+    .bp-source,
+    .bp-card-town,
+    .bp-form label,
+    .bp-button,
+    .bp-status,
+    .deck-buttons button,
+    .pour-meta,
+    .pour-clues dt,
+    .pour-label,
+    .pour-option {
+        font-family: var(--news-sans);
+    }
+
+    .bp-filters button,
+    .bp-button,
+    .deck-buttons button {
+        border-radius: 0;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+    }
+
+    .bp-filters button {
+        border-color: var(--news-ink);
+    }
+
+    .bp-entry {
+        border-width: 1px 0 0;
+        border-color: var(--news-ink);
+        padding: .75rem 0 0;
+    }
+
+    .bp-entry.is-picked {
+        box-shadow: none;
+        background: rgba(163, 39, 31, .06);
+    }
+
+    .bp-entry-name,
+    .bp-card-name {
+        font-family: var(--news-serif);
+    }
+
+    .bp-card-name {
+        font-size: 1.9em;
+    }
+
+    .bp-badge {
+        border-radius: 0;
+    }
+
+    .pour-paddle {
+        border-radius: 0;
+        background: transparent;
+        border-block: 3px double var(--news-ink);
+    }
+
+    .pour-taste-mark {
+        color: var(--news-ink);
+    }
+}
+
+/* ---------- Video game: 8-bit ---------- */
+
+:where(:root[data-theme="video-game"]) .beer-page {
+    --bp-muted: #5a5a6e;
+    --bp-accent: var(--vg-red);
+    --bp-line: var(--vg-ink);
+    --bp-chip: rgba(29, 29, 43, .08);
+    --bp-radius: 0;
+    --bp-land: var(--vg-green);
+    --bp-coast: var(--vg-ink);
+    --bp-coast-width: 3px;
+    --bp-label: rgba(255, 255, 255, .85);
+    --bp-water-label: var(--vg-blue);
+    --bp-map-font: var(--vg-pixel-font);
+    --bp-stamp: var(--vg-yellow);
+    --bp-stamp-edge: var(--vg-ink);
+    --bp-fav: var(--vg-red);
+    --bp-faint: rgba(29, 29, 43, .4);
+    --bp-pick: var(--vg-blue);
+    --bp-tag-bg: var(--vg-ink);
+    --bp-tag-ink: var(--vg-yellow);
+    --bp-card-bg: #fff;
+    --bp-card-line: var(--vg-ink);
+    --bp-card-shadow: 6px 6px 0 var(--vg-ink);
+    --bp-yes: var(--vg-green-dark);
+    --bp-no: var(--vg-red);
+    --bp-field-bg: #fff;
+    --bp-field-line: var(--vg-ink);
+    --bp-button-bg: var(--vg-red);
+    --pour-glass: var(--vg-ink);
+    --pour-glass-fill: rgba(29, 29, 43, .25);
+    --pour-paddle: var(--vg-brick);
+    --pour-right: var(--vg-green-dark);
+    --pour-wrong: var(--vg-red);
+}
+
+:where(:root[data-theme="video-game"]) {
+    .bp-layout {
+        gap: 2.5rem;
+        width: min(100% - 48px, 1040px);
+        margin-top: 2.5rem;
+    }
+
+    .bp-land {
+        shape-rendering: crispEdges;
+    }
+
+    .bp-region-label,
+    .bp-state-label {
+        font-size: 7px;
+        font-weight: normal;
+        letter-spacing: .1em;
+    }
+
+    .bp-region-aside,
+    .bp-water-label {
+        font-size: 6px;
+        font-style: normal;
+    }
+
+    .bp-tag-text {
+        font-size: 7px;
+        font-weight: normal;
+    }
+
+    /* Square coins instead of round stamps */
+    .bp-dot {
+        display: none;
+    }
+
+    .bp-pixel {
+        display: inline;
+    }
+
+    .bp-stamp:hover .bp-pixel,
+    .bp-stamp.is-picked .bp-pixel {
+        fill: #fff;
+    }
+
+    .bp-ring {
+        stroke-width: 3px;
+    }
+
+    .bp-filters button,
+    .bp-button,
+    .deck-buttons button,
+    .pour-option,
+    .bp-badge,
+    .bp-group h4,
+    .bp-card-name,
+    .pour-score strong,
+    .pour-meta {
+        font-family: var(--vg-pixel-font);
+        font-weight: normal;
+        letter-spacing: 0;
+    }
+
+    .bp-filters button,
+    .bp-button,
+    .deck-buttons button {
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+        font-size: .65rem;
+        line-height: 1.6;
+        box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .25);
+    }
+
+    .bp-filters button[aria-pressed="true"] {
+        border-color: var(--vg-ink);
+    }
+
+    .deck-buttons button {
+        background: #fff;
+    }
+
+    .bp-entry {
+        border-width: 3px;
+    }
+
+    .bp-entry.is-picked {
+        box-shadow: 4px 4px 0 var(--vg-blue);
+    }
+
+    .bp-badge {
+        border-radius: 0;
+        font-size: .5rem;
+        line-height: 1.8;
+    }
+
+    .bp-group h4 {
+        font-size: .6rem;
+        line-height: 1.8;
+    }
+
+    .bp-card-name {
+        font-size: .95rem;
+        line-height: 1.6;
+    }
+
+    .deck-card {
+        border-width: 4px;
+    }
+
+    .deck-stamp {
+        border-radius: 0;
+        font-family: var(--vg-pixel-font);
+        font-size: .6rem;
+        font-weight: normal;
+    }
+
+    .pour-option {
+        border: 3px solid var(--vg-ink);
+        font-size: .6rem;
+        line-height: 1.8;
+    }
+
+    .pour-option:hover:not(:disabled) {
+        background: var(--vg-yellow);
+    }
+
+    .pour-meta {
+        font-size: .55rem;
+        line-height: 1.8;
+    }
+
+    .pour-paddle {
+        border-radius: 0;
+        box-shadow: inset 0 -4px 0 var(--vg-brick-dark);
+    }
+
+    .pour-taste-mark {
+        color: #fff;
+    }
+
+    .pour-meter {
+        border-radius: 0;
+    }
+}
+
+/* ---------- Upside Down: neon in the dark ---------- */
+
+:where(:root[data-theme="upside-down"]) .beer-page {
+    --bp-muted: #a79fbd;
+    --bp-accent: var(--ud-pink);
+    --bp-line: rgba(221, 214, 238, .18);
+    --bp-chip: rgba(221, 214, 238, .07);
+    --bp-radius: 6px;
+    --bp-land: rgba(10, 4, 18, .7);
+    --bp-coast: var(--ud-cyan);
+    --bp-coast-width: 1.4px;
+    --bp-label: rgba(221, 214, 238, .35);
+    --bp-water-label: rgba(45, 226, 230, .7);
+    --bp-stamp: var(--ud-pink);
+    --bp-stamp-edge: #0a0412;
+    --bp-fav: var(--ud-gold);
+    --bp-faint: rgba(221, 214, 238, .25);
+    --bp-pick: var(--ud-cyan);
+    --bp-tag-bg: #0a0412;
+    --bp-tag-ink: var(--ud-cyan);
+    --bp-card-bg: rgba(14, 6, 24, .96);
+    --bp-card-line: rgba(255, 42, 109, .55);
+    --bp-card-shadow: 0 0 24px rgba(255, 42, 109, .25);
+    --bp-yes: var(--ud-cyan);
+    --bp-no: var(--ud-red);
+    --bp-field-bg: rgba(0, 0, 0, .35);
+    --bp-field-line: rgba(221, 214, 238, .25);
+    --bp-button-ink: #0a0412;
+    --pour-glass: rgba(221, 214, 238, .75);
+    --pour-glass-fill: rgba(221, 214, 238, .15);
+    --pour-paddle: linear-gradient(90deg, rgba(0, 0, 0, .25) 0 2px, transparent 2px 9px) 0 0 / 23px 100%, #3a2440;
+    --pour-right: var(--ud-cyan);
+    --pour-wrong: var(--ud-red);
+}
+
+:where(:root[data-theme="upside-down"]) {
+    .bp-land {
+        filter: drop-shadow(0 0 4px rgba(45, 226, 230, .7));
+    }
+
+    .bp-stamps {
+        filter: drop-shadow(0 0 3px rgba(255, 42, 109, .9));
+    }
+
+    .bp-filters button {
+        color: var(--ud-text);
+    }
+
+    .bp-card-name,
+    .pour-score strong {
+        font-family: 'Fraunces', serif;
+        font-weight: 900;
+    }
+
+    .bp-card-name {
+        color: var(--ud-gold);
+        text-shadow: 0 0 12px rgba(255, 204, 51, .4);
+    }
+
+    .bp-group h4,
+    .pour-clues dt,
+    .pour-label {
+        color: var(--ud-cyan);
+    }
+
+    .bp-badge {
+        color: #0a0412;
+    }
+
+    .pour-taste-mark {
+        color: var(--ud-text);
+    }
+}
+
+/* ---------- Terminal: green screen ---------- */
+
+:where(:root[data-theme="terminal"]) .beer-page {
+    --bp-muted: var(--term-dim);
+    --bp-accent: var(--term-bright);
+    --bp-line: var(--term-line);
+    --bp-chip: rgba(77, 255, 143, .07);
+    --bp-radius: 0;
+    --bp-land: rgba(77, 255, 143, .04);
+    --bp-coast: var(--term-green);
+    --bp-coast-width: 1.2px;
+    --bp-label: rgba(115, 173, 132, .55);
+    --bp-water-label: var(--term-dim);
+    --bp-map-font: var(--term-font);
+    --bp-stamp: var(--term-bright);
+    --bp-stamp-edge: var(--term-bg);
+    --bp-fav: var(--term-amber);
+    --bp-faint: rgba(115, 173, 132, .4);
+    --bp-pick: #fff;
+    --bp-tag-bg: var(--term-bg);
+    --bp-tag-ink: var(--term-amber);
+    --bp-card-bg: var(--term-panel);
+    --bp-card-line: var(--term-line);
+    --bp-card-shadow: none;
+    --bp-yes: var(--term-bright);
+    --bp-no: var(--term-amber);
+    --bp-field-bg: var(--term-bg);
+    --bp-field-line: var(--term-line);
+    --bp-button-bg: var(--term-bright);
+    --bp-button-ink: var(--term-bg);
+    --pour-glass: var(--term-green);
+    --pour-glass-fill: rgba(77, 255, 143, .12);
+    --pour-paddle: transparent;
+    --pour-right: var(--term-bright);
+    --pour-wrong: var(--term-amber);
+}
+
+:where(:root[data-theme="terminal"]) {
+    /* The words stay for screen readers; the screen shows the command */
+    .bp-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .bp-title-term {
+        display: inline;
+    }
+
+    .bp-region-label,
+    .bp-state-label {
+        font-weight: 400;
+    }
+
+    .bp-tag-box {
+        stroke: var(--term-amber);
+        stroke-width: 1px;
+    }
+
+    .bp-stamps {
+        filter: drop-shadow(0 0 3px rgba(77, 255, 143, .7));
+    }
+
+    /* Buttons read like options: [ Been ] */
+    .bp-filters button,
+    .bp-button,
+    .deck-buttons button {
+        border-radius: 0;
+    }
+
+    .bp-filters button::before,
+    .deck-buttons button::before {
+        content: "[ " / "";
+    }
+
+    .bp-filters button::after,
+    .deck-buttons button::after {
+        content: " ]" / "";
+    }
+
+    .bp-filters button {
+        border: 0;
+        color: var(--term-dim);
+    }
+
+    .bp-filters button[aria-pressed="true"] {
+        color: var(--term-bg);
+    }
+
+    .bp-entry {
+        border-style: dashed;
+    }
+
+    .bp-badge {
+        border-radius: 0;
+        background: var(--term-amber);
+        color: var(--term-bg);
+    }
+
+    .bp-entry-note,
+    .bp-card-name {
+        font-style: normal;
+    }
+
+    .bp-card-name {
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+
+    .bp-group h4,
+    .pour-clues dt,
+    .pour-label {
+        color: var(--term-amber);
+        letter-spacing: 0;
+        text-transform: lowercase;
+    }
+
+    .bp-group h4::before {
+        content: "## " / "";
+    }
+
+    .deck-stamp {
+        border-radius: 0;
+    }
+
+    .pour-paddle {
+        border: 1px dashed var(--term-line);
+        border-radius: 0;
+    }
+
+    .pour-taste-mark {
+        color: var(--term-bright);
+    }
+
+    .pour-option {
+        border-width: 1px;
+    }
+}
+
+/* ---------- Beer: the page's own theme, bottle caps on a cream label ---------- */
+
+:where(:root[data-theme="beer"]) .beer-page {
+    --bp-muted: var(--pint-muted);
+    --bp-accent: var(--pint-red);
+    --bp-line: var(--pint-line);
+    --bp-chip: rgba(243, 179, 51, .2);
+    --bp-radius: 12px;
+    --bp-land: #fde9b4;
+    --bp-coast: var(--pint-brown);
+    --bp-coast-width: 2px;
+    --bp-label: rgba(74, 37, 12, .5);
+    --bp-water-label: #3d6b8f;
+    --bp-map-font: var(--pint-body);
+    --bp-stamp: var(--pint-gold);
+    --bp-stamp-edge: var(--pint-brown);
+    --bp-fav: var(--pint-red);
+    --bp-faint: rgba(74, 37, 12, .28);
+    --bp-pick: var(--pint-brown);
+    --bp-tag-bg: var(--pint-brown);
+    --bp-tag-ink: var(--pint-cream);
+    --bp-card-bg: var(--pint-cream);
+    --bp-card-line: var(--pint-brown);
+    --bp-card-shadow: 0 14px 30px rgba(110, 55, 10, .3);
+    --bp-yes: #2e7a45;
+    --bp-no: var(--pint-red);
+    --bp-field-bg: #fffdf6;
+    --bp-field-line: rgba(74, 37, 12, .45);
+    --bp-button-bg: var(--pint-red);
+    --bp-button-ink: var(--pint-cream);
+    --pour-glass: var(--pint-brown);
+    --pour-glass-fill: rgba(74, 37, 12, .15);
+    --pour-empty: rgba(255, 255, 255, .5);
+    --pour-right: #2e7a45;
+    --pour-wrong: var(--pint-red);
+}
+
+:where(:root[data-theme="beer"]) {
+    /* The sea around the state */
+    .bp-svg {
+        border-radius: 12px;
+        background: rgba(61, 107, 143, .1);
+    }
+
+    /* Bottle caps: a dotted crimped edge around each stamp */
+    .bp-dot {
+        stroke-width: 2.5px;
+        stroke-dasharray: 1.6 1.4;
+    }
+
+    .bp-entry {
+        border: 2px solid rgba(74, 37, 12, .25);
+        background-color: #fffdf6;
+    }
+
+    .bp-entry-name,
+    .bp-card-name,
+    .pour-score strong {
+        font-family: var(--pint-display);
+        font-weight: normal;
+    }
+
+    .bp-card-name {
+        color: var(--pint-red);
+    }
+
+    .bp-badge {
+        color: var(--pint-cream);
+    }
+
+    .deck-card {
+        border-width: 3px;
+        box-shadow: inset 0 0 0 4px var(--pint-cream), inset 0 0 0 5.5px rgba(74, 37, 12, .35), var(--bp-card-shadow);
+    }
+
+    .bp-group h4,
+    .pour-clues dt,
+    .pour-label {
+        color: var(--pint-brown);
+    }
+
+    .pour-taste-mark {
+        color: var(--pint-cream);
+    }
+}

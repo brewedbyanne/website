@@ -614,3 +614,26 @@
         text-shadow: var(--term-glow);
     }
 }
+
+/* ---------- Beer: a pint behind cream labels ---------- */
+
+:where(:root[data-theme="beer"]) .qotd-page {
+    --qd-accent: var(--pint-red);
+    --qd-accent-ink: var(--pint-cream);
+    --qd-muted: var(--pint-muted);
+    --qd-line: rgba(74, 37, 12, .3);
+    --qd-chip: rgba(243, 179, 51, .2);
+    --qd-code-bg: #f6ead0;
+    --qd-code-ink: var(--pint-ink);
+    --qd-bad: var(--pint-red);
+    --qd-warn: #9a6200;
+    --qd-good: #2e7a45;
+    --qd-radius: 10px;
+}
+
+:where(:root[data-theme="beer"]) {
+    .qotd-button {
+        border-radius: 999px;
+        font-weight: 700;
+    }
+}

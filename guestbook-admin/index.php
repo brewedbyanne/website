@@ -191,7 +191,7 @@ function show()
 
 <body>
     <h1>Guestbook</h1>
-    <p class="muted">New entries stay hidden until you approve them. <a href="../guestbook.html">See the guestbook</a></p>
+    <p class="muted">New entries stay hidden until you approve them. <a href="../guestbook.html">See the guestbook</a> · <a href="beer.php">Brewery sorter</a></p>
 
     <h2>To read (<?= count($pending) ?>)</h2>
     <?php if ($pending) : ?>

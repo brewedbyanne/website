@@ -807,3 +807,33 @@
         border-radius: 0;
     }
 }
+
+/* ---------- Beer: a pint behind cream labels ---------- */
+
+:where(:root[data-theme="beer"]) .stats-page {
+    /* Same chart color as the books page, checked against the label cream */
+    --st-accent: #b3412a;
+    --st-surface: var(--pint-cream);
+    --st-muted: var(--pint-muted);
+    --st-grid: rgba(74, 37, 12, .1);
+    --st-axis: rgba(74, 37, 12, .45);
+    --st-highlight: rgba(74, 37, 12, .06);
+    --st-tip-bg: var(--pint-foam);
+    --st-tip-ink: var(--pint-ink);
+    --st-tip-border: var(--pint-brown);
+    --st-chart-font: var(--pint-body);
+    --st-arrow: var(--pint-muted);
+}
+
+:where(:root[data-theme="beer"]) {
+    .stats-button {
+        border-color: var(--pint-brown);
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .stats-tile-value {
+        font-family: var(--pint-display);
+        font-weight: normal;
+    }
+}

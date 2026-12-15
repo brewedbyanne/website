@@ -401,6 +401,7 @@ html {
 .look-swatches i:nth-child(3) { background: #6b8cff; }
 .look-swatches i:nth-child(4) { background: #ff1f3d; }
 .look-swatches i:nth-child(5) { background: #4dff8f; }
+.look-swatches i:nth-child(6) { background: linear-gradient(#fffaf0 0 3px, #f3b333 3px); }
 
 .nav-looks-title {
     margin: 0;
@@ -474,6 +475,12 @@ html {
     background: linear-gradient(#4dff8f, #4dff8f) 5px 6px / 4px 3px no-repeat,
         linear-gradient(#19a957, #19a957) 11px 6px / 16px 3px no-repeat,
         linear-gradient(#19a957, #19a957) 5px 12px / 12px 3px no-repeat, #050a06;
+}
+
+[data-set-theme="beer"] .look-chip {
+    background: radial-gradient(circle at 9px 15px, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 22px 11px, #fff 0 1.2px, transparent 1.7px),
+        linear-gradient(#fffaf0 0 6px, #f8cf62 6px, #e39a26);
 }
 
 /* Say hi (the contact page) */
