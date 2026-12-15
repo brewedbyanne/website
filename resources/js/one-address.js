@@ -38,8 +38,10 @@
     const atOld = local ? host === '127.0.0.1' : OLD.indexOf(host) >= 0;
     const atHome = local ? host === 'localhost' : host === HOME;
     const homeOrigin = local ? 'http://localhost:' + location.port : 'https://' + HOME;
+    // Every game's manifest asks for standalone. Don't also check display-mode: fullscreen, which a
+    // plain browser window in full screen matches too (Chrome on a Mac), sending it down the app path.
     const standalone = navigator.standalone === true ||
-        window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: standalone)').matches ||
         (local && /[?&]standalone=1(&|$)/.test(location.search));
 
     // ---------- What moves ----------

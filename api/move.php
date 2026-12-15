@@ -10,7 +10,7 @@
  *
  *   POST {saves}      from moving.html in an old app: kept for 30 days; answers a short code
  *   GET               from a new app: everything sent from the same network in that time
- *   GET ?code=K7QM4P  from a new app: what was sent with that code, from any network
+ *   GET ?code=K7QM9P  from a new app: what was sent with that code, from any network
  *
  * "The same network" is the visitor's internet address, kept only as a salted hash, the same
  * way the guestbook's rate limit does. Only the site's own save keys are accepted.
@@ -21,7 +21,9 @@ const MV_DAYS = 30;
 const MV_MAX_BYTES = 65536;    // per save
 const MV_SENDS_PER_HOUR = 30;  // an old app sends each time it's opened
 const MV_TRIES_PER_HOUR = 20;  // code lookups, so codes can't be guessed
-const MV_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+// No vowels (or 3 and 4, which read as E and A), so a code can't spell a word; no 0/O or 1/I/L
+// either. Codes made before this change used vowels too, and still look up fine.
+const MV_CODE_CHARS = 'BCDFGHJKMNPQRSTVWXZ256789';
 const MV_KEYS = [
     'makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save', 'storyBot.save',
     'qotd.save', 'shipIt.save', 'dialItIn.save', 'bugSquashBest',
