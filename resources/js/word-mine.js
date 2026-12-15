@@ -290,22 +290,10 @@
     // ---------- Sounds (little chiptune blips, made on the fly) ----------
 
     const sound = (function () {
-        let audio = null;
-
-        function context() {
-            if (!audio) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) {
-                    return null;
-                }
-                audio = new AudioContext();
-            }
-            // iPads only allow sound after a tap, so this gets called from tap handlers
-            if (audio.state === 'suspended') {
-                audio.resume();
-            }
-            return audio;
-        }
+        // One audio context for the whole page, which game-audio.js keeps working on iPads
+        // (they stop it whenever the app goes to the background or the screen locks)
+        const shared = window.gameAudio || { get: () => null, wake: () => null };
+        const context = shared.get;
 
         function tone({ freq, to, dur = 0.12, type = 'square', vol = 0.08, delay = 0 }) {
             const a = !state.muted && context();
@@ -328,7 +316,7 @@
         }
 
         return {
-            wake: context,
+            wake: shared.wake,
             key() {
                 tone({ freq: 520, dur: 0.04, vol: 0.04 });
             },

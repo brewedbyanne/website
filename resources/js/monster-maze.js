@@ -745,22 +745,12 @@
     // ---------- Sounds ----------
 
     const sound = (function () {
-        let audio = null;
         let rumble = null; // a second and a half of low noise, made once, for thunder
 
-        function context() {
-            if (!audio) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) {
-                    return null;
-                }
-                audio = new AudioContext();
-            }
-            if (audio.state === 'suspended') {
-                audio.resume();
-            }
-            return audio;
-        }
+        // One audio context for the whole page, which game-audio.js keeps working on iPads
+        // (they stop it whenever the app goes to the background or the screen locks)
+        const shared = window.gameAudio || { get: () => null, wake: () => null };
+        const context = shared.get;
 
         function tone({ freq, to, dur = 0.15, type = 'sine', vol = 0.1, delay = 0 }) {
             const a = !state.muted && context();
@@ -783,7 +773,7 @@
         }
 
         return {
-            wake: context,
+            wake: shared.wake,
             step() {
                 tone({ freq: 660 + Math.random() * 120, dur: 0.04, type: 'triangle', vol: 0.04 });
             },

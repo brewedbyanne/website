@@ -142,21 +142,10 @@
     // ---------- Sounds ----------
 
     const sound = (function () {
-        let audio = null;
-
-        function context() {
-            if (!audio) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) {
-                    return null;
-                }
-                audio = new AudioContext();
-            }
-            if (audio.state === 'suspended') {
-                audio.resume();
-            }
-            return audio;
-        }
+        // One audio context for the whole page, which game-audio.js keeps working on iPads
+        // (they stop it whenever the app goes to the background or the screen locks)
+        const shared = window.gameAudio || { get: () => null, wake: () => null };
+        const context = shared.get;
 
         function tone({ freq, to, dur = 0.15, type = 'sine', vol = 0.1, delay = 0 }) {
             const a = !state.muted && context();
@@ -179,7 +168,7 @@
         }
 
         return {
-            wake: context,
+            wake: shared.wake,
             click() {
                 tone({ freq: 880, dur: 0.05, type: 'triangle', vol: 0.06 });
             },
