@@ -23,6 +23,42 @@
     }
 }
 
+/* The command prompt shaking a mystery box or wobbling after a rude noise ('labubu', 'fart') */
+@keyframes terminal-shake {
+    0%,
+    100% {
+        transform: none;
+    }
+
+    25%,
+    75% {
+        transform: translateX(-6px) rotate(-.6deg);
+    }
+
+    50% {
+        transform: translateX(6px) rotate(.6deg);
+    }
+}
+
+/* The whole page jumping at the end of a sneeze ('sneeze') */
+@keyframes terminal-sneeze {
+    15% {
+        transform: translate(-12px, 8px) rotate(-1.5deg);
+    }
+
+    30% {
+        transform: translate(12px, -8px) rotate(1.5deg);
+    }
+
+    50% {
+        transform: translate(-6px, 4px);
+    }
+
+    70% {
+        transform: translate(4px, -2px);
+    }
+}
+
 /* A faint band of brighter phosphor rolling down the screen, like an old CRT refreshing */
 @keyframes terminal-sweep {
     from {
@@ -739,6 +775,19 @@
 
     .term-prompt:focus-within {
         border-color: var(--term-bright);
+    }
+
+    /* For the silly commands in terminal.js (type 'silly') */
+    .term-prompt.is-shaking {
+        animation: terminal-shake .3s ease-in-out 4;
+    }
+
+    .term-prompt.is-wobbling {
+        animation: terminal-shake .6s ease-in-out 2;
+    }
+
+    .term-sneezed > * {
+        animation: terminal-sneeze .7s ease-out;
     }
 
     /* ---------- Smaller screens and reduced motion ---------- */

@@ -54,8 +54,75 @@
     box.append(intro, output, line);
 
     function say(text, kind) {
-        output.append(el("p", kind ? "is-" + kind : "", text));
+        var p = el("p", kind ? "is-" + kind : "", text);
+        output.append(p);
+        return p;
     }
+
+    // ---------- For the silly commands (type 'silly'): things that happen over a second or two ----------
+
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function later(ms, fn) {
+        setTimeout(function () {
+            fn();
+            box.scrollIntoView({ block: "end" });
+        }, ms);
+    }
+
+    function pick(list, notThis) {
+        var choice;
+        do {
+            choice = list[Math.floor(Math.random() * list.length)];
+        } while (list.length > 1 && choice === notThis);
+        return choice;
+    }
+
+    // Shake something by adding a class for a moment (terminal.css has the shakes; calm visitors get none)
+    function shake(target, className) {
+        target.classList.remove(className);
+        void target.offsetWidth; // so pressing it again restarts the shake
+        target.classList.add(className);
+        setTimeout(function () { target.classList.remove(className); }, 1600);
+    }
+
+    // Flip one line of output through some frames, like a flipbook (calm visitors just see the last one)
+    function flipbook(frames, ms, done) {
+        var p = say(frames[calm ? frames.length - 1 : 0]);
+        var i = calm ? frames.length : 0;
+        var timer = setInterval(function () {
+            i++;
+            if (i >= frames.length) {
+                clearInterval(timer);
+                if (done) later(150, done);
+                return;
+            }
+            p.textContent = frames[i];
+        }, ms);
+    }
+
+    var PRIZES = [
+        "It's a Labubu! It's grinning at you with all its pointy teeth. 😁",
+        "It's... one sock. 🧦 Just one sock. Where did the other one go?",
+        "It's a potato wearing bunny ears. 🥔🐰",
+        "It's empty! The Labubu ran away. Check under your bed! 🛏️",
+        "It's a tiny dinosaur. It says RAWR. 🦖",
+        "It's a Labubu in a banana costume. 🍌 So fancy.",
+        "It's a rubber duck. Quack quack. 🦆",
+        "It's a Labubu, but it's upside down and very confused. 🙃",
+    ];
+    var JOKES = [
+        ["What do you call a sleeping dinosaur?", "A dino-snore!"],
+        ["Why did the cookie go to the doctor?", "It felt crummy!"],
+        ["What do you call a bear with no teeth?", "A gummy bear!"],
+        ["What did the ocean say to the beach?", "Nothing. It just waved!"],
+        ["Why did the banana go to the doctor?", "It wasn't peeling well!"],
+        ["What's a robot's favorite snack?", "Computer chips!"],
+        ["What do you call a fish with no eyes?", "A fsh!"],
+        ["What has four wheels and flies?", "A garbage truck!"],
+        ["Knock knock!\nWho's there?\nInterrupting cow.\nInterrupting c-", "MOOOOO! 🐄"],
+    ];
+    var lastPrize, lastJoke, boxesOpened = 0;
 
     function go(name) {
         if (!name || name === "~" || name === "/" || name === "..") name = "home";
@@ -153,7 +220,7 @@
         },
         play: function () {
             say("Grown-ups: today's puzzles are at 'cd query' (SQL), 'cd ship-it' (A/B tests) and 'cd dial-it-in' (espresso).\n" +
-                "Kids (and kids at heart): 'cd games'.");
+                "Kids (and kids at heart): 'cd games', or type 'silly'.");
         },
         date: function () {
             say(new Date().toString());
@@ -190,11 +257,88 @@
         hello: function () {
             say("Hi! Type 'help' to see what I can do.");
         },
+
+        // ---------- Silly stuff, mostly for kids (left out of 'help'; 'play' points here) ----------
+
+        silly: function () {
+            say([
+                "Silly stuff to type:",
+                "  labubu    open a mystery box",
+                "  joke      hear a joke",
+                "  dance     watch me dance",
+                "  vroom     zoom zoom",
+                "  sneeze    uh oh...",
+                "  fart      you know what this does",
+            ].join("\n"));
+        },
+        // A blind box: shake it, then see what's inside (now and then a golden one)
+        labubu: function () {
+            say("📦 You got a mystery box! Shake, shake, shake...");
+            shake(box, "is-shaking");
+            later(1300, function () {
+                boxesOpened++;
+                if (Math.random() < 1 / 12) {
+                    say("✨ SECRET EDITION ✨ A GOLDEN Labubu! Quick, go show a grown-up! 🏆");
+                } else {
+                    lastPrize = pick(PRIZES, lastPrize);
+                    say(lastPrize);
+                }
+                if (boxesOpened === 1) say("Type 'labubu' again to open another one!");
+            });
+        },
+        joke: function () {
+            lastJoke = pick(JOKES, lastJoke);
+            var punchline = lastJoke[1];
+            say(lastJoke[0]);
+            later(2000, function () { say(punchline + " 😂"); });
+        },
+        dance: function () {
+            var moves = [
+                "  o  \n /|\\ \n / \\ ",
+                " \\o/ \n  |  \n / \\ ",
+                "  o/ \n /|  \n / > ",
+                " \\o  \n  |\\ \n < \\ ",
+            ];
+            var steps = [0, 1, 2, 1, 3, 1, 2, 3];
+            var notes = ["♪", "  ♫", "♪ ♫", "  ♪ ♫"];
+            var frames = [];
+            for (var i = 0; i < 20; i++) frames.push(notes[i % 4] + "\n" + moves[steps[i % 8]]);
+            frames.push(" \n" + moves[0]);
+            flipbook(frames, 230, function () { say("*takes a bow* Thank you, thank you. 🙇"); });
+        },
+        // The car drives in from the right, exhaust trailing behind it
+        vroom: function () {
+            var frames = [];
+            for (var gap = 22; gap >= 0; gap -= 2) frames.push(" ".repeat(gap) + "🚗💨");
+            flipbook(frames, 70, function () { say("VROOM VROOM! Beep beep!"); });
+        },
+        // Builds up for a second, then the whole page jumps
+        sneeze: function () {
+            var p = say("ah...");
+            later(500, function () { p.textContent = "ah... ah..."; });
+            later(1000, function () { p.textContent = "ah... ah... AAAH..."; });
+            later(1600, function () {
+                p.textContent = "ah... ah... AAAH... CHOOOOO! 🤧";
+                shake(document.body, "term-sneezed");
+            });
+            later(2600, function () { say("Sorry! I think I got some on your screen. 🧻"); });
+        },
+        fart: function () {
+            say(pick(["pfffffffffT 💨", "BRAAAAAAP 💨", "squeeeeeeeak... 💨", "pbbbbbbbbt 💨"]));
+            shake(box, "is-wobbling");
+            later(900, function () { say("...excuse me! 😳"); });
+            later(2100, function () { say("(It wasn't me. It was the computer.)"); });
+        },
     };
     COMMANDS.emacs = COMMANDS.vim;
     COMMANDS.nano = COMMANDS.vim;
     COMMANDS.hi = COMMANDS.hello;
     COMMANDS.man = COMMANDS.help;
+    COMMANDS.labubus = COMMANDS.labubu;
+    COMMANDS.jokes = COMMANDS.joke;
+    COMMANDS.zoom = COMMANDS.vroom;
+    COMMANDS.achoo = COMMANDS.sneeze;
+    COMMANDS.toot = COMMANDS.fart;
 
     function run(text) {
         var words = text.trim().split(/\s+/);
