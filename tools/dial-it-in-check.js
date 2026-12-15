@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Checks Dial It In's coffee: the sweet spot is the only perfect setting for every bag, a
- * careful player following the barista notes on the page finishes inside six shots, and a
- * perfect player (on a sample of bags) needs only a few. Also checks a run of daily and
- * practice bags read properly.
+ * Checks Dial It In's coffee: the sweet spot is the only perfect setting for every bag, a player
+ * who just follows the barista's tip after every shot (E.advise, the same one the page shows)
+ * finishes inside six shots, and a perfect player (on a sample of bags) needs only a few. Also
+ * checks every tip reads properly, and that a run of daily and practice bags read properly.
  *
  *     node tools/dial-it-in-check.js [days]
  */
@@ -12,16 +12,15 @@ const E = require(path.join(__dirname, "../resources/js/dial-it-in-engine.js"));
 
 const DAYS = Number(process.argv[2]) || 1000;
 const problems = [];
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const START = { g: E.GRIND.start, d: E.DOSE.start, t: E.TEMP.start };
 
 // Every sweet spot a bag can have (see ROASTS and makeBag in the engine)
 const targets = [];
 Object.values(E.ROASTS).forEach((roast) => {
     for (let g = roast.grind[0]; g <= roast.grind[1]; g++)
-        for (let d = 2; d <= 10; d++)
+        for (let d = E.DOSE_RANGE[0]; d <= E.DOSE_RANGE[1]; d++)
             for (let t = roast.temp[0]; t <= roast.temp[1]; t++)
-                E.SECONDS_PER_STEP.forEach((k) => targets.push({ g, d, t, k }));
+                E.SECONDS_PER_STEP.forEach((k) => targets.push({ g, d, t, k, roast }));
 });
 
 const ALL = [];
@@ -42,31 +41,32 @@ targets.forEach((target) => {
     if (perfect !== 1) problems.push(`target ${JSON.stringify(target)}: ${perfect} perfect settings`);
 });
 
-// 2. A careful player: fix the body with the dose, the time with the grind (assuming 3 seconds a
-//    step until two shots show the real number), then the taste with the water.
-const GUESS = [0, 1.5, 3, 6]; // how many notches each word level probably means
-function careful(target) {
+// 2. Following the barista's tip after every shot, starting from the middle of every dial, or
+//    from the middle of the ranges the bag card gives. Every tip must read properly and move at
+//    least one dial.
+const fromBagCard = ({ roast }) => ({
+    g: Math.round((roast.grind[0] + roast.grind[1]) / 2),
+    d: E.DOSE.start,
+    t: Math.round((roast.temp[0] + roast.temp[1]) / 2),
+});
+const name = ({ g, d, t, k }) => `{g:${g},d:${d},t:${t},k:${k}}`;
+function followTips(target, start) {
     const bag = { target };
-    let s = { ...START };
-    let perStep = 3;
-    let prev = null;
+    const shots = [];
+    let s = { ...start };
     for (let n = 1; n <= 15; n++) {
         const shot = E.pull(bag, s);
         if (shot.perfect) return n;
-        if (prev && prev.s.g !== s.g && prev.s.d === s.d && shot.time !== prev.shot.time) {
-            perStep = clamp(Math.abs((shot.time - prev.shot.time) / (s.g - prev.s.g)), 1, 5);
+        shots.push(shot);
+        const tip = E.advise(shots);
+        const text = tip.lines.map((l) => l.text).join(" ") + " " + tip.summary;
+        if (/undefined|NaN|null|\$\{|\b1 (clicks|steps|degrees|notches)\b/.test(text)) problems.push(`tip for ${name(target)}: bad text ${text}`);
+        const { g, d, t } = tip.next;
+        if (g === s.g && d === s.d && t === s.t) {
+            problems.push(`tip for ${name(target)} says change nothing at ${JSON.stringify(s)}`);
+            return 99;
         }
-        const side = (w) => (w.side === "high" ? 1 : -1);
-        const dd = shot.body.level ? Math.round(-side(shot.body) * GUESS[shot.body.level]) : 0;
-        const dg = Math.round((shot.time + 1.5 * dd - E.TARGET_TIME) / perStep);
-        const tasteGuess = shot.taste.level ? side(shot.taste) * GUESS[shot.taste.level] : 0;
-        const dt = Math.round(-(tasteGuess - dg));
-        prev = { s, shot };
-        s = {
-            g: clamp(s.g + dg, E.GRIND.min, E.GRIND.max),
-            d: clamp(s.d + dd, E.DOSE.min, E.DOSE.max),
-            t: clamp(s.t + dt, E.TEMP.min, E.TEMP.max),
-        };
+        s = tip.next;
     }
     return 99;
 }
@@ -121,15 +121,17 @@ const avg = (counts) => {
     return (Object.entries(counts).reduce((sum, [n, c]) => sum + Number(n) * c, 0) / total).toFixed(2);
 };
 
-const carefulCounts = tally(targets, careful);
+const middleCounts = tally(targets, (target) => followTips(target, START));
+const cardCounts = tally(targets, (target) => followTips(target, fromBagCard(target)));
 const sample = targets.filter((_, i) => i % 25 === 0);
 const perfectCounts = tally(sample, perfect);
 console.log(`${targets.length} possible bags (sweet spot × seconds per grind step)`);
-console.log(`careful player shots → ${show(carefulCounts)} (average ${avg(carefulCounts)})`);
-console.log(`perfect player shots → ${show(perfectCounts)} (average ${avg(perfectCounts)}, ${sample.length} bags)`);
-Object.entries(carefulCounts).forEach(([n, c]) => {
-    if (Number(n) > E.SHOTS) problems.push(`a careful player needs ${n} shots for ${c} bags`);
-});
+console.log(`following the tips from the middle      → ${show(middleCounts)} (average ${avg(middleCounts)})`);
+console.log(`following the tips from the bag's ranges → ${show(cardCounts)} (average ${avg(cardCounts)})`);
+console.log(`perfect player                          → ${show(perfectCounts)} (average ${avg(perfectCounts)}, ${sample.length} bags)`);
+[middleCounts, cardCounts].forEach((counts) => Object.entries(counts).forEach(([n, c]) => {
+    if (Number(n) > E.SHOTS) problems.push(`following the tips needs ${n === "99" ? "forever" : n + " shots"} for ${c} bags`);
+}));
 
 // 4. Bags read properly, stay the same and keep their sweet spot off the edges of the dials
 for (let n = 1; n <= DAYS; n++) {

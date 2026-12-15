@@ -127,6 +127,7 @@
         else $("#di-tasting").textContent = "Set the dials and pull your first shot.";
         drawCup(last || null, last ? 1 : 0);
         $("#di-timer").textContent = last ? `${last.time} s` : "0 s";
+        drawTip(last && !over && !pouring);
         $("#di-done").hidden = !over;
         if (over) drawDone();
         drawStats();
@@ -176,6 +177,24 @@
         $("#di-log-body").replaceChildren(...rows);
         $("#di-log").hidden = rows.length === 0;
     }
+
+    // The barista reads the latest shot (see advise in the engine)
+    function drawTip(show) {
+        const tip = $("#di-tip");
+        tip.hidden = !show;
+        if (!show) return;
+        tip.open = !!save.tipOpen;
+        const advice = E.advise(round.pulled);
+        $("#di-tip-list").replaceChildren(...advice.lines.map((line) =>
+            h("li", { class: `di-tip-${line.dial}` }, h("strong", null, `${line.label}: `), line.text)));
+        $("#di-tip-next").textContent = advice.summary;
+    }
+
+    $("#di-tip").addEventListener("toggle", () => {
+        if (save.tipOpen === $("#di-tip").open) return;
+        save.tipOpen = $("#di-tip").open;
+        store();
+    });
 
     function showTasting(shot, number) {
         const text = shot.perfect
@@ -232,6 +251,7 @@
 
         pouring = true;
         $("#di-pull").disabled = true;
+        $("#di-tip").hidden = true;
         $("#di-tasting").textContent = "Pulling…";
         const duration = Math.min(1800, 500 + shot.time * 30);
         const began = performance.now();

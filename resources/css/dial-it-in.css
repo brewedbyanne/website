@@ -314,6 +314,37 @@
     font-weight: 700;
 }
 
+/* ---------- The barista's tip ---------- */
+
+.di-tip {
+    margin-top: .6rem;
+    border: 1px solid var(--di-line);
+    border-radius: var(--di-radius);
+}
+
+.di-tip summary {
+    padding: .5rem .9rem;
+    color: var(--di-accent);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.di-tip[open] summary {
+    border-bottom: 1px solid var(--di-line);
+}
+
+.di-tip-list {
+    display: grid;
+    gap: .45rem;
+    margin: .65rem 0 0;
+    padding: 0 .9rem 0 2rem;
+}
+
+.di-tip-next {
+    margin: .6rem .9rem .75rem;
+    font-weight: 700;
+}
+
 /* ---------- The shot log ---------- */
 
 .di-log-wrap {

@@ -110,6 +110,14 @@
                     </div>
 
                     <p class='di-tasting' id='di-tasting'>Set the dials and pull your first shot.</p>
+
+                    <!-- The barista's tip for the latest shot (E.advise). Closed until you ask; once
+                         open it stays open for later shots and bags. -->
+                    <details class='di-tip' id='di-tip' hidden>
+                        <summary>Ask the barista</summary>
+                        <ul class='di-tip-list' id='di-tip-list'></ul>
+                        <p class='di-tip-next' id='di-tip-next'></p>
+                    </details>
                 </div>
             </div>
 
@@ -143,12 +151,16 @@
                     Each step moves the taste one notch and the time 2 to 4 seconds, depending on the beans. Two shots
                     with different grinds tell you which.</li>
                 <li><strong>Dose</strong>: more coffee gives a heavier body (one notch per half gram) and runs a little
-                    slower (about 3 seconds per gram). It doesn't change the taste.</li>
+                    slower (about 3 seconds per gram). It doesn't change the taste. Every bag's sweet spot is
+                    between 16 and 20 g.</li>
                 <li><strong>Water</strong>: hotter tastes more bitter, cooler more sour, one notch per degree. It
                     doesn't change the time.</li>
                 <li><strong>The words</strong>: “a touch” means 1 or 2 notches off, the plain word means 3 or 4,
                     and “very”, “watery” or “syrupy” means 5 or more.</li>
             </ul>
+            <p>Stuck? After any shot, <strong>Ask the barista</strong> reads it for you one dial at a time:
+                body first, then time, then taste. It only looks at your latest shot, so you can beat it by
+                thinking across all of them.</p>
             <p class='di-muted'>Real espresso is messier than this, but not by as much as you'd think.</p>
         </section>
 
