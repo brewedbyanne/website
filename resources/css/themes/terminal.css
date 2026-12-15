@@ -567,9 +567,68 @@
         opacity: 1;
     }
 
-    .contact-links img {
-        margin-right: 12px;
-        filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.6) brightness(.85) contrast(1.25);
+    /* Contact: one command per line, with a comment saying what it's for. The card's words stay
+       for screen readers; the command and comment on screen are left out of what they read. */
+    .contact-links {
+        grid-template-columns: 1fr;
+        gap: .15rem;
+    }
+
+    .contact-icon {
+        display: none;
+    }
+
+    .contact-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .contact-card > a {
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+        padding: .3rem 0;
+        color: var(--term-bright);
+        text-shadow: var(--term-glow);
+    }
+
+    .contact-card > a::before {
+        content: "$ " attr(data-cmd) / "";
+        overflow-wrap: anywhere;
+    }
+
+    .contact-card > a::after {
+        content: "# " attr(data-note) / "";
+        color: var(--term-dim);
+        text-shadow: none;
+    }
+
+    .contact-card > a:hover::before {
+        text-decoration: underline;
+    }
+
+    .contact-copy {
+        margin-right: 0;
+        padding: 0 .25rem;
+        border: 0;
+        background: none;
+        color: var(--term-amber);
+        font-size: inherit;
+    }
+
+    .contact-copy::before {
+        content: "[" / "";
+    }
+
+    .contact-copy::after {
+        content: "]" / "";
+    }
+
+    .contact-copy:hover {
+        text-decoration: underline;
     }
 
     .project-list {

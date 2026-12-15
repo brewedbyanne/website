@@ -909,25 +909,75 @@ html {
 
 .contact-intro {
     max-width: 40rem;
-    margin: 0 auto 1rem;
+    margin: 0 auto 1.5rem;
     text-align: center;
 }
 
+/* Four cards (email, LinkedIn, GitHub and the guestbook), two by two on wider screens. Each card
+   is one big link; the email card also has a Copy button beside its link. */
 .contact-links {
     display: grid;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
     .contact-links {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-.contact-links li {
-    padding: 1rem;
+.contact-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.contact-card > a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+}
+
+.contact-icon {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+/* The pixel icons are for the Video Game theme only */
+.contact-icon-pixel {
+    display: none;
+}
+
+.contact-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.contact-text strong {
+    font-size: 1.15rem;
+}
+
+.contact-detail {
+    overflow-wrap: anywhere;
+    font-size: .95rem;
+}
+
+.contact-copy {
+    flex: none;
+    margin-right: 1rem;
+    padding: .35rem .85rem;
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
 }
 
 /* ---------- Games page ---------- */

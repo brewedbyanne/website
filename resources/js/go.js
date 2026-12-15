@@ -10,7 +10,7 @@
  */
 (function () {
     var root = document.documentElement;
-    var EMAIL = "Anne.L.Whitman@gmail.com";
+    var EMAIL = "anne@whitman.page";
     var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
     var GAMES = [

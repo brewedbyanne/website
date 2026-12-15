@@ -490,18 +490,58 @@
         color: var(--ud-cyan);
     }
 
-    .contact-links a {
-        font-size: 1.1rem;
+    /* Contact: neon signs that buzz when you point at one */
+    .contact-card {
+        border: 1px solid rgba(255, 42, 109, .75);
+        border-radius: 10px;
+        background-color: var(--ud-panel);
+        box-shadow: 0 0 6px rgba(255, 31, 61, .5), inset 0 0 12px rgba(255, 42, 109, .15);
+        transition: box-shadow .3s, border-color .3s;
     }
 
-    .contact-links img {
-        margin-right: 12px;
-        filter: drop-shadow(0 0 8px rgba(45, 226, 230, .6));
+    .contact-card:hover,
+    .contact-card:focus-within {
+        border-color: var(--ud-cyan);
+        box-shadow: 0 0 10px rgba(45, 226, 230, .7), 0 0 28px rgba(45, 226, 230, .3), inset 0 0 14px rgba(45, 226, 230, .2);
+    }
+
+    .contact-card > a {
+        color: var(--ud-text);
+    }
+
+    .contact-icon {
+        color: var(--ud-cyan);
+        filter: drop-shadow(0 0 6px rgba(45, 226, 230, .8));
         transition: transform .3s;
     }
 
-    .contact-links a:hover img {
+    .contact-card > a:hover .contact-icon {
         transform: rotate(-8deg) scale(1.1);
+    }
+
+    .contact-text strong {
+        color: var(--ud-pink);
+        text-shadow: 0 0 8px rgba(255, 42, 109, .8);
+    }
+
+    .contact-card:hover .contact-text strong {
+        animation: upside-down-flicker 1.6s 1;
+    }
+
+    .contact-detail {
+        opacity: .85;
+    }
+
+    .contact-copy {
+        border: 1px solid var(--ud-cyan);
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--ud-cyan);
+        text-shadow: 0 0 6px rgba(45, 226, 230, .8);
+    }
+
+    .contact-copy:hover {
+        background-color: rgba(45, 226, 230, .12);
     }
 
     .project-list {

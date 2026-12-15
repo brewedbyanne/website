@@ -540,19 +540,60 @@
         text-transform: uppercase;
     }
 
-    .contact-links li {
+    /* Each way to reach me is its own little boxed ad */
+    .contact-links {
+        gap: .75rem;
+    }
+
+    .contact-card {
+        border: 1px solid var(--news-ink);
+    }
+
+    .contact-card > a {
+        gap: .85rem;
         padding: .75rem 1rem;
+        color: var(--news-ink);
     }
 
-    .contact-links a {
-        font-size: 1.15rem;
-        font-weight: 600;
+    .contact-card > a:hover strong {
+        color: var(--news-red);
     }
 
-    .contact-links img {
-        width: 40px;
-        margin-right: .75rem;
-        filter: grayscale(1) contrast(1.2);
+    .contact-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .contact-text strong {
+        font-family: var(--news-sans);
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .contact-detail {
+        font-family: var(--news-serif);
+        font-size: 1rem;
+        font-style: italic;
+        color: var(--news-muted);
+    }
+
+    .contact-copy {
+        border: 1px solid var(--news-ink);
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--news-ink);
+        font-family: var(--news-sans);
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .contact-copy:hover {
+        background-color: var(--news-ink);
+        color: var(--news-paper);
     }
 
     /* ---------- Games: printed in black and white, in color when you point at one ---------- */

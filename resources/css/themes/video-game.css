@@ -485,13 +485,101 @@
         color: var(--vg-white);
     }
 
-    .contact-links a {
-        font-family: var(--vg-pixel-font);
-        font-size: .75rem;
+    /* ---------- Contact: menu blocks with pixel icons; the one you point at gets a ▶ and hops ---------- */
+
+    .contact-icon-line {
+        display: none;
     }
 
-    .contact-links img {
-        margin-right: 12px;
+    .contact-icon-pixel {
+        display: block;
+        width: 36px;
+        height: 36px;
+    }
+
+    .contact-card {
+        border: 3px solid var(--vg-ink);
+        background-color: var(--vg-white);
+        box-shadow: 4px 4px 0 var(--vg-ink);
+    }
+
+    .contact-card:hover,
+    .contact-card:focus-within {
+        background-color: var(--vg-yellow);
+        animation: video-game-bump .25s steps(2);
+    }
+
+    .contact-card > a {
+        padding: .9rem 1rem .9rem 1.75rem;
+        color: var(--vg-ink);
+    }
+
+    .contact-card > a::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: .65rem;
+        width: .5rem;
+        height: .875rem;
+        margin-top: -.4375rem;
+        background-color: var(--vg-red);
+        clip-path: var(--vg-arrow-right);
+        visibility: hidden;
+        animation: video-game-blink 1s steps(1) infinite;
+    }
+
+    .contact-card:hover > a::before,
+    .contact-card > a:focus-visible::before {
+        visibility: visible;
+    }
+
+    .contact-text strong {
+        font-family: var(--vg-pixel-font);
+        font-size: .75rem;
+        line-height: 1.8;
+    }
+
+    .contact-detail {
+        font-family: 'VT323', monospace;
+        font-size: 1.25rem;
+        line-height: 1.1;
+    }
+
+    .contact-copy {
+        padding: .5rem .6rem;
+        border: 3px solid var(--vg-ink);
+        border-radius: 0;
+        background-color: var(--vg-red);
+        box-shadow: 2px 2px 0 var(--vg-ink);
+        color: var(--vg-white);
+        font-family: var(--vg-pixel-font);
+        font-size: .55rem;
+    }
+
+    .contact-copy:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+
+    @media (max-width: 420px) {
+        .contact-card > a {
+            gap: .75rem;
+            padding-left: 1.4rem;
+            padding-right: .6rem;
+        }
+
+        .contact-card > a::before {
+            left: .45rem;
+        }
+
+        .contact-icon-pixel {
+            width: 30px;
+            height: 30px;
+        }
+
+        .contact-copy {
+            margin-right: .6rem;
+        }
     }
 
     /* ---------- Home page: a title screen ---------- */

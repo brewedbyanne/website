@@ -426,42 +426,56 @@
         color: var(--cafe-bg);
     }
 
-    /* ---------- Contact ---------- */
+    /* ---------- Contact: raised cards, icons in the accent color ---------- */
 
     .container:has(> .contact-links) {
-        max-width: 900px;
+        max-width: 860px;
     }
 
-    .contact-links {
-        gap: 1rem;
-    }
-
-    .contact-links li {
-        padding: 0;
-    }
-
-    .contact-links a {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1.1rem 1.25rem;
+    .contact-card {
         border: 1px solid var(--cafe-line);
         border-radius: 14px;
         background-color: var(--cafe-surface-raised);
-        color: var(--cafe-text);
-        font-size: 1.15rem;
-        text-decoration: none;
         transition: transform .2s, border-color .2s;
     }
 
-    .contact-links a:hover {
+    .contact-card:hover,
+    .contact-card:focus-within {
         transform: translateY(-2px);
         border-color: var(--cafe-accent);
+    }
+
+    .contact-card > a {
+        color: var(--cafe-text);
+    }
+
+    .contact-card > a:hover strong {
         color: var(--cafe-accent-light);
     }
 
-    .contact-links img {
-        width: 48px;
+    .contact-icon {
+        box-sizing: content-box;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: .7rem;
+        border-radius: 50%;
+        background-color: var(--cafe-accent-soft);
+        color: var(--cafe-accent);
+    }
+
+    .contact-detail {
+        color: var(--cafe-muted);
+    }
+
+    .contact-copy {
+        border: 1px solid var(--cafe-accent);
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--cafe-accent-light);
+    }
+
+    .contact-copy:hover {
+        background-color: var(--cafe-accent-soft);
     }
 
     /* ---------- Games ---------- */

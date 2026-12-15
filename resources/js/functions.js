@@ -255,6 +255,31 @@ $(function () {
         $(this).next(".game-accordion-panel").toggleClass("hide-game-panel");
     });
 
+    // Contact page: Copy puts the email address on the clipboard (handy without a mail app).
+    // If the browser won't allow that, it selects the address so it can be copied by hand.
+    $(".contact-copy").on("click", function () {
+        const button = this;
+        const address = button.dataset.copy;
+        const say = function (text) {
+            button.textContent = text;
+            clearTimeout(button.resetTimer);
+            button.resetTimer = setTimeout(function () { button.textContent = "Copy"; }, 2000);
+        };
+        const selectIt = function () {
+            const detail = button.closest(".contact-card").querySelector(".contact-detail");
+            const range = document.createRange();
+            range.selectNodeContents(detail);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+            say("Selected");
+        };
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(address).then(function () { say("Copied!"); }, selectIt);
+        } else {
+            selectIt();
+        }
+    });
+
     // The Squash the Bugs button on the games page. The game's code loads the first time it's pressed.
     $("#bug-squash-start").on("click", function () {
         if (window.BugSquash) {

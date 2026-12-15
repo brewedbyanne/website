@@ -88,6 +88,7 @@
                 "theme [name]      list the themes, or switch to one",
                 "play              something to do",
                 "guestbook --sign  sign my guestbook",
+                "mail              email me",
                 "date              what time is it here?",
                 "echo <words>      say something back",
                 "history           what you've typed",
@@ -103,8 +104,21 @@
         cd: function (args) {
             go(args[0]);
         },
+        // Pages, plus the two profiles the contact page lists (open github.com/brewedbyanne)
         open: function (args) {
-            go(args[0]);
+            var target = (args[0] || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+            var outside = /^github\.com(\/|$)/.test(target) ? "https://github.com/brewedbyanne"
+                : /^linkedin\.com(\/|$)/.test(target) ? "https://www.linkedin.com/in/anne-whitman" : null;
+            if (!outside) {
+                go(args[0]);
+                return;
+            }
+            say("Opening " + outside.replace("https://", "") + " in a new tab...");
+            window.open(outside, "_blank", "noopener");
+        },
+        mail: function () {
+            say("Opening your mail app. (No mail app? It's anne@whitman.page.)");
+            location.href = "mailto:anne@whitman.page?subject=Hi%20There!";
         },
         pwd: function () {
             say("/home/anne/" + (page === "home" ? "" : page));
