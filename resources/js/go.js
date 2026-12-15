@@ -63,6 +63,8 @@
         GAMES.forEach(function (game) {
             all.push({ section: "Games", title: game.title, desc: game.desc, href: game.href, cmd: "open " + slug(game.href), words: "kids play" });
         });
+        // The one grown-up game without its own page (the others are in the header's Play menu)
+        all.push({ section: "Games", title: "Guess the Pour", desc: "A daily beer style game", href: "beer.html#pour", cmd: "cd beer", words: "beer daily play" });
 
         // The looks press the header's theme buttons, so theme.js and the stats beacon see them as usual
         document.querySelectorAll("#navbar [data-set-theme]").forEach(function (button) {

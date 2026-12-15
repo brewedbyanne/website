@@ -45,10 +45,11 @@
             <nav class='notes-toc' aria-label='On this page'>
                 <a href='#work'>At work</a>
                 <a href='#stats'>Site stats</a>
-                <a href='#themes'>Four looks</a>
+                <a href='#themes'>Six looks</a>
                 <a href='#games'>Games for my son</a>
                 <a href='#voices'>A real voice</a>
                 <a href='#books'>Books vs Pages</a>
+                <a href='#beer'>Brewery passport</a>
                 <a href='#portraits'>8-bit me</a>
                 <a href='#calendar'>Family calendar</a>
                 <a href='#ai'>How I use AI</a>
@@ -147,14 +148,15 @@
         </article>
 
         <article class='container note' id='themes'>
-            <h3>One site, four looks</h3>
+            <h3>One site, six looks</h3>
             <p class='note-hook'>The &ldquo;This site is ugly&rdquo; menu up top restyles every page with CSS alone.</p>
             <p><b class='note-label'>The itch.</b> I've loved CSS Zen Garden since school: one page of HTML, endlessly
                 different designs. My site had a theme menu, but it flashed the old look on every page load and
                 leaned on Bootstrap for everything.</p>
             <p><b class='note-label'>The build.</b> Bootstrap came out entirely, the pages became plain semantic
                 HTML and each theme got its own stylesheet. A late-night coffeehouse, a broadsheet newspaper, an
-                8-bit world and an '80s synthwave nightmare, all from the same markup.</p>
+                8-bit world, an '80s synthwave nightmare, a green-screen terminal with a working command prompt and a
+                pint of beer, all from the same markup.</p>
             <p><b class='note-label'>The snag.</b> The flash. The fix is a few lines in the page's head that put the
                 saved theme in place before the first paint, plus a view transition so switching cross-fades
                 instead of blinking.</p>
@@ -235,6 +237,32 @@
             </p>
         </article>
 
+        <article class='container note' id='beer'>
+            <h3>A brewery passport</h3>
+            <p class='note-hook'>Every New Jersey brewery I've been to, stamped on a hand-drawn map, plus a daily beer
+                game.</p>
+            <p><b class='note-label'>The itch.</b> Weekends usually end at a brewery, and I've been to far too many to
+                list from memory. I wanted a passport I could fill in a few seconds at a time, and a way for visitors
+                to tell me where I'm missing.</p>
+            <p><b class='note-label'>The build.</b> A private sorter deals me all 113 breweries one card at a time:
+                swipe right if I've been, left if not yet, then add what I order. My stamps land on an SVG map of the
+                state. Visitors swipe through the same deck to see how many we share (their answers never leave their
+                browser) and can recommend a place, which shows up once I've approved it. Guess the Pour, the daily
+                game underneath, pours each taster in its style's color, worked out from the brewing world's color
+                scale.</p>
+            <p><b class='note-label'>The snag.</b> The brewery list comes from Open Brewery DB, and only 60 of its 117
+                New Jersey entries had map coordinates. The rest are placed by town from a small lookup table, and the
+                dataset's own pins only count if they land inside New Jersey.</p>
+            <ul class='note-tags' aria-label='Built with'>
+                <li>PHP</li><li>SQLite</li><li>SVG</li><li>Open data</li><li>Game design</li>
+            </ul>
+            <p class='note-links'>
+                <a href='beer.html'>See my passport</a>
+                <a href='beer.html#pour'>Play Guess the Pour</a>
+                <a href='https://github.com/brewedbyanne/website/blob/master/resources/js/beer.js' target='_blank' rel='noopener'>Read the code</a>
+            </p>
+        </article>
+
         <article class='container note' id='portraits'>
             <h3>8-bit me</h3>
             <p class='note-hook'>In the Video Game theme, my photos turn into pixel art.</p>
@@ -285,7 +313,7 @@
                     stats page.</li>
                 <li><b>I review what comes back.</b> I read the changes, push back, ask for another way and decide what
                     ships. When something looks off, like the arrows on the stats page, it goes back for another pass.</li>
-                <li><b>I test on the real thing.</b> My son's iPad, my phone and all four themes. He's a brutal QA
+                <li><b>I test on the real thing.</b> My son's iPad, my phone and all six themes. He's a brutal QA
                     department.</li>
                 <li><b>It changes what's worth building.</b> Ideas that used to die as a weekend of yak shaving now ship
                     in an evening, so my son gets a new game when he asks for one.</li>

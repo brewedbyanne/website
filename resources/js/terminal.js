@@ -220,7 +220,8 @@
             name.focus();
         },
         play: function () {
-            say("Grown-ups: today's puzzles are at 'cd query' (SQL), 'cd ship-it' (A/B tests) and 'cd dial-it-in' (espresso).\n" +
+            say("Grown-ups: today's puzzles are at 'cd query' (SQL), 'cd ship-it' (A/B tests), 'cd dial-it-in' (espresso)\n" +
+                "and 'cd beer' (Guess the Pour).\n" +
                 "Kids (and kids at heart): 'cd games', or type 'silly'.");
         },
         date: function () {

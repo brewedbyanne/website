@@ -44,6 +44,8 @@
         "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
         // The /beer page (same as EPOCH in beer.js) and the Beer theme, which shares its key
         beer: "2026-12-15",
+        // When Guess the Pour started reporting finished flights (the deploy that added the pour event)
+        pour: "2026-12-15",
         terminal: "2026-12-03",
     };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
@@ -471,6 +473,7 @@
             intro.textContent = "Levels beaten and high scores start counting now, so this fills in as people play.";
             table.hidden = true;
             $("#squash-tiles").hidden = true;
+            $("#pour-tiles").hidden = true;
             return;
         }
         // Levels can't be counted from before the beacon (the games never told the server), but every
@@ -506,6 +509,15 @@
             tile("High score", s.rounds ? fmt(s.best) : "None yet", s.rounds ? "Beat it on the Games page" : since),
             tile("Average score", s.rounds ? String(s.average) : "None yet", null),
             tile("Goodreads exports compared", fmt(e.books), `On the books page. ${since}`),
+        );
+
+        // Guess the Pour reports only a finished daily flight, and only from the day it started
+        const p = e.pour || { flights: 0, perfect: 0, average: 0 };
+        const pourSince = `Since ${shortDate(LAUNCHED.pour > e.since ? LAUNCHED.pour : e.since)}`;
+        $("#pour-tiles").replaceChildren(
+            tile("Guess the Pour flights", fmt(p.flights), pourSince),
+            tile("Average flight score", p.flights ? `${p.average} of 5` : "None yet", p.flights ? null : "Play on the beer page"),
+            tile("Perfect flights", p.flights ? fmt(p.perfect) : "None yet", p.flights ? "All five styles named" : null),
         );
     }
 

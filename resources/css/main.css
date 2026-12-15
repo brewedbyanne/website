@@ -113,11 +113,24 @@ button {
     .site-tour {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    /* A tile left alone on the last row stretches across it */
+    .site-tour li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (min-width: 992px) {
     .site-tour {
         grid-template-columns: repeat(3, 1fr);
+    }
+
+    .site-tour li:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+
+    .site-tour li:last-child:nth-child(3n+1) {
+        grid-column: 1 / -1;
     }
 }
 
@@ -1048,6 +1061,10 @@ html {
 
 .dial-it-in-card .game-card-art {
     background-color: #7a4e30;
+}
+
+.guess-the-pour-card .game-card-art {
+    background-color: #d99a2b;
 }
 
 /* The page's three groups: for kids, for everyone and for grown-ups */

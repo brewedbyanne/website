@@ -72,6 +72,7 @@ THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal", "b
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds
+POUR_TASTERS = 5      # Guess the Pour's score is out of five
 MAX_EVENTS_PER_VISIT = 300
 
 BEACON = "/resources/img/wave.gif"
@@ -185,6 +186,7 @@ def total_day(records, ignored):
     bot_views = 0
     themes_read, theme_picks, levels, best_level = Counter(), Counter(), Counter(), {}
     squash = {"rounds": 0, "best": 0, "total": 0}
+    pour = {"flights": 0, "total": 0, "perfect": 0}
     ugly = books = dropped = 0
     events_by_visitor = Counter()
 
@@ -232,6 +234,11 @@ def total_day(records, ignored):
                 squash["rounds"] += 1
                 squash["total"] += n
                 squash["best"] = max(squash["best"], n)
+            elif event == "pour" and as_int(q.get("n"), 0, POUR_TASTERS) is not None:
+                n = int(q["n"])
+                pour["flights"] += 1
+                pour["total"] += n
+                pour["perfect"] += n == POUR_TASTERS
             elif event == "books":
                 books += 1
             elif event != "ignore":
@@ -260,6 +267,7 @@ def total_day(records, ignored):
             "levels": dict(levels),
             "bestLevel": best_level,
             "squash": squash,
+            "pour": pour,
             "books": books,
             "dropped": dropped,
         },
@@ -268,7 +276,8 @@ def total_day(records, ignored):
 
 def has_events(day):
     e = day["events"]
-    return bool(e["themesRead"] or e["themePicks"] or e["ugly"] or e["levels"] or e["squash"]["rounds"] or e["books"])
+    return bool(e["themesRead"] or e["themePicks"] or e["ugly"] or e["levels"] or e["squash"]["rounds"] or e["books"]
+                or e.get("pour", {}).get("flights"))
 
 
 # ---------- Keeping the history ----------
@@ -372,6 +381,7 @@ def summarize(days, now):
     event_days = sorted(k for k, v in days.items() if has_events(v))
     read, picks, levels = Counter(), Counter(), Counter()
     best, squash, ugly, books = {}, {"rounds": 0, "best": 0, "total": 0}, 0, 0
+    pour = {"flights": 0, "total": 0, "perfect": 0}
     for key in event_days:
         e = days[key]["events"]
         add(read, e["themesRead"])
@@ -384,6 +394,9 @@ def summarize(days, now):
         squash["best"] = max(squash["best"], e["squash"]["best"])
         ugly += e["ugly"]
         books += e["books"]
+        # Day files from before Guess the Pour have no pour totals
+        for k in pour:
+            pour[k] += e.get("pour", {}).get(k, 0)
 
     return {
         "generated": now.isoformat(timespec="minutes"),
@@ -409,6 +422,8 @@ def summarize(days, now):
                        for g, _ in ranked(levels)],
             "squash": {"rounds": squash["rounds"], "best": squash["best"],
                        "average": round(squash["total"] / squash["rounds"], 1) if squash["rounds"] else 0},
+            "pour": {"flights": pour["flights"], "perfect": pour["perfect"],
+                     "average": round(pour["total"] / pour["flights"], 1) if pour["flights"] else 0},
             "books": books,
         },
     }

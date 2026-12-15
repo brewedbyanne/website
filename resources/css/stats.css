@@ -111,7 +111,8 @@
     margin-bottom: 1.75rem;
 }
 
-#squash-tiles {
+#squash-tiles,
+#pour-tiles {
     margin: 1.5rem 0 0;
 }
 

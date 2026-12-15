@@ -686,6 +686,8 @@
         if (game.picks.length !== i) return;
         game.picks.push(index);
         saveGame();
+        // A finished daily flight is counted on /stats (just the score; practice flights aren't sent)
+        if (game.mode === "day" && game.picks.length === PER_FLIGHT && window.wave) window.wave("pour", { n: score() });
         showAnswer(i);
         // The paddle moves on now; the stage waits for Next
         const at = game.picks.length;

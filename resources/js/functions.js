@@ -106,7 +106,7 @@ function setNavbarListeners() {
     });
 
     // A click anywhere outside the open menu closes it. Picking a page closes it too; picking a
-    // look doesn't, so you can flip through all five.
+    // look doesn't, so you can flip through all six.
     $(document).on("click", function (ev) {
         const $open = $(TOGGLES).filter("[aria-expanded='true']");
         if (!$open.length) return;
