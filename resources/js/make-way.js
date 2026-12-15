@@ -370,6 +370,9 @@
         // The board size step (see levelConfig) of the last level finished, and of this one
         boardStep: isCount(saved.boardStep) ? saved.boardStep : 0,
         step: 0,
+        // How tricky (see TIGHT_MAX) the last level finished was, and this one is
+        tightStep: isCount(saved.tightStep) ? saved.tightStep : 0,
+        tight: 0,
         hearts: MAX_HEARTS,
         bonks: 0, // this level
         problem: null, // the math problem on screen
@@ -392,6 +395,7 @@
             started: state.started,
             math: { ...savedMath, ...state.math },
             boardStep: state.boardStep,
+            tightStep: state.tightStep,
             coins: state.coins,
             owned: state.owned,
         });
@@ -405,11 +409,16 @@
 
     // ---------- Levels ----------
 
+    // Boards stop growing at level 141 (see levelConfig). After that they get trickier instead:
+    // fewer rides can go at once, so there's more looking before each tap. tight counts the
+    // notches, one every 2 levels from level 142 up to TIGHT_MAX.
+    const TIGHT_MAX = 20;
+
     // How big each level is. Boards grow slowly, and lie the long way on a sideways screen.
     // From level 21, step counts the rows and columns added to an 8 by 8 board, and maxStep can
-    // hold it back (see startLevel).
-    function levelConfig(level, landscape, maxStep = Infinity) {
-        let cols, rows, count, step = 0;
+    // hold it back (see startLevel). maxTight does the same for tight.
+    function levelConfig(level, landscape, maxStep = Infinity, maxTight = Infinity) {
+        let cols, rows, count, step = 0, tight = 0;
         if (level <= 2) {
             [cols, rows, count] = [4, 4, 2 + level];
         } else if (level <= 5) {
@@ -429,11 +438,12 @@
             rows = 8 + Math.ceil(step * 2 / 3);
             const crowding = Math.min(0.31, 0.24 + (level - 21) * 0.004);
             count = Math.round(cols * rows * crowding);
+            tight = Math.max(0, Math.min(TIGHT_MAX, Math.floor((level - 140) / 2), maxTight));
         }
         if (landscape && rows > cols) {
             [cols, rows] = [rows, cols];
         }
-        return { cols, rows, count, step };
+        return { cols, rows, count, step, tight };
     }
 
     function emptyGrid(cols, rows) {
@@ -522,9 +532,101 @@
         return { dir, cells, len };
     }
 
+    // If every free ride drove off at once, over and over, how many would go each time:
+    // [4, 2, 2, 1, ...], or null if the board gets stuck. Each ride's road is looked at once, so
+    // it's quick enough for tighten to call thousands of times.
+    function freeWaves(cols, rows, pieces) {
+        const owner = new Int16Array(cols * rows).fill(-1);
+        pieces.forEach((p, i) => p.cells.forEach(([x, y]) => {
+            owner[y * cols + x] = i;
+        }));
+        const blockers = new Int16Array(pieces.length); // how many rides are on each ride's road
+        const behind = pieces.map(() => []); // the rides whose road each ride is on
+        pieces.forEach((p, i) => {
+            const [dx, dy] = DIRS[p.dir];
+            let [x, y] = p.cells[0];
+            let last = -1;
+            for (; ;) {
+                x += dx;
+                y += dy;
+                if (x < 0 || y < 0 || x >= cols || y >= rows) {
+                    break;
+                }
+                // A ride lying along the road covers squares in a row, so count it once
+                const j = owner[y * cols + x];
+                if (j >= 0 && j !== last) {
+                    blockers[i]++;
+                    behind[j].push(i);
+                }
+                last = j;
+            }
+        });
+        let wave = [];
+        blockers.forEach((n, i) => {
+            if (!n) wave.push(i);
+        });
+        const waves = [];
+        let gone = 0;
+        while (wave.length) {
+            waves.push(wave.length);
+            gone += wave.length;
+            const next = [];
+            wave.forEach(j => behind[j].forEach(i => {
+                if (--blockers[i] === 0) next.push(i);
+            }));
+            wave = next;
+        }
+        return gone === pieces.length ? waves : null;
+    }
+
+    const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
+
+    // Make a board trickier: over and over, turn a ride around or move it somewhere else, and keep
+    // the change if the board can still be cleared with no more rides free at once than before.
+    // (The score adds up the square of each wave in freeWaves, so one big wave of free rides
+    // costs more than several small ones.) Stops once the waves average `goal` rides or fewer.
+    function tighten(cols, rows, pieces, goal) {
+        const grid = emptyGrid(cols, rows);
+        pieces.forEach(p => occupy(grid, p, p));
+        const score = waves => waves.reduce((sum, n) => sum + n * n, 0);
+        let waves = freeWaves(cols, rows, pieces);
+        let best = score(waves);
+        for (let round = 0; round < 5000 && pieces.length / waves.length > goal; round++) {
+            const i = Math.floor(Math.random() * pieces.length);
+            const old = pieces[i];
+            occupy(grid, old, null);
+            let next = null;
+            if (Math.random() < 0.5) {
+                next = { dir: OPPOSITE[old.dir], cells: old.cells.slice().reverse(), len: old.len };
+            } else {
+                for (let tries = 0; tries < 30 && !next; tries++) {
+                    next = randomPiece(cols, rows, grid);
+                }
+            }
+            if (!next) {
+                occupy(grid, old, old);
+                continue;
+            }
+            occupy(grid, next, next);
+            pieces[i] = next;
+            const nextWaves = freeWaves(cols, rows, pieces);
+            if (nextWaves && score(nextWaves) <= best) {
+                waves = nextWaves;
+                best = score(waves);
+            } else {
+                occupy(grid, next, null);
+                occupy(grid, old, old);
+                pieces[i] = old;
+            }
+        }
+        return pieces;
+    }
+
     // Build a board with `count` pieces that can all be cleared. On later levels, also
     // make sure only a few pieces are free at the start, so there's some puzzling to do.
-    function generateLevel(cols, rows, count, level) {
+    // From level 142, tight (0 to TIGHT_MAX) makes it trickier still: the waves of free rides
+    // shrink from about 3.6 rides on average (where untouched boards already are) to 1.8.
+    function generateLevel(cols, rows, count, level, tight = 0) {
         const maxFreeAtStart = level <= 2 ? count : Math.max(1, Math.ceil(count / 3));
         let best = null;
 
@@ -551,6 +653,9 @@
             if (pieces.length === count && free <= maxFreeAtStart) {
                 break;
             }
+        }
+        if (tight > 0) {
+            return tighten(cols, rows, best.pieces, 3.6 - 1.8 * tight / TIGHT_MAX);
         }
         return best.pieces;
     }
@@ -1392,15 +1497,18 @@
         // Never more than one row or column bigger than the last board finished. Boards normally
         // grow slower than that anyway; this is for when he's suddenly behind, like when bigger
         // boards arrived in November 2026 and he was already past level 100 on 8 by 8.
-        const { cols, rows, count, step } = levelConfig(state.level, landscape, state.boardStep + 1);
+        // Trickiness creeps up the same way, at most two notches past the last level finished, so the
+        // first tricky boards (added in December 2026, when he was on level 244) aren't the trickiest.
+        const { cols, rows, count, step, tight } = levelConfig(state.level, landscape, state.boardStep + 1, state.tightStep + 2);
         state.step = step;
+        state.tight = tight;
         state.cols = cols;
         state.rows = rows;
         state.driven = 0;
         state.hearts = MAX_HEARTS;
         state.bonks = 0;
         state.grid = emptyGrid(cols, rows);
-        state.pieces = generateLevel(cols, rows, count, state.level);
+        state.pieces = generateLevel(cols, rows, count, state.level, tight);
         state.pieces.forEach(piece => {
             const [colorName, color] = randomItem(COLORS);
             piece.colorName = colorName;
@@ -1417,6 +1525,8 @@
         updateBar();
         if (state.level === 1) {
             say(RIDES[state.ride].tutorial);
+        } else if (tight && !state.tightStep) {
+            say(withName('Tricky boards from now on{, name}! Only a few can go at a time, so look before you tap.'));
         } else {
             say(withName(randomItem([
                 'Level ' + state.level + '! Find one with a clear ' + RIDES[state.ride].way + '.',
@@ -1568,8 +1678,9 @@
 
     function restartHintTimer() {
         clearTimeout(state.hintTimer);
-        // Big boards take longer to look over, so the sparkle waits longer before giving one away
-        state.hintTimer = setTimeout(showHint, state.level <= 20 ? 8000 : 20000);
+        // Big boards take longer to look over, so the sparkle waits longer before giving one away,
+        // and longer still on tricky boards, where finding the free ones is the whole puzzle
+        state.hintTimer = setTimeout(showHint, state.level <= 20 ? 8000 : state.tight ? 40000 : 20000);
     }
 
     // ---------- Finishing a level ----------
@@ -1579,6 +1690,7 @@
         const finished = state.level;
         state.level++;
         state.boardStep = state.step;
+        state.tightStep = state.tight;
         if (window.wave) window.wave('level', { game: 'make-way', n: finished }); // counted on /stats
         saveProgress();
         sound.win();
@@ -1846,6 +1958,8 @@
             <p class="mw-note">${numbers('Math problems solved so far: ' + state.math.solved)}</p>
             <p class="mw-note">${numbers(`Coins: ${state.coins}. Each level earns ${COINS_PER_LEVEL}, plus ${COINS_FOR_PERFECT} with no bonks ` +
                 `and ${COINS_EVERY_FIFTH} more every 5th level. They buy rides in the shop on the Change ride panel.`)}</p>
+            <p class="mw-note">${numbers(`Boards stop growing at level 141. After that they get trickier instead (fewer rides can go at once), ` +
+                `step by step up to ${TIGHT_MAX}. ` + (state.tight ? `This board is step ${state.tight}.` : 'This board isn\'t tricky yet.'))}</p>
             <button type="button" class="mw-button mw-go" data-action="close">Done</button>
         `, 'grown-ups');
     }
@@ -2117,7 +2231,7 @@
 
     // For poking at in the browser console (and the tests): build a board without playing it
     window.MakeWay = {
-        levelConfig, generateLevel, solvable, blockerOf, emptyGrid, occupy, spriteFor, RIDES,
+        levelConfig, generateLevel, solvable, blockerOf, freeWaves, tighten, TIGHT_MAX, emptyGrid, occupy, spriteFor, RIDES,
         mathProblem, MATH_LEVELS, showMathPanel, showGrownUps, showRidePicker, showShopItem,
         // Testing only: set the coins, e.g. MakeWay.coins(500)
         coins(count) {
