@@ -10,7 +10,7 @@
 (() => {
     const E = window.DialItInEngine;
 
-    const EPOCH = "2026-12-14"; // the day it goes live (LAUNCHED in stats.js matches)
+    const EPOCH = "2026-12-15"; // the day it goes live (LAUNCHED in stats.js matches)
     const TZ = "America/New_York";
     const SAVE_KEY = "dialItIn.save";
     const SQUARES = ["🟩", "🟨", "🟥"];

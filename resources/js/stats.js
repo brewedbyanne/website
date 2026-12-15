@@ -39,8 +39,8 @@
         now: "2026-12-13",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
         "story-bot": "2026-12-08",
-        // Same as EPOCH in ship-it.js and dial-it-in.js: set all four to the day they go live
-        "ship-it": "2026-12-14", "dial-it-in": "2026-12-14",
+        // Same as EPOCH in ship-it.js and dial-it-in.js
+        "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
         terminal: "2026-12-03",
     };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];

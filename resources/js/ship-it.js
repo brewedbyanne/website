@@ -12,7 +12,7 @@
     const E = window.ShipItEngine;
     const { signed, fmt } = E.format;
 
-    const EPOCH = "2026-12-14"; // the day it goes live (LAUNCHED in stats.js matches)
+    const EPOCH = "2026-12-15"; // the day it goes live (LAUNCHED in stats.js matches)
     const TZ = "America/New_York";
     const SAVE_KEY = "shipIt.save";
     const MARKS = { right: "✅", wrong: "❌" };
