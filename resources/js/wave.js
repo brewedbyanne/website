@@ -13,12 +13,12 @@
  * It stays quiet when:
  *   - the browser sends Do Not Track or Global Privacy Control
  *   - this browser clicked "Don't count my visits" on /stats (see IGNORE_KEY)
- *   - the page isn't on annelwhitman.com (the local preview logs to the console instead)
+ *   - the page isn't on the real site (the local preview logs to the console instead)
  */
 (function () {
     var IGNORE_KEY = 'wave-ignore';
     var IGNORE_SENT_KEY = 'wave-ignore-sent';
-    var LIVE = /(^|\.)annelwhitman\.com$/.test(location.hostname);
+    var LIVE = /(^|\.)(whitman\.page|annelwhitman\.com)$/.test(location.hostname);
 
     function storage(key, value) {
         try {

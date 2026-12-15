@@ -372,7 +372,7 @@
         const marks = round.cards.map((_, i) => (isRight(i) ? MARKS.right : MARKS.wrong)).join("");
         const today = numberOn(todayIso());
         const late = round.n !== today ? " (from the archive)" : "";
-        return `Ship It? #${round.n}${late} · ${score()}/5\n${marks}\nannelwhitman.com/ship-it`;
+        return `Ship It? #${round.n}${late} · ${score()}/5\n${marks}\n${location.host}/ship-it`;
     }
 
     async function onShare() {

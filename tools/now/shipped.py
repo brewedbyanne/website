@@ -1,5 +1,5 @@
 """
-Writes the "Recently shipped" list on annelwhitman.com/now: the site's latest commits
+Writes the "Recently shipped" list on the /now page: the site's latest commits
 (short hash, date and subject line), the same ones anyone can see on GitHub.
 
 The deploy runs it (see .cpanel.yml), so each publish updates the list on its own:

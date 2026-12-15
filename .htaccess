@@ -1,4 +1,4 @@
-# annelwhitman.com/games shows the games page (games.html), /books the books page (books.html),
+# /games shows the games page (games.html), /books the books page (books.html),
 # /stats the stats page (stats.html), /build-notes the build notes (build-notes.html), /query
 # Query of the Day (query.html), /now the now page (now.html), /ship-it Ship It? (ship-it.html),
 # /dial-it-in Dial It In (dial-it-in.html) and /guestbook the guestbook (guestbook.html).
@@ -6,6 +6,22 @@
 # inside a games/ folder that isn't there.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # ---------- The move to anne.whitman.page ----------
+    # whitman.page itself sends people to anne.whitman.page for now
+    RewriteCond %{HTTP_HOST} ^(www\.)?whitman\.page$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^(.*)$ https://anne.whitman.page/$1 [R=301,L]
+    # At the old address, pages go by moving.html, which brings the visitor's saves along (see
+    # resources/js/one-address.js; the extra stop also keeps the visit from counting twice on
+    # /stats). The files moving.html and the old Home Screen apps need stay, and so does
+    # .well-known for the HTTPS certificate. Everything else redirects outright.
+    RewriteCond %{HTTP_HOST} ^(www\.)?annelwhitman\.com$ [NC]
+    RewriteRule ^(moving\.html|api/|\.well-known/|resources/js/one-address\.js$) - [L]
+    RewriteCond %{HTTP_HOST} ^(www\.)?annelwhitman\.com$ [NC]
+    RewriteRule ^([A-Za-z0-9_-]+(\.html)?/?)?$ /moving.html?to=/$1 [R=302,QSA,L]
+    RewriteCond %{HTTP_HOST} ^(www\.)?annelwhitman\.com$ [NC]
+    RewriteRule ^(.*)$ https://anne.whitman.page/$1 [R=301,L]
     RewriteRule ^games/$ /games [R=301,L]
     RewriteRule ^games$ games.html [L]
     RewriteRule ^books/$ /books [R=301,L]

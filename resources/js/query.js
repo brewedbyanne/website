@@ -498,7 +498,7 @@
         const p = progress(current.n);
         const marks = p.tries.map((t) => TRY_MARKS[t]).join("") + (p.gaveUp ? "🏳️" : "") + (p.hint ? " 💡" : "");
         const late = p.solvedOn && p.solvedOn !== current.iso ? " (from the archive)" : "";
-        return `Query of the Day #${current.n} ${cups(current.day)}${late}\n${marks}\nannelwhitman.com/query`;
+        return `Query of the Day #${current.n} ${cups(current.day)}${late}\n${marks}\n${location.host}/query`;
     }
 
     async function onShare() {

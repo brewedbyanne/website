@@ -287,7 +287,7 @@
         const rows = pulled.map((shot) => [timeLevel(shot), shot.taste.level, shot.body.level].map((l) => SQUARES[Math.min(l, 2)]).join(""));
         const today = numberOn(todayIso());
         const late = n !== today ? " (from the archive)" : "";
-        return `Dial It In #${n}${late} · ${win ? pulled.length : "X"}/${E.SHOTS}\n${rows.join("\n")}\nannelwhitman.com/dial-it-in`;
+        return `Dial It In #${n}${late} · ${win ? pulled.length : "X"}/${E.SHOTS}\n${rows.join("\n")}\n${location.host}/dial-it-in`;
     }
 
     async function onShare() {

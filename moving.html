@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <!-- Only ever seen at the old address (annelwhitman.com): .htaccess sends every page there to
+         this one, and resources/js/one-address.js takes the visitor and their saves to the same
+         page at anne.whitman.page. In a browser tab it's gone in a blink; an app added to a Home
+         Screen stays on it and explains how to get the new one. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <!-- Without JavaScript there are no saves to carry, so just go -->
+    <noscript>
+        <meta http-equiv="refresh" content="0; url=https://anne.whitman.page/">
+    </noscript>
+    <link rel="icon" type="image/svg+xml" href="https://anne.whitman.page/resources/img/favicon.svg">
+    <title>Moved to anne.whitman.page</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            font: 18px/1.5 system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            display: grid;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            place-items: center;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+
+        main {
+            max-width: 30rem;
+        }
+
+        .mv-truck {
+            margin: 0;
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+
+        h1 {
+            margin: .5rem 0 .75rem;
+            font-size: 1.6rem;
+            line-height: 1.2;
+        }
+
+        ol {
+            padding-left: 1.4rem;
+        }
+
+        li {
+            margin-bottom: .4rem;
+        }
+
+        a {
+            color: inherit;
+            font-weight: 700;
+        }
+
+        .mv-code {
+            display: inline-block;
+            padding: .1rem .5rem;
+            border: 2px dashed currentColor;
+            border-radius: 8px;
+            font: 700 1.3rem ui-monospace, Menlo, monospace;
+            letter-spacing: .12em;
+        }
+
+        .muted {
+            opacity: .7;
+            font-size: .9rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <p class='mv-tab muted'>Moving to <a href="https://anne.whitman.page/">anne.whitman.page</a>…</p>
+
+    <main class='mv-app' hidden>
+        <p class='mv-truck' aria-hidden='true'>🚚</p>
+        <h1><span class='mv-name'>This page</span> has a new home</h1>
+        <p>My site moved to a new address, so this app needs replacing. It takes a minute:</p>
+        <ol>
+            <li>Open <a class='mv-link' href="https://anne.whitman.page/">anne.whitman.page</a> in your browser.</li>
+            <li>Add it to your Home Screen (in Safari: Share, then Add to Home Screen).</li>
+            <li>Open the new one. Your progress comes along by itself.</li>
+            <li>Delete this old one.</li>
+        </ol>
+        <p class='mv-packing muted' hidden>Packing up your progress…</p>
+        <p class='mv-packed' hidden>Your progress is packed and waiting. If the new one starts from the beginning, type
+            this code in it: <span class='mv-code'></span></p>
+        <p class='mv-failed' hidden>I couldn't pack up your progress just now. Check the Wi-Fi, then close this app and
+            open it again.</p>
+    </main>
+
+    <script src="/resources/js/one-address.js"></script>
+</body>
+
+</html>

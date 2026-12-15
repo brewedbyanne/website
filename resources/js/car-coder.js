@@ -13,11 +13,6 @@
 (function () {
     'use strict';
 
-    // Opened at www: one-address.js is taking this game (and its save) to annelwhitman.com
-    if (window.gameMoving) {
-        return;
-    }
-
     const E = window.CarCoderEngine;
     const LINES = window.CAR_CODER_LINES;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

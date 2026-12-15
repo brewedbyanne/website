@@ -18,6 +18,8 @@ deployment:
     - /bin/cp make-way.webmanifest $DEPLOYPATH
     - /bin/cp monster-maze.html $DEPLOYPATH
     - /bin/cp monster-maze.webmanifest $DEPLOYPATH
+    - /bin/cp moved.html $DEPLOYPATH
+    - /bin/cp moving.html $DEPLOYPATH
     - /bin/cp navbar.html $DEPLOYPATH
     - /bin/cp now.html $DEPLOYPATH
     - /bin/cp projects_details.html $DEPLOYPATH

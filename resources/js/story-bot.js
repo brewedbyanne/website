@@ -18,11 +18,6 @@
 (function () {
     'use strict';
 
-    // Opened at www: one-address.js is taking this game (and its save) to annelwhitman.com
-    if (window.gameMoving) {
-        return;
-    }
-
     const STORIES = window.STORY_BOT_STORIES;
     const LINES = window.STORY_BOT_LINES;
     const ART = window.STORY_BOT_ART;

@@ -1,25 +1,63 @@
 /*
- * One address for the games. The site answers at both annelwhitman.com and www.annelwhitman.com,
- * and a browser keeps a separate save for each address, so opening a game at the other one
- * looked like its progress was gone. (The server logs showed the same devices using both.)
+ * Moving the site from annelwhitman.com to anne.whitman.page without losing anyone's progress.
  *
- * Now a game opened at www in a browser tab hands every game's save over to annelwhitman.com
- * and goes there instead. That page merges each save with the one it already has (see MERGE:
- * monsters found on either side are kept, the higher level wins and so on), and keeps a copy
- * of both as they were, under <key>.fromWww and <key>.beforeMerge, just in case. Nothing is
- * deleted at www, and a save is handed over again only if it has changed since.
+ * A browser keeps saves (game progress, puzzle streaks, the theme you picked) separately for
+ * each address, so a plain redirect would leave them all behind at the old one. Instead:
  *
- * A game added to a Home Screen from www stays put: it always opens at that address, so its
- * save is safe there, and going to another address would take it out of the app.
+ *   - In a browser tab, every page at the old address (with or without www) goes by moving.html
+ *     there (see .htaccess). It packs the saves into the link to moved.html at the new address,
+ *     which merges them with anything already there and goes on to the page you asked for. It
+ *     takes a blink and needs no buttons.
+ *   - An app added to a Home Screen can't follow a link out of itself, and its saves are walled
+ *     off from the browser's. So moving.html sends that app's saves to the server
+ *     (api/move.php) and explains how to add the game from the new address. The new app picks
+ *     them up by itself when it's opened on the same Wi-Fi, or with the short code the old app
+ *     shows if the Wi-Fi's address changed in between.
  *
- * Loaded first on each game page, before the game reads its save. While it hands over, it
- * sets window.gameMoving so the game itself doesn't start at www.
+ * Merging never loses progress: the further-along save wins, and anything only the other one
+ * has (rides bought, monsters found and so on, see MERGE) is added to it. What was there before
+ * is kept under <key>.beforeMove, just in case.
+ *
+ * Loaded on moving.html, moved.html and first on each game page, before the game reads its save.
+ * (Before the move, this file sent games at www to annelwhitman.com the same way.)
  */
 (function () {
     'use strict';
 
-    const HOME = 'annelwhitman.com';
-    const SAVES = ['makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save', 'storyBot.save'];
+    // ---------- Where things are ----------
+
+    const HOME = 'anne.whitman.page';
+    const OLD = ['annelwhitman.com', 'www.annelwhitman.com'];
+    // New Home Screen apps stop asking the server for saves after this; api/move.php is gone by then
+    const ASK_UNTIL = '2027-02-28';
+
+    // On a laptop (php -S with tools/dev/php-router.php), 127.0.0.1 plays the old address and
+    // localhost the new one, and ?standalone=1 pretends to be a Home Screen app
+    const host = location.hostname;
+    const local = host === '127.0.0.1' || host === 'localhost';
+    const atOld = local ? host === '127.0.0.1' : OLD.indexOf(host) >= 0;
+    const atHome = local ? host === 'localhost' : host === HOME;
+    const homeOrigin = local ? 'http://localhost:' + location.port : 'https://' + HOME;
+    const standalone = navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
+        (local && /[?&]standalone=1(&|$)/.test(location.search));
+
+    // ---------- What moves ----------
+
+    const GAMES = {
+        'make-way': ['makeWay.save', 'Make Way!'],
+        'word-mine': ['wordMine.save', 'Word Mine'],
+        'monster-maze': ['monsterMaze.save', 'Monster Maze'],
+        'car-coder': ['carCoder.save', 'Car Coder'],
+        'story-bot': ['storyBot.save', 'Story Bot'],
+    };
+    const GAME_SAVES = Object.keys(GAMES).map(slug => GAMES[slug][0]);
+    // The same list is in api/move.php. Not the books page's copy of a Goodreads export: it can be
+    // big, and uploading the export again at the new address brings it back.
+    const KEYS = GAME_SAVES.concat([
+        'qotd.save', 'shipIt.save', 'dialItIn.save', 'bugSquashBest',
+        'theme', 'wave-ignore', 'guestbook.mine',
+    ]);
 
     function get(key) {
         try {
@@ -112,7 +150,7 @@
         },
     };
 
-    function merge(key, mine, theirs) {
+    function mergeGame(key, mine, theirs) {
         if (!isObject(theirs)) {
             return mine;
         }
@@ -128,69 +166,233 @@
         return MERGE[key](Object.assign({}, best), other);
     }
 
-    // At www in a browser tab: where to go instead, carrying the saves that haven't gone yet
-    function handOffUrl(host = location.hostname) {
-        if (host !== 'www.' + HOME) {
-            return null;
-        }
-        const standalone = navigator.standalone === true ||
-            window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
-        if (standalone) {
-            return null;
-        }
-        const carried = {};
-        SAVES.forEach(key => {
-            const text = get(key);
-            if (text !== null && get(key + '.handedOver') !== text) {
-                carried[key] = text;
-                set(key + '.handedOver', text);
+    // One key: what to keep, given the text here (or null) and the text that arrived
+    function combine(key, mine, theirs) {
+        if (GAME_SAVES.indexOf(key) >= 0) {
+            const save = parse(theirs);
+            if (!isObject(save)) {
+                return mine;
             }
-        });
-        const hash = Object.keys(carried).length ? '#carry=' + encodeURIComponent(JSON.stringify(carried)) : '';
-        return 'https://' + HOME + location.pathname + location.search + hash;
+            // Names come from a link anyone could make, so they lose anything that could be HTML
+            if (typeof save.name === 'string') {
+                save.name = save.name.replace(/[<>&"']/g, '').slice(0, 16);
+            }
+            return JSON.stringify(mergeGame(key, parse(mine), save));
+        }
+        if (key === 'bugSquashBest') {
+            return String(Math.max(Number(mine) || 0, Number(theirs) || 0));
+        }
+        // Everything else (puzzle streaks, the theme, "don't count my visits") stays as it is here
+        // if it's here already
+        return mine !== null ? mine : theirs;
     }
 
-    // At annelwhitman.com, arriving from www with saves: merge them in. (Not checked against
-    // where it came from, which a browser may not say, so a merge never silently fails. A made-up
-    // link could at most add game progress; names lose anything that could be HTML.)
-    function receive() {
-        const match = /^#carry=(.+)$/.exec(location.hash);
-        if (!match) {
-            return;
-        }
-        history.replaceState(null, '', location.pathname + location.search); // tidy up the address bar
-        let carried = null;
-        try {
-            carried = JSON.parse(decodeURIComponent(match[1]));
-        } catch (e) { }
+    // Takes in { key: text } from the old address. Returns whether anything changed.
+    function absorb(carried) {
         if (!isObject(carried)) {
-            return;
+            return false;
         }
-        SAVES.forEach(key => {
-            const theirs = typeof carried[key] === 'string' ? parse(carried[key]) : null;
-            if (!isObject(theirs)) {
+        let changed = false;
+        KEYS.forEach(key => {
+            if (typeof carried[key] !== 'string') {
                 return;
             }
-            if (typeof theirs.name === 'string') {
-                theirs.name = theirs.name.replace(/[<>&"']/g, '').slice(0, 16);
+            const mine = get(key);
+            const next = combine(key, mine, carried[key]);
+            if (next !== null && next !== mine) {
+                if (mine !== null) {
+                    set(key + '.beforeMove', mine);
+                }
+                set(key, next);
+                changed = true;
             }
-            const mineText = get(key);
-            set(key + '.fromWww', carried[key]);
-            if (mineText !== null) {
-                set(key + '.beforeMerge', mineText);
-            }
-            set(key, JSON.stringify(merge(key, parse(mineText), theirs)));
         });
+        return changed;
     }
 
-    const url = handOffUrl();
-    if (url) {
-        window.gameMoving = true;
-        location.replace(url);
-    } else {
-        receive();
+    function collect() {
+        const saves = {};
+        KEYS.forEach(key => {
+            const text = get(key);
+            if (text !== null) {
+                saves[key] = text;
+            }
+        });
+        return saves;
+    }
+
+    // A path on this site, never a link to somewhere else (// and /\ would leave it)
+    const isPath = to => typeof to === 'string' && /^\/(?![/\\])/.test(to);
+
+    // ---------- At the old address: moving.html ----------
+
+    function leave() {
+        const params = new URLSearchParams(location.search);
+        let to = params.get('to');
+        params.delete('to');
+        params.delete('standalone');
+        to = (isPath(to) ? to : '/') + (params.toString() ? '?' + params : '') + location.hash;
+
+        if (standalone) {
+            packForApp(to);
+            return;
+        }
+        const saves = collect();
+        location.replace(Object.keys(saves).length
+            ? homeOrigin + '/moved.html#' + encodeURIComponent(JSON.stringify({ to, saves }))
+            : homeOrigin + to);
+    }
+
+    // In a Home Screen app: send its saves to the server and say how to get the new one
+    function packForApp(to) {
+        const $ = selector => document.querySelector(selector);
+        const page = to.replace(/[?#].*$/, '');
+        const game = GAMES[page.replace(/^\//, '').replace(/\.html$/, '')];
+        const address = homeOrigin.replace(/^https?:\/\//, '') + (page === '/' ? '' : page);
+
+        $('.mv-tab').hidden = true;
+        $('.mv-app').hidden = false;
+        $('.mv-name').textContent = game ? game[1] : 'This page';
+        $('.mv-link').href = homeOrigin + page;
+        $('.mv-link').textContent = address;
+
+        const saves = collect();
+        if (!Object.keys(saves).length) {
+            return;
+        }
+        $('.mv-packing').hidden = false;
+        fetch('/api/move.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ saves }),
+        })
+            .then(r => r.json())
+            .then(result => {
+                if (!result.ok || !result.code) {
+                    throw new Error(result.error);
+                }
+                $('.mv-code').textContent = result.code.slice(0, 3) + ' ' + result.code.slice(3);
+                $('.mv-packed').hidden = false;
+            })
+            .catch(() => {
+                $('.mv-failed').hidden = false;
+            })
+            .finally(() => {
+                $('.mv-packing').hidden = true;
+            });
+    }
+
+    // ---------- At the new address: moved.html ----------
+
+    function arrive() {
+        let carried = null;
+        try {
+            carried = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+        } catch (e) { }
+        if (isObject(carried)) {
+            absorb(carried.saves);
+        }
+        location.replace(carried && isPath(carried.to) ? carried.to : '/');
+    }
+
+    // ---------- At the new address, in a Home Screen app: collect from the server ----------
+
+    function ask(url) {
+        return fetch(url, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(result => {
+                if (!result.ok || !Array.isArray(result.found) || !result.found.length) {
+                    return null;
+                }
+                let changed = false;
+                result.found.forEach(sent => {
+                    changed = absorb(sent.saves) || changed;
+                });
+                set('move.collected', new Date().toISOString());
+                return changed;
+            });
+    }
+
+    function collectForApp() {
+        const game = GAMES[location.pathname.split('/').pop().replace(/\.html$/, '')];
+        const today = new Date().toISOString().slice(0, 10);
+        if (!game || get('move.collected') || today > ASK_UNTIL) {
+            return;
+        }
+        ask('/api/move.php')
+            .then(changed => {
+                if (changed) {
+                    location.reload(); // the game read its save already; start again with the merged one
+                } else if (changed === null && !get('move.noCode')) {
+                    const save = parse(get(game[0]));
+                    if (!isObject(save) || PROGRESS[game[0]](save) === 0) {
+                        offerCode();
+                    }
+                }
+            })
+            .catch(() => { /* offline or the server's gone: nothing to collect */ });
+    }
+
+    // Nothing came from this Wi-Fi and the game hasn't been played here yet: maybe the old app
+    // was opened somewhere else. Offer the code it showed, in a strip along the bottom.
+    function offerCode() {
+        const bar = document.createElement('form');
+        bar.setAttribute('aria-label', 'Bring progress from the old app');
+        bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;display:flex;flex-wrap:wrap;' +
+            'align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#1f2430;color:#fff;' +
+            'font:15px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';
+        bar.innerHTML =
+            '<label for="mv-code" style="flex:1 1 220px">Moving from the old app? Type the code it showed you.</label>' +
+            '<input id="mv-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" ' +
+            'style="width:7.5em;padding:8px 10px;border:0;border-radius:8px;font:inherit;letter-spacing:.1em;text-transform:uppercase">' +
+            '<button style="padding:8px 14px;border:0;border-radius:999px;background:#ffd84d;color:#1f2430;font:inherit;font-weight:700">Bring it</button>' +
+            '<button type="button" aria-label="No thanks" style="padding:8px 10px;border:0;background:none;color:#fff;font:inherit">✕</button>' +
+            '<p role="status" style="flex-basis:100%;margin:0;font-size:13px" hidden></p>';
+        const say = bar.querySelector('p');
+        bar.querySelector('button[type=button]').addEventListener('click', () => {
+            set('move.noCode', '1');
+            bar.remove();
+        });
+        bar.addEventListener('submit', event => {
+            event.preventDefault();
+            const code = bar.querySelector('input').value.replace(/[^a-z0-9]/gi, '');
+            if (code.length !== 6) {
+                say.textContent = 'The code is 6 letters and numbers.';
+                say.hidden = false;
+                return;
+            }
+            ask('/api/move.php?code=' + encodeURIComponent(code))
+                .then(changed => {
+                    if (changed) {
+                        location.reload();
+                        return;
+                    }
+                    say.textContent = changed === false ? 'That progress is already here!' : 'That code didn\'t match. Check it on the old app.';
+                    say.hidden = false;
+                })
+                .catch(() => {
+                    say.textContent = 'Couldn\'t reach the site. Check the Wi-Fi and try again.';
+                    say.hidden = false;
+                });
+        });
+        document.body.append(bar);
+    }
+
+    // ---------- Off we go ----------
+
+    const page = location.pathname.split('/').pop();
+    if (atOld && page === 'moving.html') {
+        leave();
+    } else if (atHome && page === 'moved.html') {
+        arrive();
+    } else if (atHome && standalone) {
+        if (document.body) {
+            collectForApp();
+        } else {
+            document.addEventListener('DOMContentLoaded', collectForApp);
+        }
     }
 
     // For checking in the browser console
-    window.OneAddress = { merge, handOffUrl, receive };
+    window.OneAddress = { mergeGame, absorb, collect, offerCode };
 })();

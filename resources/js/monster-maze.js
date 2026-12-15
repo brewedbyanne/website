@@ -16,11 +16,6 @@
 (function () {
     'use strict';
 
-    // Opened at www: one-address.js is taking this game (and its save) to annelwhitman.com
-    if (window.gameMoving) {
-        return;
-    }
-
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { monsters, series } = window.MONSTER_MAZE_MONSTERS;
     const { coinBoxes, themes, pathCoins, treasure } = window.MONSTER_MAZE_SHOP;

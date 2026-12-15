@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Adds up the website's access logs into the numbers on annelwhitman.com/stats.
+Adds up the website's access logs into the numbers on its /stats page.
 
 Runs hourly from cron on the GoDaddy server (Python 3.11, standard library only):
 
@@ -99,7 +99,7 @@ REFERRERS = [
     ("Devpost", r"(^|\.)devpost\.com$"),
 ]
 REFERRERS = [(name, re.compile(rx, re.I)) for name, rx in REFERRERS]
-OWN_HOST = re.compile(r"(^|\.)annelwhitman\.com$", re.I)
+OWN_HOST = re.compile(r"(^|\.)(whitman\.page|annelwhitman\.com)$", re.I)
 
 # What bots go looking for. First match wins; only failed requests (4xx) count.
 PROBES = [
