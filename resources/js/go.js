@@ -19,6 +19,7 @@
         { title: "Monster Maze", desc: "Every mystery box has a monster", href: "monster-maze.html" },
         { title: "Car Coder", desc: "Program a toy car to the flag", href: "car-coder.html" },
         { title: "Story Bot", desc: "Help a very literal robot read", href: "story-bot.html" },
+        { title: "Switching Yard", desc: "Drive a steam engine and line up the cars", href: "switching-yard.html" },
     ];
 
     var dialog, input, list, foot, ps1;

@@ -61,6 +61,7 @@ PAGES = {
     "/build-notes": "build-notes", "/build-notes.html": "build-notes",
     "/make-way.html": "make-way", "/monster-maze.html": "monster-maze",
     "/word-mine.html": "word-mine", "/car-coder.html": "car-coder", "/story-bot.html": "story-bot",
+    "/switching-yard.html": "switching-yard",
     "/query": "query", "/query.html": "query",
     "/now": "now", "/now.html": "now",
     "/ship-it": "ship-it", "/ship-it.html": "ship-it",
@@ -69,7 +70,7 @@ PAGES = {
     "/beer": "beer", "/beer.html": "beer",
 }
 THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal", "beer"}
-LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
+LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot", "switching-yard"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds
 # The daily puzzles report one number when a round is finished, up to this much: Query of the Day

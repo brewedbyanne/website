@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Switching Yard's Home Screen icon, drawn here and saved as PNGs by render.sh (not deployed).
+     The engine, cars and rails are the same drawings as engineArt(), carArt() and railLayers()
+     in resources/js/switching-yard.js. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    html, body { margin: 0; background: transparent; }
+    svg { display: block; width: 100vw; height: 100vh; }
+    .rail path { fill: none; }
+    .bed { stroke: #cbb894; stroke-width: 66; }
+    .ties { stroke: #7b5433; stroke-width: 50; stroke-dasharray: 11 14; }
+    .steel { stroke: #3a404c; stroke-width: 34; }
+    .gap { stroke: #cbb894; stroke-width: 24; }
+    .inner { stroke-width: 24; }
+    text { font: 700 31px 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif; fill: #1d2433; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <pattern id="boards" width="46" height="46" patternUnits="userSpaceOnUse">
+            <rect width="3" height="46" fill="rgba(255,255,255,.05)"/>
+        </pattern>
+        <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2c5240"/><stop offset="1" stop-color="#1f3a2e"/>
+        </linearGradient>
+        <clipPath id="board"><rect x="48" y="48" width="416" height="416" rx="36"/></clipPath>
+    </defs>
+    <rect width="512" height="512" fill="url(#pine)"/>
+    <rect width="512" height="512" fill="url(#boards)"/>
+
+    <!-- The grass board -->
+    <rect x="44" y="44" width="424" height="424" rx="40" fill="#8fd06f"/>
+
+    <g clip-path="url(#board)"><g transform="translate(44 44) scale(1.325)">
+        <!-- The long track, and a branch curving up to the right through the switch -->
+        <g class="rail"><path class="bed" d="M-40 230H360"/><path class="ties" d="M-40 230H360"/>
+            <path class="steel" d="M-40 230H360"/><path class="gap" d="M-40 230H360"/><path class="ties inner" d="M-40 230H360"/></g>
+        <g class="rail"><path class="bed" d="M100 230C165 230 160 100 230 100H360"/><path class="ties" d="M100 230C165 230 160 100 230 100H360"/>
+            <path class="steel" d="M100 230C165 230 160 100 230 100H360"/><path class="gap" d="M100 230C165 230 160 100 230 100H360"/>
+            <path class="ties inner" d="M100 230C165 230 160 100 230 100H360"/></g>
+
+        <!-- The green lamp at the switch -->
+        <rect x="150" y="38" width="5" height="26" fill="#1d2433"/>
+        <circle cx="152.5" cy="34" r="13" fill="#42e07a" stroke="#1d2433" stroke-width="4"/>
+
+        <!-- A gold car waiting up the branch -->
+        <g transform="translate(262 100)">
+            <rect x="-50" y="-5" width="7" height="10" rx="2" fill="#1d2433"/><rect x="43" y="-5" width="7" height="10" rx="2" fill="#1d2433"/>
+            <rect x="-45" y="-29" width="90" height="58" rx="5" fill="#f2b632" stroke="#1d2433" stroke-width="3"/>
+            <rect x="-40" y="-24" width="80" height="48" rx="3" fill="#ffd86b" opacity=".35"/>
+            <circle r="22" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/><text y="11" text-anchor="middle">2</text>
+        </g>
+
+        <!-- The engine pushing a blue car along the long track -->
+        <g transform="translate(78 230)">
+            <rect x="-50" y="-5" width="7" height="10" rx="2" fill="#1d2433"/>
+            <rect x="-46" y="-28" width="92" height="56" rx="8" fill="#2c3140" stroke="#1d2433" stroke-width="3"/>
+            <rect x="-44" y="-25" width="35" height="50" rx="5" fill="#c8372d" stroke="#1d2433" stroke-width="2.5"/>
+            <rect x="-39" y="-19" width="25" height="38" rx="3" fill="#e2564c"/>
+            <rect x="-8" y="-24" width="44" height="10" rx="3" fill="#3d7a4f" stroke="#1d2433" stroke-width="2"/>
+            <rect x="-8" y="14" width="44" height="10" rx="3" fill="#3d7a4f" stroke="#1d2433" stroke-width="2"/>
+            <rect x="-10" y="-15" width="52" height="30" rx="15" fill="#20252f" stroke="#1d2433" stroke-width="2"/>
+            <rect x="4" y="-15" width="4" height="30" fill="#e3b341"/><rect x="24" y="-15" width="4" height="30" fill="#e3b341"/>
+            <circle cx="14" cy="0" r="8" fill="#e3b341" stroke="#1d2433" stroke-width="2"/>
+            <circle cx="34" cy="0" r="9.5" fill="#111319" stroke="#4a5266" stroke-width="3"/>
+            <rect x="44" y="-26" width="6" height="52" rx="2" fill="#c8372d" stroke="#1d2433" stroke-width="2"/>
+            <circle cx="47" cy="-14" r="4" fill="#fff3b0" stroke="#1d2433" stroke-width="1.5"/>
+            <circle cx="47" cy="14" r="4" fill="#fff3b0" stroke="#1d2433" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(176 230)">
+            <rect x="-50" y="-5" width="7" height="10" rx="2" fill="#1d2433"/><rect x="43" y="-5" width="7" height="10" rx="2" fill="#1d2433"/>
+            <rect x="-45" y="-29" width="90" height="58" rx="5" fill="#3a7bd5" stroke="#1d2433" stroke-width="3"/>
+            <rect x="-40" y="-24" width="80" height="48" rx="3" fill="#8fb8f0" opacity=".35"/>
+            <circle r="22" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/><text y="11" text-anchor="middle">1</text>
+        </g>
+
+        <!-- Steam puffs -->
+        <circle cx="80" cy="182" r="14" fill="#fff" opacity=".9"/>
+        <circle cx="62" cy="160" r="18" fill="#fff" opacity=".75"/>
+        <circle cx="38" cy="140" r="22" fill="#fff" opacity=".55"/>
+    </g></g>
+    <rect x="44" y="44" width="424" height="424" rx="40" fill="none" stroke="#1d2433" stroke-width="8"/>
+</svg>
+</body>
+</html>

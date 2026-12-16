@@ -19,7 +19,7 @@
         home: "Home", experience: "Experience", education: "Education", contact: "Contact Me",
         projects: "Projects (hidden)", games: "Games", books: "Books vs Pages", stats: "This page",
         "make-way": "Make Way!", "monster-maze": "Monster Maze", "word-mine": "Word Mine", "car-coder": "Car Coder",
-        "story-bot": "Story Bot", query: "Query of the Day", "build-notes": "Build Notes", now: "Now",
+        "story-bot": "Story Bot", "switching-yard": "Switching Yard", query: "Query of the Day", "build-notes": "Build Notes", now: "Now",
         "ship-it": "Ship It?", "dial-it-in": "Dial It In", guestbook: "Guestbook",
         beer: "Brewery Passport",
     };
@@ -31,7 +31,7 @@
         games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02", "build-notes": "2026-12-02",
         now: "2026-12-13", guestbook: "2026-12-15",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
-        "story-bot": "2026-12-08",
+        "story-bot": "2026-12-08", "switching-yard": "2026-12-16",
         // Same as EPOCH in ship-it.js and dial-it-in.js
         "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
         // The /beer page (same as EPOCH in beer.js) and the Beer theme, which shares its key
@@ -492,6 +492,7 @@
                 kid("monster-maze", "Monster Maze", "monster-maze", "Mazes beaten", "Furthest level"),
                 kid("car-coder", "Car Coder", "car-coder", "Levels beaten", "Furthest level"),
                 kid("story-bot", "Story Bot", "story-bot", "Rounds", "Furthest level"),
+                kid("switching-yard", "Switching Yard", "switching-yard", "Trains made", "Furthest level"),
             ] },
             { title: "For everyone", note: `Since ${shortDate(e.since)}`, games: [
                 { key: "bug-squash", name: "Squash the Bugs", icon: "bug-squash-icon.svg", stats: [

@@ -1,5 +1,6 @@
 /*
- * Sound for the kids' games (Make Way!, Word Mine, Monster Maze, Car Coder and Story Bot), kept
+ * Sound for the kids' games (Make Way!, Word Mine, Monster Maze, Car Coder, Story Bot and
+ * Switching Yard), kept
  * working on iPads. Each game page loads this before its own script.
  *
  * A game makes its sound effects and plays its voice clips through one Web Audio "context". An

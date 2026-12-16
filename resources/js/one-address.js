@@ -52,6 +52,7 @@
         'monster-maze': ['monsterMaze.save', 'Monster Maze'],
         'car-coder': ['carCoder.save', 'Car Coder'],
         'story-bot': ['storyBot.save', 'Story Bot'],
+        'switching-yard': ['switchingYard.save', 'Switching Yard'],
     };
     const GAME_SAVES = Object.keys(GAMES).map(slug => GAMES[slug][0]);
     // The same list is in api/move.php. Not the books page's copy of a Goodreads export: it can be
@@ -94,6 +95,7 @@
         'monsterMaze.save': save => count(save.boxes) * 1000 + count(save.level),
         'carCoder.save': save => count(save.solved) * 1000 + count(save.level),
         'storyBot.save': save => count(save.round),
+        'switchingYard.save': save => count(save.solved) * 1000 + count(save.level),
     };
 
     // Anything the other save has that the one further along doesn't: rides and mazes bought,
@@ -124,6 +126,16 @@
         },
         // Car Coder: the higher level, and new ideas already explained on either side
         'carCoder.save': (best, other) => Object.assign(best, {
+            seen: union(best.seen, other.seen),
+            level: Math.max(count(best.level), count(other.level)) || 1,
+            solved: Math.max(count(best.solved), count(other.solved)),
+            shortest: Math.max(count(best.shortest), count(other.shortest)),
+            started: best.started === true || other.started === true,
+            name: best.name || other.name || '',
+        }),
+        // Switching Yard: the higher level, and new ideas already explained on either side. A yard
+        // half done stays with the save further along.
+        'switchingYard.save': (best, other) => Object.assign(best, {
             seen: union(best.seen, other.seen),
             level: Math.max(count(best.level), count(other.level)) || 1,
             solved: Math.max(count(best.solved), count(other.solved)),

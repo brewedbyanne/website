@@ -1,0 +1,850 @@
+/*
+ * Switching Yard (switching-yard.html). Its own look, like a model railroad layout: a green
+ * board with gravel, wooden ties and steel rails, and railroad poster colors around it.
+ * iPad landscape first, then an iPad held upright, then phones.
+ */
+
+:root {
+    --ink: #1d2433;
+    --cream: #fff4dc;
+    --paper: #fffaf0;
+    --red: #b8322a;
+    --gold: #f2b632;
+    --pine: #1f3a2e;
+    --pine-light: #2c5240;
+    --grass: #8fd06f;
+    --display: 'Alfa Slab One', Georgia, serif;
+    --font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 3px, transparent 3px 46px),
+        linear-gradient(170deg, var(--pine-light), var(--pine));
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 700;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.switching-yard {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+}
+
+/* ---------- Top bar ---------- */
+
+.sy-bar {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem 1rem .5rem;
+    color: var(--cream);
+}
+
+.sy-title {
+    margin: 0;
+    color: var(--gold);
+    font: 1.9rem/1 var(--display);
+    letter-spacing: .02em;
+    text-shadow: 0 3px 0 var(--ink);
+    -webkit-touch-callout: none;
+}
+
+.sy-level {
+    padding: .2rem .8rem;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 1.05rem;
+}
+
+.sy-buttons {
+    display: flex;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+.sy-button {
+    padding: .45rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--cream);
+    font-size: 1.1rem;
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.sy-button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+.sy-button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.sy-hint {
+    background: var(--gold);
+}
+
+.sy-hint--glow {
+    animation: sy-glow 1.2s ease-in-out infinite;
+}
+
+.sy-restart--sure {
+    background: #ffb3a8;
+}
+
+/* ---------- Order card and tools ---------- */
+
+.sy-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .6rem;
+    min-height: 0;
+    padding: 0 1rem .8rem;
+}
+
+.sy-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1rem;
+}
+
+.sy-order {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .45rem .9rem;
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    background: var(--cream);
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.sy-order:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+.sy-order-title {
+    color: var(--red);
+    font: 1.05rem/1.05 var(--display);
+    text-align: left;
+    max-width: 6.5rem;
+}
+
+.sy-order-cars {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+.sy-mini {
+    display: grid;
+    place-items: center;
+    min-width: 2.9rem;
+    height: 2.3rem;
+    padding: 0 .3rem;
+    border: 3px solid var(--ink);
+    border-radius: 7px;
+    background: var(--body);
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.sy-mini--color {
+    min-width: 2.6rem;
+}
+
+.sy-mini-bumper {
+    width: .7rem;
+    height: 2.6rem;
+    margin-left: .2rem;
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    background: repeating-linear-gradient(180deg, #e8443a 0 8px, #fff 8px 14px);
+}
+
+.sy-tools {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+.sy-trips {
+    min-width: 4.5rem;
+    color: var(--cream);
+    font-size: 1.15rem;
+    text-align: right;
+}
+
+/* ---------- The yard ---------- */
+
+.sy-yard-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.sy-yard {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .25));
+}
+
+.sy-grass {
+    fill: var(--grass);
+    stroke: var(--ink);
+    stroke-width: 6;
+}
+
+.sy-rails,
+.sy-trees,
+.sy-buildings,
+.sy-ghosts,
+.sy-cars,
+.sy-steam {
+    pointer-events: none;
+}
+
+.sy-rail path {
+    fill: none;
+}
+
+.sy-bed {
+    stroke: #cbb894;
+    stroke-width: 66;
+}
+
+.sy-ties {
+    stroke: #7b5433;
+    stroke-width: 50;
+    stroke-dasharray: 11 14;
+}
+
+.sy-steel {
+    stroke: #5b6271;
+    stroke-width: 34;
+}
+
+.sy-gap {
+    stroke: #cbb894;
+    stroke-width: 24;
+}
+
+.sy-ties--inner {
+    stroke-width: 24;
+}
+
+.sy-throat {
+    opacity: .5;
+    transition: opacity .2s;
+}
+
+.sy-throat--on {
+    opacity: 1;
+}
+
+.sy-throat--on .sy-steel {
+    stroke: #2e3440;
+}
+
+.sy-bumper {
+    fill: #d6392e;
+    stroke: var(--ink);
+    stroke-width: 4;
+}
+
+.sy-platform {
+    fill: #d8d3c5;
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.sy-platform-edge {
+    fill: var(--gold);
+}
+
+.sy-sign text {
+    fill: var(--ink);
+    font: 700 16px var(--font);
+}
+
+.sy-pick {
+    fill: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.sy-pick:focus-visible {
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-dasharray: 14 10;
+}
+
+.sy-pick.sy-glow {
+    animation: sy-pick-glow 1.1s ease-in-out infinite;
+}
+
+.sy-lamp {
+    cursor: pointer;
+}
+
+.sy-lamp-light {
+    fill: #e8443a;
+    transition: fill .2s;
+}
+
+.sy-lamp--on .sy-lamp-light {
+    fill: #42e07a;
+}
+
+.sy-lamp.sy-glow .sy-lamp-light {
+    animation: sy-lamp-glow .9s ease-in-out infinite;
+}
+
+.sy-roof-text {
+    fill: var(--ink);
+    font-family: var(--font);
+    font-weight: 700;
+}
+
+.sy-ghost {
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-dasharray: 10 8;
+    fill-opacity: .3;
+}
+
+.sy-ghost-text {
+    fill: rgba(255, 255, 255, .8);
+    font: 700 30px var(--font);
+}
+
+.sy-mark {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-dasharray: 14 9;
+    opacity: 0;
+}
+
+.sy-car--hint .sy-mark {
+    opacity: 1;
+    animation: sy-march .8s linear infinite;
+}
+
+.sy-car--shake .sy-body {
+    animation: sy-shake .3s ease-out;
+}
+
+.sy-car--hop .sy-body {
+    animation: sy-hop .5s ease-out;
+}
+
+.sy-engine--win .sy-body {
+    animation: sy-hop .5s ease-out 3;
+}
+
+.sy-puff {
+    fill: #fff;
+    opacity: .85;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sy-puff 1.2s ease-out forwards;
+}
+
+.sy-hook {
+    cursor: pointer;
+    outline: none;
+}
+
+.sy-hook-ring {
+    fill: rgba(255, 255, 255, .45);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sy-ring 1.4s ease-in-out infinite;
+}
+
+.sy-hook-bg {
+    fill: var(--red);
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.sy-hook:focus-visible .sy-hook-bg,
+.sy-hook:hover .sy-hook-bg {
+    fill: #d6392e;
+}
+
+.sy-hook.sy-glow .sy-hook-ring {
+    fill: var(--gold);
+}
+
+/* ---------- Drive buttons ---------- */
+
+.sy-drive {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sy-go {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 7.5rem;
+    height: 4.6rem;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    background: var(--gold);
+    box-shadow: 0 6px 0 var(--ink);
+    touch-action: none;
+    -webkit-touch-callout: none;
+}
+
+.sy-go svg {
+    width: 2.9rem;
+    height: 2.9rem;
+}
+
+.sy-go path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sy-go--down {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--ink);
+    background: #ffd25e;
+}
+
+.sy-go.sy-glow,
+.sy-flash {
+    animation: sy-glow 1s ease-in-out infinite;
+}
+
+.sy-flash {
+    animation-iteration-count: 1;
+}
+
+.sy-message {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 2.8em;
+    margin: 0;
+    color: var(--cream);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    text-align: center;
+}
+
+/* ---------- Panels ---------- */
+
+.sy-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(12, 28, 20, .6);
+}
+
+.sy-overlay[hidden] {
+    display: none;
+}
+
+.sy-panel {
+    width: min(580px, 100%);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.3rem 1.4rem 1.5rem;
+    overflow-y: auto;
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    background: var(--paper);
+    text-align: center;
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .3);
+    animation: sy-pop .3s ease-out;
+}
+
+.sy-panel-title {
+    margin: .2rem 0 .5rem;
+    color: var(--red);
+    font: 2.1rem/1.1 var(--display);
+}
+
+.sy-big {
+    margin: .4rem 0 1rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.sy-note {
+    font-size: 1rem;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.sy-panel[data-kind="win"] .sy-note {
+    text-align: center;
+}
+
+.sy-go-on {
+    margin-top: .3rem;
+    padding: .55rem 1.6rem;
+    border-width: 4px;
+    background: var(--red);
+    color: #fff;
+    font: 1.5rem var(--display);
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.sy-new {
+    margin: -1.3rem -1.4rem .9rem;
+    padding: .35rem;
+    border-radius: 20px 20px 0 0;
+    background: repeating-linear-gradient(-45deg, var(--gold) 0 14px, var(--ink) 14px 28px);
+    color: #fff;
+    font: 1.2rem var(--display);
+    text-shadow: 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink);
+}
+
+.sy-intro-art {
+    display: flex;
+    justify-content: center;
+    margin: .4rem 0;
+}
+
+.sy-intro-svg {
+    width: min(100%, 22rem);
+    max-height: 5.5rem;
+}
+
+.sy-intro-hook svg {
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+.sy-welcome-engine svg {
+    width: 9rem;
+    height: 6rem;
+}
+
+.sy-win-train svg {
+    width: min(100%, 26rem);
+    max-height: 6rem;
+}
+
+.sy-name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .8rem;
+    font-size: 1.1rem;
+}
+
+.sy-name input {
+    width: min(280px, 100%);
+    padding: .4rem .7rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    color: var(--ink);
+    font: 700 1.3rem var(--font);
+    text-align: center;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.sy-level-pick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: .6rem 0;
+}
+
+.sy-level-now {
+    min-width: 6.5rem;
+    font: 1.3rem var(--display);
+}
+
+.sy-ghosts-button {
+    margin-left: .3rem;
+    padding: .15rem .7rem;
+    font-size: 1rem;
+}
+
+/* ---------- Confetti ---------- */
+
+.sy-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sy-confetti i {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    animation: sy-fall linear forwards;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes sy-pop {
+    from { transform: scale(.85); opacity: 0; }
+}
+
+@keyframes sy-glow {
+    50% { box-shadow: 0 0 0 6px #fff, 0 0 22px 8px var(--gold); }
+}
+
+@keyframes sy-pick-glow {
+    50% { fill: rgba(255, 255, 255, .3); }
+}
+
+@keyframes sy-lamp-glow {
+    50% { fill: #fff; }
+}
+
+@keyframes sy-march {
+    to { stroke-dashoffset: -23; }
+}
+
+@keyframes sy-shake {
+    25% { transform: translateX(-4px); }
+    60% { transform: translateX(3px); }
+}
+
+@keyframes sy-hop {
+    40% { transform: scale(1.18); }
+}
+
+@keyframes sy-puff {
+    to { transform: translate(-26px, -44px) scale(2.6); opacity: 0; }
+}
+
+@keyframes sy-ring {
+    50% { transform: scale(1.18); }
+}
+
+@keyframes sy-fall {
+    to { transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
+}
+
+/* ---------- Tall screens (an iPad held upright) ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+    .sy-drive {
+        padding-bottom: .4rem;
+    }
+
+    .sy-go {
+        width: 8.5rem;
+        height: 5.2rem;
+    }
+
+    .sy-mini {
+        min-width: 3.4rem;
+        height: 2.8rem;
+        font-size: 1.75rem;
+    }
+
+    .sy-mini-bumper {
+        height: 3.1rem;
+    }
+}
+
+/* A phone held upright: the yard is tiny, so suggest turning it */
+.sy-turn {
+    display: none;
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+    .sy-turn {
+        position: absolute;
+        top: 1rem;
+        left: 0;
+        right: 0;
+        display: block;
+        margin: 0;
+        color: var(--cream);
+        font-size: 1.05rem;
+        text-align: center;
+        opacity: .85;
+    }
+}
+
+/* Short screens (a phone on its side): drive buttons either side of the yard */
+@media (max-height: 520px) {
+    .sy-main {
+        display: grid;
+        grid-template: "top top top" auto "left yard right" 1fr "msg msg msg" auto / auto 1fr auto;
+        align-items: center;
+    }
+
+    .sy-top {
+        grid-area: top;
+    }
+
+    .sy-yard-wrap {
+        grid-area: yard;
+        height: 100%;
+    }
+
+    .sy-drive {
+        display: contents;
+    }
+
+    .sy-go[data-dir="-1"] {
+        grid-area: left;
+    }
+
+    .sy-go[data-dir="1"] {
+        grid-area: right;
+    }
+
+    .sy-message {
+        grid-area: msg;
+        min-height: 1.4em;
+    }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 640px), (max-height: 520px) {
+    .sy-bar {
+        gap: .5rem;
+        padding: .4rem .6rem;
+    }
+
+    .sy-title {
+        font-size: 1.2rem;
+        white-space: nowrap;
+    }
+
+    .sy-level {
+        font-size: .9rem;
+        white-space: nowrap;
+    }
+
+    .sy-button {
+        padding: .3rem .65rem;
+        font-size: .95rem;
+        box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .sy-main {
+        gap: .4rem;
+        padding: 0 .6rem .5rem;
+    }
+
+    .sy-order {
+        gap: .5rem;
+        padding: .3rem .55rem;
+    }
+
+    .sy-order-title {
+        font-size: .85rem;
+        max-width: 4.6rem;
+    }
+
+    .sy-mini {
+        min-width: 2.1rem;
+        height: 1.8rem;
+        font-size: 1.1rem;
+    }
+
+    .sy-mini--color {
+        min-width: 1.9rem;
+    }
+
+    .sy-mini-bumper {
+        height: 2rem;
+    }
+
+    .sy-trips {
+        min-width: 0;
+        font-size: .95rem;
+    }
+
+    .sy-go {
+        width: 5rem;
+        height: 3.6rem;
+        border-radius: 16px;
+    }
+
+    .sy-go svg {
+        width: 2.1rem;
+        height: 2.1rem;
+    }
+
+    .sy-message {
+        font-size: 1rem;
+    }
+
+    .sy-panel-title {
+        font-size: 1.7rem;
+    }
+
+    .sy-big {
+        font-size: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+.sy-hook-hit {
+    fill: transparent;
+}

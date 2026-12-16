@@ -45,7 +45,7 @@
     RewriteRule ^beer$ beer.html [L]
 </IfModule>
 
-# The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze, Car Coder and Story Bot (*.webmanifest)
+# The "Add to Home Screen" app files for Make Way!, Word Mine, Monster Maze, Car Coder, Story Bot and Switching Yard (*.webmanifest)
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
 </IfModule>

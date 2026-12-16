@@ -1,5 +1,5 @@
 """
-Records everything Word Mine, Monster Maze, Car Coder and Story Bot say, with Kokoro (a free, open-source voice:
+Records everything Word Mine, Monster Maze, Car Coder, Story Bot and Switching Yard say, with Kokoro (a free, open-source voice:
 https://huggingface.co/hexgrad/Kokoro-82M, Apache 2.0 license), so the games play a natural
 voice instead of the iPad's robotic one.
 
@@ -33,11 +33,11 @@ RATE = 24000  # Kokoro's sample rate
 # a spelling; Monster Maze and Car Coder are a little quick, which sounds excited. Story Bot
 # talks at normal speed, since its lines are longer.
 VOICE = 'af_heart'
-SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1, 'story-bot': 1.0}
+SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1, 'story-bot': 1.0, 'switching-yard': 1.05}
 
 
 def clip_name(text):
-    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js, car-coder.js and story-bot.js."""
+    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js, car-coder.js, story-bot.js and switching-yard.js."""
     h = 0x811C9DC5  # 32-bit FNV-1a over the UTF-8 bytes
     for byte in text.encode('utf-8'):
         h ^= byte
@@ -94,8 +94,29 @@ def lines_for_games():
                 every_line(item)
 
     every_line(load_js(SITE / 'resources/js/story-bot-lines.js', 'STORY_BOT_LINES'))
+    # Switching Yard: everything in switching-yard-lines.js, plus every word a train can spell,
+    # said as "Cat!" (wordLine in switching-yard.js)
+    yard = load_js(SITE / 'resources/js/switching-yard-lines.js', 'SWITCHING_YARD_LINES')
+    switching_yard = set()
+
+    def every_yard_line(value):
+        if isinstance(value, str):
+            if value:
+                switching_yard.add(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                every_yard_line(item)
+        else:
+            for item in value:
+                every_yard_line(item)
+
+    every_yard_line(yard)
+    yard_words = load_js(SITE / 'resources/js/switching-yard-words.js', 'SWITCHING_YARD_WORDS')
+    for tiers in yard_words.values():
+        for words_list in tiers.values():
+            switching_yard.update(word[0].upper() + word[1:] + '!' for word in words_list)
     return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze), 'car-coder': sorted(car_coder),
-            'story-bot': sorted(story_bot)}, lone_words
+            'story-bot': sorted(story_bot), 'switching-yard': sorted(switching_yard)}, lone_words
 
 
 pipelines = {}
@@ -128,7 +149,8 @@ def speak_word(word, speed):
     if 'a' not in pipelines:
         pipelines['a'] = KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M')
     for result in pipelines['a'](f'The word is, {word}.', voice=VOICE, speed=speed):
-        found = [t for t in (result.tokens or []) if t.text.lower() == word.lower()]
+        # (a lone capital letter comes back as one token with its period: "A.")
+        found = [t for t in (result.tokens or []) if t.text.lower().rstrip('.!?') == word.lower()]
         if found and found[-1].start_ts is not None:
             audio = result.audio.numpy()[int(found[-1].start_ts * RATE):].copy()
             fade = int(RATE * 0.012)  # a quick fade in, so the cut doesn't click
