@@ -240,6 +240,8 @@
         if (round.mode === "day" && over) {
             round.record.finishedOn = todayIso();
             round.record.won = won(round.pulled);
+            // Counted on /stats: the shot it was dialed in on, or 0 for out of beans
+            if (window.wave) window.wave("daily", { game: "dial-it-in", n: round.record.won ? round.pulled.length : 0 });
         }
         store();
 

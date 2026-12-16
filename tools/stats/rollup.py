@@ -72,7 +72,12 @@ THEMES = {"default", "journalistic", "video-game", "upside-down", "terminal", "b
 LEVEL_GAMES = {"make-way", "monster-maze", "word-mine", "car-coder", "story-bot"}
 MAX_LEVEL = 5000      # anything past this is somebody typing addresses by hand
 MAX_SCORE = 500       # Squash the Bugs lasts 30 seconds
-POUR_TASTERS = 5      # Guess the Pour's score is out of five
+# The daily puzzles report one number when a round is finished, up to this much: Query of the Day
+# the tries it took (0 = answer shown), Ship It? and Guess the Pour a score out of five, Dial It In
+# the shot it was dialed in on (0 = out of beans)
+DAILY_GAMES = {"query": 99, "ship-it": 5, "dial-it-in": 6, "guess-the-pour": 5}
+# Games with their own page, whose page views count as times opened
+GAME_PAGES = LEVEL_GAMES | {"query", "ship-it", "dial-it-in"}
 MAX_EVENTS_PER_VISIT = 300
 
 BEACON = "/resources/img/wave.gif"
@@ -186,7 +191,7 @@ def total_day(records, ignored):
     bot_views = 0
     themes_read, theme_picks, levels, best_level = Counter(), Counter(), Counter(), {}
     squash = {"rounds": 0, "best": 0, "total": 0}
-    pour = {"flights": 0, "total": 0, "perfect": 0}
+    daily = defaultdict(Counter)
     ugly = books = dropped = 0
     events_by_visitor = Counter()
 
@@ -234,11 +239,12 @@ def total_day(records, ignored):
                 squash["rounds"] += 1
                 squash["total"] += n
                 squash["best"] = max(squash["best"], n)
-            elif event == "pour" and as_int(q.get("n"), 0, POUR_TASTERS) is not None:
-                n = int(q["n"])
-                pour["flights"] += 1
-                pour["total"] += n
-                pour["perfect"] += n == POUR_TASTERS
+            elif event == "daily" and q.get("game") in DAILY_GAMES \
+                    and as_int(q.get("n"), 0, DAILY_GAMES[q["game"]]) is not None:
+                daily[q["game"]][str(int(q["n"]))] += 1
+            elif event == "pour" and as_int(q.get("n"), 0, 5) is not None:
+                # Guess the Pour's first day, before it reported like the other daily games
+                daily["guess-the-pour"][str(int(q["n"]))] += 1
             elif event == "books":
                 books += 1
             elif event != "ignore":
@@ -267,7 +273,7 @@ def total_day(records, ignored):
             "levels": dict(levels),
             "bestLevel": best_level,
             "squash": squash,
-            "pour": pour,
+            "daily": {game: dict(hist) for game, hist in daily.items()},
             "books": books,
             "dropped": dropped,
         },
@@ -277,7 +283,7 @@ def total_day(records, ignored):
 def has_events(day):
     e = day["events"]
     return bool(e["themesRead"] or e["themePicks"] or e["ugly"] or e["levels"] or e["squash"]["rounds"] or e["books"]
-                or e.get("pour", {}).get("flights"))
+                or e.get("daily"))
 
 
 # ---------- Keeping the history ----------
@@ -374,14 +380,14 @@ def summarize(days, now):
     # beacon, so this shows the play from before the games reported their levels.
     opened = Counter()
     for day in days.values():
-        for game in LEVEL_GAMES:
+        for game in GAME_PAGES:
             opened[game] += day["views"].get(game, 0)
 
     # Events, since the beacon went live
     event_days = sorted(k for k, v in days.items() if has_events(v))
     read, picks, levels = Counter(), Counter(), Counter()
     best, squash, ugly, books = {}, {"rounds": 0, "best": 0, "total": 0}, 0, 0
-    pour = {"flights": 0, "total": 0, "perfect": 0}
+    daily = defaultdict(Counter)
     for key in event_days:
         e = days[key]["events"]
         add(read, e["themesRead"])
@@ -394,9 +400,9 @@ def summarize(days, now):
         squash["best"] = max(squash["best"], e["squash"]["best"])
         ugly += e["ugly"]
         books += e["books"]
-        # Day files from before Guess the Pour have no pour totals
-        for k in pour:
-            pour[k] += e.get("pour", {}).get(k, 0)
+        # Day files from before the daily games reported have none
+        for game, hist in e.get("daily", {}).items():
+            add(daily[game], hist)
 
     return {
         "generated": now.isoformat(timespec="minutes"),
@@ -422,8 +428,8 @@ def summarize(days, now):
                        for g, _ in ranked(levels)],
             "squash": {"rounds": squash["rounds"], "best": squash["best"],
                        "average": round(squash["total"] / squash["rounds"], 1) if squash["rounds"] else 0},
-            "pour": {"flights": pour["flights"], "perfect": pour["perfect"],
-                     "average": round(pour["total"] / pour["flights"], 1) if pour["flights"] else 0},
+            # Each daily game's finished rounds by result: {"3": 2, "5": 1} is two 3s and a 5
+            "daily": {game: dict(hist) for game, hist in daily.items()},
             "books": books,
         },
     }

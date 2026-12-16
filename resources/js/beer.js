@@ -88,6 +88,8 @@
     let token = null;
     let region = "";
     let picked = null;
+    // The regions folded open in the list, so a redraw leaves them as they were
+    const openRegions = new Set();
     let mine = load(MINE_KEY, {});
 
     function drawMap() {
@@ -194,9 +196,11 @@
             tag.setAttribute("visibility", "hidden");
         }
 
-        // Beside the map, bring the entry into view; on phones the line under the map says it all
+        // Beside the map, open its region and bring the entry into view; on phones the line under
+        // the map says it all
         const entry = document.querySelector(`.bp-entry[data-id="${CSS.escape(picked)}"]`);
         if (entry && !fromList && window.matchMedia("(min-width: 860px)").matches) {
+            entry.closest("details").open = true;
             entry.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
     }
@@ -217,8 +221,14 @@
             const here = been.filter((x) => x.b.region === r)
                 .sort((x, y) => (y.s.fav - x.s.fav) || x.b.name.localeCompare(y.b.name));
             if (!here.length) return null;
-            return h("div", { class: "bp-group", "data-region": r },
-                h("h4", null, REGIONS[r], " ", h("span", { class: "bp-count" }, String(here.length))),
+            // Each region folds up, so a long list doesn't stand between the map and the game
+            const group = h("details", {
+                class: "bp-group",
+                "data-region": r,
+                open: openRegions.has(r),
+                ontoggle: () => (group.open ? openRegions.add(r) : openRegions.delete(r)),
+            },
+                h("summary", null, h("h4", null, REGIONS[r], " ", h("span", { class: "bp-count" }, String(here.length)))),
                 h("ul", null, here.map(({ s, b }) => h("li", { class: "bp-entry" + (s.fav ? " is-fav" : ""), "data-id": b.id },
                     h("button", { type: "button", class: "bp-entry-head", onclick: () => pick(b.id, true) },
                         h("span", { class: "bp-entry-name" }, b.name),
@@ -230,6 +240,7 @@
                     notesFor(b.id).map((n) => h("blockquote", { class: "bp-visitor-note" },
                         h("p", null, n.message), h("footer", null, `${n.name}`, n.pour ? `, who orders ${n.pour}` : ""))),
                     b.url ? h("p", { class: "bp-entry-link" }, h("a", { href: b.url, target: "_blank", rel: "noopener" }, "Their website")) : null))));
+            return group;
         }).filter(Boolean));
         applyRegion();
         if (picked) pick(picked, true);
@@ -253,7 +264,11 @@
     function applyRegion() {
         $$(".bp-filters button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.region === region)));
         $$(".bp-stamp, .bp-faint circle").forEach((n) => n.classList.toggle("is-dim", !!region && n.dataset.region !== region));
-        $$(".bp-group").forEach((g) => { g.hidden = !!region && g.dataset.region !== region; });
+        $$(".bp-group").forEach((g) => {
+            g.hidden = !!region && g.dataset.region !== region;
+            // Picking a region opens its list
+            if (region && g.dataset.region === region) g.open = true;
+        });
     }
 
     $$(".bp-filters button").forEach((button) => button.addEventListener("click", () => {
@@ -687,7 +702,9 @@
         game.picks.push(index);
         saveGame();
         // A finished daily flight is counted on /stats (just the score; practice flights aren't sent)
-        if (game.mode === "day" && game.picks.length === PER_FLIGHT && window.wave) window.wave("pour", { n: score() });
+        if (game.mode === "day" && game.picks.length === PER_FLIGHT && window.wave) {
+            window.wave("daily", { game: "guess-the-pour", n: score() });
+        }
         showAnswer(i);
         // The paddle moves on now; the stage waits for Next
         const at = game.picks.length;

@@ -291,15 +291,64 @@
     color: var(--bp-accent);
 }
 
-.bp-group + .bp-group {
-    margin-top: 1.5rem;
+/* Each region is a fold: tap its name to open the list */
+.bp-group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .6rem .25rem .6rem 0;
+    border-bottom: 1px solid var(--bp-line);
+    cursor: pointer;
+    list-style: none;
+}
+
+.bp-group summary::-webkit-details-marker {
+    display: none;
+}
+
+/* A chevron that turns up when open */
+.bp-group summary::after {
+    flex: none;
+    width: .5rem;
+    height: .5rem;
+    margin: 0 .3rem .2rem 0;
+    border-right: 2px solid var(--bp-muted);
+    border-bottom: 2px solid var(--bp-muted);
+    transform: rotate(45deg);
+    transition: transform .2s;
+    content: "";
+}
+
+.bp-group[open] summary::after {
+    margin-bottom: -.2rem;
+    transform: rotate(-135deg);
+}
+
+.bp-group[open] summary {
+    margin-bottom: .85rem;
+}
+
+.bp-group[open] + .bp-group {
+    margin-top: 1rem;
+}
+
+.bp-group summary:focus-visible {
+    outline: 2px solid var(--bp-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bp-group summary::after {
+        transition: none;
+    }
 }
 
 .bp-group h4 {
     display: flex;
     align-items: baseline;
     gap: .5rem;
-    margin: 0 0 .6rem;
+    margin: 0;
     color: var(--bp-muted);
     font-size: .85rem;
     font-weight: 700;
@@ -1590,6 +1639,22 @@
 
     .bp-group h4::before {
         content: "## " / "";
+    }
+
+    .bp-group summary::after {
+        width: auto;
+        height: auto;
+        margin: 0;
+        border: 0;
+        color: var(--term-dim);
+        transform: none;
+        content: "[+]" / "";
+    }
+
+    .bp-group[open] summary::after {
+        margin: 0;
+        transform: none;
+        content: "[-]" / "";
     }
 
     .deck-stamp {

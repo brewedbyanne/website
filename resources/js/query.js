@@ -464,6 +464,8 @@
             if (verdict.kind === "solved") {
                 p.solvedOn = todayIso();
                 feedback("Correct!", "solved");
+                // Counted on /stats: just how many tries it took
+                if (window.wave) window.wave("daily", { game: "query", n: p.tries.length });
             } else {
                 feedback(verdict.message, verdict.kind === "shape" ? "error" : "close");
             }
@@ -485,7 +487,9 @@
 
     function onGiveUp() {
         const p = progress(current.n);
+        if (isDone(p)) return;
         p.gaveUp = true;
+        if (window.wave) window.wave("daily", { game: "query", n: 0 }); // counted on /stats as an answer shown
         store();
         drawTries();
         drawDone();

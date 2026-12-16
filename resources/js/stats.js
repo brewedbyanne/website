@@ -25,14 +25,6 @@
     };
     const REF_NAMES = { Direct: "Typed it in, a bookmark or an app" };
     const THEME_NAMES = { default: "Default", journalistic: "Journalistic", "video-game": "Video Game", "upside-down": "Upside Down", terminal: "Terminal", beer: "Beer" };
-    // [key, name, one beaten, more than one]
-    const GAMES = [
-        ["make-way", "Make Way!", "level"],
-        ["monster-maze", "Monster Maze", "maze"],
-        ["word-mine", "Word Mine", "word spelled", "words spelled"],
-        ["car-coder", "Car Coder", "level"],
-        ["story-bot", "Story Bot", "round"],
-    ];
     // When pages, themes and games went live, so something new with small numbers says so instead
     // of looking unloved. Anything older than the counting needs no date.
     const LAUNCHED = {
@@ -44,8 +36,9 @@
         "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
         // The /beer page (same as EPOCH in beer.js) and the Beer theme, which shares its key
         beer: "2026-12-15",
-        // When Guess the Pour started reporting finished flights (the deploy that added the pour event)
-        pour: "2026-12-15",
+        "bug-squash": "2026-10-14",
+        // When the daily puzzles started reporting finished rounds
+        daily: "2026-12-15",
         terminal: "2026-12-03",
     };
     const WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
@@ -116,6 +109,7 @@
         // Page views cover the last 30 days, so pages newer than that get a date
         const windowStart = data.daily[Math.max(0, data.daily.length - 30)].d;
         renderBars($("#chart-pages"), data.pages.map(([key, n]) => [named(key, PAGE_NAMES, windowStart), n]));
+        renderBooksNote(data);
         renderBars($("#chart-refs"), data.refs.map(([key, n]) => [REF_NAMES[key] || key, n]));
         renderHeat(data);
         renderThemes(data);
@@ -465,60 +459,103 @@
             fmt, `Nobody has switched themes since ${monthDay(e.since)}.`);
     }
 
+    // ---------- Games ----------
+
+    // A daily game's finished rounds by result: { "3": 2, "5": 1 } is two 3s and a 5
+    const finished = (hist) => Object.values(hist || {}).reduce((sum, n) => sum + n, 0);
+    const counted = (hist, test) => Object.entries(hist || {}).reduce((sum, [n, c]) => sum + (test(Number(n)) ? c : 0), 0);
+    const meanOf = (hist) => Object.entries(hist || {}).reduce((sum, [n, c]) => sum + n * c, 0) / finished(hist);
+    const NONE = "None yet";
+
+    // The games page's three shelves. Each game gets three numbers: [label, value]
+    function gameShelves(data) {
+        const e = data.events;
+        const opened = data.opened || {};
+        const byGame = Object.fromEntries(e.levels.map((x) => [x.game, x]));
+        const timesOpened = (key) => ["Opened", opened[key] ? fmt(opened[key]) : "Not yet"];
+        const kid = (key, name, icon, beaten, furthestLabel) => {
+            const x = byGame[key];
+            return { key, name, icon: `${icon}-icon-180.png`, stats: [timesOpened(key),
+                [beaten, x ? fmt(x.beaten) : NONE],
+                [furthestLabel, x ? fmt(x.furthest) : NONE]] };
+        };
+        const daily = e.daily || {};
+        const outOfFive = (hist) => (finished(hist) ? `${meanOf(hist).toFixed(1)} of 5` : NONE);
+        const ofAll = (hist, test) => (finished(hist) ? `${fmt(counted(hist, test))} of ${fmt(finished(hist))}` : NONE);
+        const s = e.squash;
+        const query = daily.query, ship = daily["ship-it"], dial = daily["dial-it-in"], pour = daily["guess-the-pour"];
+        const dailySince = LAUNCHED.daily > e.since ? LAUNCHED.daily : e.since;
+        return [
+            { title: "For kids", note: `Opened since ${shortDate(data.since)}, levels since ${shortDate(e.since)}`, games: [
+                kid("make-way", "Make Way!", "make-way", "Levels beaten", "Furthest level"),
+                kid("word-mine", "Word Mine", "word-mine", "Words spelled", "Most words"),
+                kid("monster-maze", "Monster Maze", "monster-maze", "Mazes beaten", "Furthest level"),
+                kid("car-coder", "Car Coder", "car-coder", "Levels beaten", "Furthest level"),
+                kid("story-bot", "Story Bot", "story-bot", "Rounds", "Furthest level"),
+            ] },
+            { title: "For everyone", note: `Since ${shortDate(e.since)}`, games: [
+                { key: "bug-squash", name: "Squash the Bugs", icon: "bug-squash-icon.svg", stats: [
+                    ["Rounds", fmt(s.rounds)],
+                    ["High score", s.rounds ? fmt(s.best) : NONE],
+                    ["Average", s.rounds ? String(s.average) : NONE]] },
+            ] },
+            { title: "For grown-ups", note: `Finished puzzles since ${shortDate(dailySince)}`, games: [
+                { key: "query", name: "Query of the Day", icon: "qotd-icon.svg", stats: [timesOpened("query"),
+                    ["Solved", ofAll(query, (n) => n > 0)],
+                    ["First try", finished(query) ? fmt(counted(query, (n) => n === 1)) : NONE]] },
+                { key: "ship-it", name: "Ship It?", icon: "ship-it-icon.svg", stats: [timesOpened("ship-it"),
+                    ["Rounds", fmt(finished(ship))],
+                    ["Average", outOfFive(ship)]] },
+                { key: "dial-it-in", name: "Dial It In", icon: "dial-it-in-icon.svg", stats: [timesOpened("dial-it-in"),
+                    ["Bags", fmt(finished(dial))],
+                    ["Dialed in", ofAll(dial, (n) => n > 0)]] },
+                { key: "beer", name: "Guess the Pour", icon: "guess-the-pour-icon.svg", stats: [
+                    ["Flights", fmt(finished(pour))],
+                    ["Average", outOfFive(pour)],
+                    ["Perfect", finished(pour) ? fmt(counted(pour, (n) => n === 5)) : NONE]] },
+            ] },
+        ];
+    }
+
     function renderGames(data) {
         const e = data.events;
         const intro = $("#games-intro");
-        const table = $("#games-table");
+        const board = $("#games-board");
         if (!e.since) {
             intro.textContent = "Levels beaten and high scores start counting now, so this fills in as people play.";
-            table.hidden = true;
-            $("#squash-tiles").hidden = true;
-            $("#pour-tiles").hidden = true;
+            board.hidden = true;
             return;
         }
-        // Levels can't be counted from before the beacon (the games never told the server), but every
-        // time a game page was opened is in the logs, so that column goes back as far as they do
         intro.replaceChildren(
-            h("b", null, `Levels only count from ${monthDay(e.since)}. `),
-            "That's when the games started reporting them, and nothing before that was recorded, so the counts start " +
-            `small. The server's logs do show every time a game was opened, back to ${monthDay(data.since)}, which says ` +
-            "more about how much they get played (mostly by my son, honestly). The furthest level comes from the " +
+            h("b", null, "Two kinds of numbers. "),
+            `Times opened comes from the server's logs, back to ${monthDay(data.since)}. Levels, scores and finished ` +
+            "puzzles come from the beacon, so each one counts from the day its game started reporting, and starts " +
+            "small. Most of the kids' games are played by my son, honestly. The furthest level comes from the " +
             "player's own save, so it can be far ahead of the levels counted.");
-        const opened = data.opened || {};
-        const headingSince = (text, iso) => [text, h("small", { class: "stats-th-note" }, `since ${shortDate(iso)}`)];
-        const byGame = Object.fromEntries(e.levels.map((x) => [x.game, x]));
-        table.replaceChildren(
-            h("thead", null, h("tr", null,
-                h("th", { scope: "col" }, "Game"),
-                h("th", { scope: "col" }, headingSince("Times opened", data.since)),
-                h("th", { scope: "col" }, headingSince("Levels beaten", e.since)),
-                h("th", { scope: "col" }, "Furthest anyone got"))),
-            h("tbody", null, GAMES.map(([key, name, one, more]) => {
-                const x = byGame[key];
-                return h("tr", null,
-                    h("th", { scope: "row" }, name, h("small", { class: "stats-th-note" }, `out ${shortDate(LAUNCHED[key])}`)),
-                    h("td", null, opened[key] ? fmt(opened[key]) : "Not yet"),
-                    h("td", null, x ? plural(x.beaten, one, more) : "None yet"),
-                    h("td", null, x ? (key === "word-mine" ? plural(x.furthest, "word") : `Level ${fmt(x.furthest)}`) : "None yet"));
-            })));
+        board.replaceChildren(...gameShelves(data).map((shelf) =>
+            h("section", { class: "st-game-shelf" },
+                h("div", { class: "st-game-shelf-head" },
+                    h("h4", null, shelf.title),
+                    h("p", { class: "st-game-shelf-note" }, shelf.note)),
+                h("ul", { class: "st-game-list" }, shelf.games.map((game) =>
+                    h("li", { class: "st-game" },
+                        h("div", { class: "st-game-name" },
+                            h("img", { src: `resources/img/${game.icon}`, alt: "", width: 40, height: 40, loading: "lazy" }),
+                            h("p", null, h("b", null, game.name),
+                                h("small", { class: "stats-th-note" }, `out ${shortDate(LAUNCHED[game.key])}`))),
+                        h("dl", { class: "st-game-stats" }, game.stats.map(([label, value]) =>
+                            h("div", { class: value === NONE || value === "Not yet" ? "is-empty" : null },
+                                h("dt", { class: "stats-tile-label" }, label),
+                                h("dd", { class: "stats-tile-value" }, value))))))))));
+    }
 
-        const since = `Since ${shortDate(e.since)}`;
-        const s = e.squash;
-        $("#squash-tiles").replaceChildren(
-            tile("Squash the Bugs rounds", fmt(s.rounds), since),
-            tile("High score", s.rounds ? fmt(s.best) : "None yet", s.rounds ? "Beat it on the Games page" : since),
-            tile("Average score", s.rounds ? String(s.average) : "None yet", null),
-            tile("Goodreads exports compared", fmt(e.books), `On the books page. ${since}`),
-        );
-
-        // Guess the Pour reports only a finished daily flight, and only from the day it started
-        const p = e.pour || { flights: 0, perfect: 0, average: 0 };
-        const pourSince = `Since ${shortDate(LAUNCHED.pour > e.since ? LAUNCHED.pour : e.since)}`;
-        $("#pour-tiles").replaceChildren(
-            tile("Guess the Pour flights", fmt(p.flights), pourSince),
-            tile("Average flight score", p.flights ? `${p.average} of 5` : "None yet", p.flights ? null : "Play on the beer page"),
-            tile("Perfect flights", p.flights ? fmt(p.perfect) : "None yet", p.flights ? "All five styles named" : null),
-        );
+    // Under the page views: how often Books vs Pages has been used
+    function renderBooksNote(data) {
+        const e = data.events;
+        if (!e.since) return;
+        $("#books-note").textContent = `Books vs Pages has compared ${plural(e.books, "Goodreads export")} ` +
+            `since ${monthDay(e.since)}, each one read right in the visitor's browser.`;
+        $("#books-note").hidden = false;
     }
 
     // ---------- The robots ----------

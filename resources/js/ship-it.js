@@ -323,6 +323,7 @@
         if (round.mode === "day" && round.picks.length === round.cards.length) {
             save.days[round.n].finishedOn = todayIso();
             save.days[round.n].score = score();
+            if (window.wave) window.wave("daily", { game: "ship-it", n: score() }); // counted on /stats (just the score)
         }
         store();
         drawDots();

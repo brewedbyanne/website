@@ -111,11 +111,6 @@
     margin-bottom: 1.75rem;
 }
 
-#squash-tiles,
-#pour-tiles {
-    margin: 1.5rem 0 0;
-}
-
 @media (min-width: 768px) {
     .stats-tiles {
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -351,6 +346,115 @@
     background: linear-gradient(to right,
             color-mix(in oklab, var(--st-accent) 18%, var(--st-surface)),
             var(--st-accent));
+}
+
+/* ---------- Games: a row per game, on the games page's three shelves ---------- */
+
+.st-game-shelf + .st-game-shelf {
+    margin-top: 2rem;
+}
+
+.st-game-shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .15rem 1rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--st-axis);
+}
+
+.st-game-shelf-head h4,
+.st-game-shelf-note {
+    margin: 0;
+}
+
+.st-game-shelf-note {
+    color: var(--st-muted);
+    font-size: .85em;
+}
+
+.st-game-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Phones: the name, then its three numbers underneath. Wider: side by side. */
+.st-game {
+    display: grid;
+    gap: .6rem 1.5rem;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--st-grid);
+}
+
+.st-game-name {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.st-game-name img {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 22%;
+}
+
+.st-game-name p {
+    margin: 0;
+    line-height: 1.3;
+}
+
+.st-game-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 1rem;
+    margin: 0;
+}
+
+/* A label that wraps pushes its number down, so the three numbers still line up */
+.st-game-stats div {
+    display: flex;
+    flex-direction: column;
+}
+
+.st-game-stats dt {
+    flex: 1;
+    line-height: 1.25;
+}
+
+.st-game-stats dd {
+    margin: .2rem 0 0;
+}
+
+/* One line each, so the three numbers sit level even in the wide terminal and pixel fonts */
+.st-game .stats-tile-value {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* "None yet" stays quiet, so the numbers stand out */
+.st-game-stats .is-empty dd {
+    color: var(--st-muted);
+    text-shadow: none;
+}
+
+@media (min-width: 768px) {
+    .st-game {
+        grid-template-columns: minmax(11rem, 2fr) minmax(0, 5fr);
+        align-items: center;
+    }
+
+    .st-game .stats-tile-value {
+        font-size: 1.35rem;
+    }
+}
+
+.st-books-note {
+    margin: .75rem 0 0;
+    font-size: .9em;
 }
 
 /* ---------- Tables ---------- */
@@ -614,6 +718,7 @@
 
     .stats-tile-label,
     .stats-figure h4,
+    .st-game-shelf-head h4,
     .stats-page summary,
     .stats-table thead,
     .st-pipeline b {
@@ -699,6 +804,14 @@
     .st-bar-value,
     .st-tip-value {
         font-weight: normal;
+    }
+
+    .st-game .stats-tile-value {
+        font-size: clamp(.7rem, 2.4vw, .95rem);
+    }
+
+    .st-game-shelf-head {
+        border-bottom-width: 3px;
     }
 }
 
