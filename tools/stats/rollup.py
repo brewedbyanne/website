@@ -388,7 +388,8 @@ def summarize(days, now):
     event_days = sorted(k for k, v in days.items() if has_events(v))
     read, picks, levels = Counter(), Counter(), Counter()
     best, squash, ugly, books = {}, {"rounds": 0, "best": 0, "total": 0}, 0, 0
-    daily = defaultdict(Counter)
+    # (not "daily": that name is the day-by-day list above, which the page charts)
+    puzzles = defaultdict(Counter)
     for key in event_days:
         e = days[key]["events"]
         add(read, e["themesRead"])
@@ -403,7 +404,7 @@ def summarize(days, now):
         books += e["books"]
         # Day files from before the daily games reported have none
         for game, hist in e.get("daily", {}).items():
-            add(daily[game], hist)
+            add(puzzles[game], hist)
 
     return {
         "generated": now.isoformat(timespec="minutes"),
@@ -430,7 +431,7 @@ def summarize(days, now):
             "squash": {"rounds": squash["rounds"], "best": squash["best"],
                        "average": round(squash["total"] / squash["rounds"], 1) if squash["rounds"] else 0},
             # Each daily game's finished rounds by result: {"3": 2, "5": 1} is two 3s and a 5
-            "daily": {game: dict(hist) for game, hist in daily.items()},
+            "daily": {game: dict(hist) for game, hist in puzzles.items()},
             "books": books,
         },
     }

@@ -31,7 +31,7 @@
         games: "2026-11-23", books: "2026-12-01", stats: "2026-12-02", query: "2026-12-02", "build-notes": "2026-12-02",
         now: "2026-12-13", guestbook: "2026-12-15",
         "make-way": "2026-10-15", "word-mine": "2026-11-23", "monster-maze": "2026-11-29", "car-coder": "2026-12-02",
-        "story-bot": "2026-12-08", "switching-yard": "2026-12-16",
+        "story-bot": "2026-12-08", "switching-yard": "2026-12-18",
         // Same as EPOCH in ship-it.js and dial-it-in.js
         "ship-it": "2026-12-15", "dial-it-in": "2026-12-15",
         // The /beer page (same as EPOCH in beer.js) and the Beer theme, which shares its key
