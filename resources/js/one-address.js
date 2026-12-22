@@ -327,7 +327,25 @@
             });
     }
 
+    // Starts the game again so it reads the merged save. Some browsers don't keep what a page stores,
+    // and then every load looks like the first one: collect, reload, collect, reload, several times
+    // a second. So this needs the "collected" mark to have stuck, and leaves a note in window.name,
+    // which lasts through a reload even when storage doesn't. Returns whether it's reloading.
+    const RELOADED = 'move.reloaded';
+
+    function startAgain() {
+        if (!get('move.collected')) {
+            return false;
+        }
+        window.name = RELOADED;
+        location.reload();
+        return true;
+    }
+
     function collectForApp() {
+        if (window.name === RELOADED) {
+            return; // just did this
+        }
         const game = GAMES[location.pathname.split('/').pop().replace(/\.html$/, '')];
         const today = new Date().toISOString().slice(0, 10);
         if (!game || get('move.collected') || today > ASK_UNTIL) {
@@ -336,7 +354,7 @@
         ask('/api/move.php')
             .then(changed => {
                 if (changed) {
-                    location.reload(); // the game read its save already; start again with the merged one
+                    startAgain(); // the game read its save already
                 } else if (changed === null && !get('move.noCode')) {
                     const save = parse(get(game[0]));
                     if (!isObject(save) || PROGRESS[game[0]](save) === 0) {
@@ -377,11 +395,11 @@
             }
             ask('/api/move.php?code=' + encodeURIComponent(code))
                 .then(changed => {
-                    if (changed) {
-                        location.reload();
+                    if (changed && startAgain()) {
                         return;
                     }
-                    say.textContent = changed === false ? 'That progress is already here!' : 'That code didn\'t match. Check it on the old app.';
+                    say.textContent = changed ? 'This app isn\'t keeping saves right now. Close it, open it again and retry.' :
+                        changed === false ? 'That progress is already here!' : 'That code didn\'t match. Check it on the old app.';
                     say.hidden = false;
                 })
                 .catch(() => {

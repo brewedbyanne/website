@@ -24,6 +24,7 @@ Who counts
     more reliably, a "visitor" that asked for a page but never loaded its stylesheet.
     Real browsers always do (the site's .htaccess makes them check every time). Bots and scrapers
     usually skip styles, even the ones that run the page's scripts.
+  - A page that keeps reloading itself counts once, not once per reload (see RELOAD_GAP).
   - A browser that clicked "Don't count my visits" on /stats sends an "ignore" event once a day.
     Its page views and events are left out of every day still in the logs.
 
@@ -80,6 +81,9 @@ DAILY_GAMES = {"query": 99, "ship-it": 5, "dial-it-in": 6, "guess-the-pour": 5}
 # Games with their own page, whose page views count as times opened
 GAME_PAGES = LEVEL_GAMES | {"query", "ship-it", "dial-it-in"}
 MAX_EVENTS_PER_VISIT = 300
+# A page that reloads itself (it's its own referrer) this soon after it last loaded isn't a new
+# view. In Dec 2026 one browser stuck in a loop added about 17,700 of them in three days.
+RELOAD_GAP = timedelta(seconds=10)
 
 BEACON = "/resources/img/wave.gif"
 ASSET = re.compile(r"^/resources/.+\.css$")  # every page has a stylesheet; script-only "browsers" are scrapers
@@ -180,6 +184,26 @@ def referrer_name(referer):
     return "Other sites"
 
 
+def is_page_view(record):
+    return record["path"] in PAGES and record["method"] == "GET" and record["status"] in (200, 304)
+
+
+def without_reloads(records):
+    """The records in time order, minus page loads that are only a page reloading itself."""
+    kept, last_load = [], {}
+    for r in sorted(records, key=lambda r: r["local"]):
+        if is_page_view(r):
+            page = PAGES[r["path"]]
+            key = (r["who"], page)
+            before, last_load[key] = last_load.get(key), r["local"]
+            source = urlsplit(r["referer"])
+            from_itself = OWN_HOST.search(source.hostname or "") and PAGES.get(source.path) == page
+            if from_itself and before and r["local"] - before <= RELOAD_GAP:
+                continue
+        kept.append(r)
+    return kept
+
+
 # ---------- One day's totals ----------
 
 def total_day(records, ignored):
@@ -196,13 +220,13 @@ def total_day(records, ignored):
     ugly = books = dropped = 0
     events_by_visitor = Counter()
 
-    for r in records:
+    for r in without_reloads(records):
         if r["who"] in ignored:
             continue
         path, status = r["path"], r["status"]
         page = PAGES.get(path)
 
-        if page and r["method"] == "GET" and status in (200, 304):
+        if is_page_view(r):
             if looks_like_bot(r) or r["who"] not in loaded_assets:
                 bot_views += 1
                 continue
@@ -218,15 +242,16 @@ def total_day(records, ignored):
         elif path == BEACON:
             if looks_like_bot(r):
                 continue
+            q = query_of(r)
+            event = q.get("e")
+            if event == "view" and q.get("theme") not in THEMES:
+                continue  # game pages have no theme: nothing to add up, so it doesn't use up the limit
             events_by_visitor[r["who"]] += 1
             if events_by_visitor[r["who"]] > MAX_EVENTS_PER_VISIT:
                 dropped += 1
                 continue
-            q = query_of(r)
-            event = q.get("e")
             if event == "view":
-                if q.get("theme") in THEMES:
-                    themes_read[q["theme"]] += 1
+                themes_read[q["theme"]] += 1
             elif event == "theme" and q.get("to") in THEMES:
                 theme_picks[q["to"]] += 1
             elif event == "ugly":
