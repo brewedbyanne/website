@@ -4,6 +4,11 @@ window.ANNE_NOW_BOOKS = {
     "reading": [],
     "finished": [
         {
+            "title": "The Witch",
+            "author": "Freida McFadden",
+            "date": "2026-12-26"
+        },
+        {
             "title": "This Inevitable Ruin",
             "series": "Dungeon Crawler Carl",
             "number": "7",
@@ -16,13 +21,6 @@ window.ANNE_NOW_BOOKS = {
             "number": "2",
             "author": "Laura Dave",
             "date": "2026-11-29"
-        },
-        {
-            "title": "The Eye of the Bedlam Bride",
-            "series": "Dungeon Crawler Carl",
-            "number": "6",
-            "author": "Matt Dinniman",
-            "date": "2026-11-28"
         }
     ]
 };
