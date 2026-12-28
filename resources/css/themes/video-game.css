@@ -903,6 +903,30 @@
             6px 0 0 0 var(--vg-ink);
     }
 
+    /* Memory Flip's Play button, in racing red */
+    .memory-flip-launch {
+        background-color: #d62839;
+        box-shadow:
+            inset -6px -6px 0 0 #8a1522,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
+    .memory-flip-launch:hover {
+        background-color: #e8475a;
+    }
+
+    .memory-flip-launch:active {
+        box-shadow:
+            inset 6px 6px 0 0 #8a1522,
+            0 -6px 0 0 var(--vg-ink),
+            0 6px 0 0 var(--vg-ink),
+            -6px 0 0 0 var(--vg-ink),
+            6px 0 0 0 var(--vg-ink);
+    }
+
     /* Square pixel icons with a hard shadow, on a band with an ink edge */
     .game-card-art {
         box-shadow: 0 4px 0 0 var(--vg-ink);

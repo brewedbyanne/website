@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Memory Flip's Home Screen icon, drawn here and saved as PNGs by render.sh (not deployed).
+     A made-up badge, not a real car company's, and the same steering wheel as the card backs. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    html, body { margin: 0; background: transparent; }
+    svg { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#f5a800"/>
+        </linearGradient>
+        <pattern id="check" width="44" height="44" patternUnits="userSpaceOnUse">
+            <rect width="44" height="44" fill="#262a35"/>
+            <rect width="22" height="22" fill="#fff"/><rect x="22" y="22" width="22" height="22" fill="#fff"/>
+        </pattern>
+        <clipPath id="card"><rect x="-110" y="-140" width="220" height="280" rx="30"/></clipPath>
+    </defs>
+    <rect width="512" height="512" fill="url(#sun)"/>
+    <!-- Face down -->
+    <g transform="translate(180 236) rotate(-11)">
+        <g clip-path="url(#card)">
+            <rect x="-110" y="-140" width="220" height="280" fill="#262a35"/>
+            <rect width="220" height="44" fill="url(#check)" transform="translate(-110 -140)"/>
+            <rect width="220" height="44" fill="url(#check)" transform="translate(-110 96)"/>
+        </g>
+        <g fill="none" stroke="#ffc72c" stroke-width="17">
+            <circle r="66"/><path d="M-60 -10L0 0L60 -10M0 0V62"/>
+        </g>
+        <circle r="19" fill="#ffc72c"/>
+        <rect x="-110" y="-140" width="220" height="280" rx="30" fill="none" stroke="#1b1d24" stroke-width="13"/>
+    </g>
+    <!-- Face up: a star with wings -->
+    <g transform="translate(334 288) rotate(9)">
+        <rect x="-110" y="-140" width="220" height="280" rx="30" fill="#fff" stroke="#1b1d24" stroke-width="13"/>
+        <g fill="#1d5fd6">
+            <path id="wing" d="M-30 -22H-94Q-90 2 -66 4Q-60 24 -38 24Q-30 40 -12 38Z"/>
+            <use href="#wing" transform="scale(-1 1)"/>
+        </g>
+        <circle r="50" fill="#d62839" stroke="#fff" stroke-width="8"/>
+        <path fill="#fff" d="M0 -34L10 -11L34 -9L16 8L22 32L0 19L-22 32L-16 8L-34 -9L-10 -11Z"/>
+    </g>
+</svg>
+</body>
+</html>

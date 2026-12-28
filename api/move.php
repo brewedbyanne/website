@@ -27,6 +27,7 @@ const MV_CODE_CHARS = 'BCDFGHJKMNPQRSTVWXZ256789';
 const MV_KEYS = [
     'makeWay.save', 'wordMine.save', 'monsterMaze.save', 'carCoder.save', 'storyBot.save',
     'switchingYard.save',
+    'memoryFlip.save',
     'qotd.save', 'shipIt.save', 'dialItIn.save', 'bugSquashBest',
     'theme', 'wave-ignore', 'guestbook.mine',
 ];

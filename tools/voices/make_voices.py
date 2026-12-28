@@ -1,10 +1,14 @@
 """
-Records everything Word Mine, Monster Maze, Car Coder, Story Bot and Switching Yard say, with Kokoro (a free, open-source voice:
+Records everything Word Mine, Monster Maze, Car Coder, Story Bot, Switching Yard and Memory Flip say, with Kokoro (a free, open-source voice:
 https://huggingface.co/hexgrad/Kokoro-82M, Apache 2.0 license), so the games play a natural
 voice instead of the iPad's robotic one.
 
     tools/voices/.venv/bin/python tools/voices/make_voices.py samples   # a few voices to choose from
     tools/voices/.venv/bin/python tools/voices/make_voices.py all       # record every game
+    tools/voices/.venv/bin/python tools/voices/make_voices.py all memory-flip       # just one
+    tools/voices/.venv/bin/python tools/voices/make_voices.py all memory-flip 1/4   # a quarter of it
+
+A lot of new lines record faster in parts, each in its own process at the same time.
 
 Each line is saved as resources/audio/<game>/<slug>-<hash>.m4a, where the hash comes from the
 exact words (see clipName in the games' code, which works it out the same way). So a changed
@@ -33,11 +37,11 @@ RATE = 24000  # Kokoro's sample rate
 # a spelling; Monster Maze and Car Coder are a little quick, which sounds excited. Story Bot
 # talks at normal speed, since its lines are longer.
 VOICE = 'af_heart'
-SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1, 'story-bot': 1.0, 'switching-yard': 1.05}
+SPEED = {'word-mine': 0.9, 'monster-maze': 1.1, 'car-coder': 1.1, 'story-bot': 1.0, 'switching-yard': 1.05, 'memory-flip': 1.0}
 
 
 def clip_name(text):
-    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js, car-coder.js, story-bot.js and switching-yard.js."""
+    """slug-hash, matching clipName() in resources/js/word-mine.js, monster-maze.js, car-coder.js, story-bot.js, switching-yard.js and memory-flip.js."""
     h = 0x811C9DC5  # 32-bit FNV-1a over the UTF-8 bytes
     for byte in text.encode('utf-8'):
         h ^= byte
@@ -50,6 +54,17 @@ def load_js(path, name):
     """Read a window.<name> = {...} data file with node."""
     code = f"global.window = {{}}; require({json.dumps(str(path))}); console.log(JSON.stringify(window.{name}))"
     return json.loads(subprocess.check_output(['node', '-e', code]))
+
+
+def memory_flip_themes():
+    folder = SITE / 'resources/memory-flip'
+    return [json.loads((folder / t['id'] / 'theme.json').read_text()) for t in json.loads((folder / 'themes.json').read_text())]
+
+
+def how_to_say():
+    """Names the voice would get wrong, spelled out in Kokoro's sounds ("say" in a Memory Flip
+    theme): {'Peugeot': 'pˈuʒO'}"""
+    return {item['name']: item['say'] for theme in memory_flip_themes() for item in theme['items'] if item.get('say')}
 
 
 def lines_for_games():
@@ -115,8 +130,17 @@ def lines_for_games():
     for tiers in yard_words.values():
         for words_list in tiers.values():
             switching_yard.update(word[0].upper() + word[1:] + '!' for word in words_list)
+    # Memory Flip: memory-flip-lines.js, plus the name of every picture and the line for every
+    # special board, in every theme
+    flip = load_js(SITE / 'resources/js/memory-flip-lines.js', 'MEMORY_FLIP_LINES')
+    memory_flip = set()
+    for value in flip.values():
+        memory_flip.update([value] if isinstance(value, str) else value)
+    for theme in memory_flip_themes():
+        memory_flip.update(item['name'] for item in theme['items'])
+        memory_flip.update(group['line'] for group in theme['sets'])
     return {'word-mine': sorted(word_mine), 'monster-maze': sorted(monster_maze), 'car-coder': sorted(car_coder),
-            'story-bot': sorted(story_bot), 'switching-yard': sorted(switching_yard)}, lone_words
+            'story-bot': sorted(story_bot), 'switching-yard': sorted(switching_yard), 'memory-flip': sorted(memory_flip)}, lone_words
 
 
 pipelines = {}
@@ -142,13 +166,14 @@ def trim(audio):
     return audio[max(0, loud[0] - keep):loud[-1] + keep]
 
 
-def speak_word(word, speed):
+def speak_word(word, speed, sounds=None):
     """A word on its own. Said cold, the voice slips a little "uh" in front of it, so it says
     "The word is, <word>." and keeps just the word, from where Kokoro says it starts. (The
     comma's little pause gave the nicest-sounding word of the lead-ins tried.)"""
     if 'a' not in pipelines:
         pipelines['a'] = KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M')
-    for result in pipelines['a'](f'The word is, {word}.', voice=VOICE, speed=speed):
+    said = f'[{word}](/{sounds}/)' if sounds else word
+    for result in pipelines['a'](f'The word is, {said}.', voice=VOICE, speed=speed):
         # (a lone capital letter comes back as one token with its period: "A.")
         found = [t for t in (result.tokens or []) if t.text.lower().rstrip('.!?') == word.lower()]
         if found and found[-1].start_ts is not None:
@@ -156,7 +181,7 @@ def speak_word(word, speed):
             fade = int(RATE * 0.012)  # a quick fade in, so the cut doesn't click
             audio[:fade] *= np.linspace(0, 1, fade)
             return audio
-    return speak(word, speed=speed)  # couldn't find where it starts: just say it
+    return speak(said, speed=speed)  # couldn't find where it starts: just say it
 
 
 def save(audio, path):
@@ -194,15 +219,21 @@ h2{{margin:.5rem 0 0}}audio{{width:100%}}</style></head>
 <body><h1>Voice samples</h1><main>{''.join(rows)}</main></body></html>""")
 
 
-def record_all():
+def record_all(only=None, part='1/1'):
     games, lone_words = lines_for_games()
+    sounds = how_to_say()
+    which, parts = map(int, part.split('/'))
     for game, lines in games.items():
+        if only and game != only:
+            continue
         folder = AUDIO / game
         done = 0
-        for line in lines:
+        for line in lines[which - 1::parts]:
             path = folder / (clip_name(line) + '.m4a')
             if not path.exists():
-                if game == 'word-mine' and line in lone_words:
+                if game == 'memory-flip' and line in sounds:
+                    save(speak_word(line, SPEED[game], sounds[line]), path)
+                elif game == 'word-mine' and line in lone_words:
                     save(speak_word(line, SPEED[game]), path)
                 elif ' ' not in line.strip():
                     # A single word ("Forward!") gets the same lead-in trick, so there's no "uh"
@@ -210,8 +241,12 @@ def record_all():
                 else:
                     save(speak(line, speed=SPEED[game]), path)
                 done += 1
-        print(f'{game}: {len(lines)} lines, {done} newly recorded')
+        print(f'{game}: {len(lines[which - 1::parts])} lines, {done} newly recorded')
 
 
 if __name__ == '__main__':
-    {'samples': samples, 'all': record_all}[sys.argv[1] if len(sys.argv) > 1 else 'samples']()
+    command = sys.argv[1] if len(sys.argv) > 1 else 'samples'
+    if command == 'all':
+        record_all(*sys.argv[2:4])
+    else:
+        samples()

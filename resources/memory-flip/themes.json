@@ -1,0 +1,12 @@
+[
+    {
+        "id": "cars",
+        "name": "Car badges",
+        "cover": [
+            "acura.webp",
+            "aston-martin.webp",
+            "audi.webp",
+            "bentley.webp"
+        ]
+    }
+]

@@ -20,6 +20,7 @@
         { title: "Car Coder", desc: "Program a toy car to the flag", href: "car-coder.html" },
         { title: "Story Bot", desc: "Help a very literal robot read", href: "story-bot.html" },
         { title: "Switching Yard", desc: "Drive a steam engine and line up the cars", href: "switching-yard.html" },
+        { title: "Memory Flip", desc: "Flip two cards and find the matching car badges", href: "memory-flip.html" },
     ];
 
     var dialog, input, list, foot, ps1;

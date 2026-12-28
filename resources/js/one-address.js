@@ -53,6 +53,7 @@
         'car-coder': ['carCoder.save', 'Car Coder'],
         'story-bot': ['storyBot.save', 'Story Bot'],
         'switching-yard': ['switchingYard.save', 'Switching Yard'],
+        'memory-flip': ['memoryFlip.save', 'Memory Flip'],
     };
     const GAME_SAVES = Object.keys(GAMES).map(slug => GAMES[slug][0]);
     // The same list is in api/move.php. Not the books page's copy of a Goodreads export: it can be
@@ -96,6 +97,7 @@
         'carCoder.save': save => count(save.solved) * 1000 + count(save.level),
         'storyBot.save': save => count(save.round),
         'switchingYard.save': save => count(save.solved) * 1000 + count(save.level),
+        'memoryFlip.save': save => count(save.solved) * 1000 + count(save.level),
     };
 
     // Anything the other save has that the one further along doesn't: rides and mazes bought,
@@ -140,6 +142,15 @@
             level: Math.max(count(best.level), count(other.level)) || 1,
             solved: Math.max(count(best.solved), count(other.solved)),
             shortest: Math.max(count(best.shortest), count(other.shortest)),
+            started: best.started === true || other.started === true,
+            name: best.name || other.name || '',
+        }),
+        // Memory Flip: the higher level. A board half done stays with the save further along, and so
+        // does the number his boards are dealt from.
+        'memoryFlip.save': (best, other) => Object.assign(best, {
+            level: Math.max(count(best.level), count(other.level)) || 1,
+            solved: Math.max(count(best.solved), count(other.solved)),
+            goals: Math.max(count(best.goals), count(other.goals)),
             started: best.started === true || other.started === true,
             name: best.name || other.name || '',
         }),

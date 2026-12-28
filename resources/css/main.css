@@ -1055,6 +1055,10 @@ html {
     background-color: #b5e39b;
 }
 
+.memory-flip-card .game-card-art {
+    background-color: #ffe08a;
+}
+
 .qotd-card .game-card-art {
     background-color: #33416a;
 }
@@ -1077,16 +1081,22 @@ html {
     opacity: .8;
 }
 
-/* The game cards: two across, or three across on a wide screen */
+/* The game cards: two, three or four across, depending on the screen */
 @media (min-width: 768px) {
     .game-cards {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
     .game-cards {
         grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1160px) {
+    .game-cards {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 

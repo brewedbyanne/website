@@ -1,0 +1,576 @@
+/*
+ * Memory Flip (memory-flip.html). Bold and flat, like a road sign, so the pictures do the talking.
+ * The colors here are only a starting point: each theme brings its own (see "colors" in its
+ * theme.json). memory-flip.js works out --cols, --card, --tall and --gap to fill the screen.
+ */
+
+:root {
+    --page: #ffc72c;
+    --shade: #f5a800;
+    --ink: #1b1d24;
+    --accent: #d62839;
+    --back: #262a35;
+    /* A question mark, for a theme that doesn't bring its own card back */
+    --back-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 100'%3E%3Cpath d='M42 38a14 14 0 1 1 21 12q-7 4-7 13' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='56' cy='78' r='6' fill='%23fff'/%3E%3C/svg%3E");
+    --paper: #fff;
+    --display: 'Bungee', 'Arial Black', sans-serif;
+    --font: 'Lexend', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background: linear-gradient(165deg, var(--page) 55%, var(--shade));
+    color: var(--ink);
+    font: 500 1rem/1.4 var(--font);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+button {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.memory-flip {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+}
+
+/* ---------- Top bar ---------- */
+
+.mf-bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem .8rem;
+    padding: .7rem 1rem .5rem;
+}
+
+.mf-title {
+    margin: 0;
+    font: 1.75rem/1 var(--display);
+    white-space: nowrap;
+}
+
+.mf-level {
+    padding: .25rem .8rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mf-buttons {
+    display: flex;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+.mf-button {
+    min-height: 2.75rem;
+    padding: .35rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mf-button:active:not(:disabled) {
+    transform: scale(.95);
+}
+
+.mf-button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 4px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- The board ---------- */
+
+.mf-main {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+    padding: .4rem 1rem;
+}
+
+.mf-board {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+    width: calc(var(--cols) * var(--card) + (var(--cols) - 1) * var(--gap));
+}
+
+.mf-card {
+    width: var(--card);
+    height: var(--tall);
+    padding: 0;
+    border: 0;
+    border-radius: 9%;
+    background: none;
+    perspective: 700px;
+    animation: mf-deal .3s var(--wait) backwards ease-out;
+}
+
+.mf-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    transform-style: preserve-3d;
+    transition: transform .32s ease-in-out;
+}
+
+.mf-card--up .mf-inner {
+    transform: rotateY(180deg);
+}
+
+.mf-back,
+.mf-face {
+    position: absolute;
+    inset: 0;
+    border: clamp(2px, calc(var(--card) * .022), 4px) solid var(--ink);
+    border-radius: inherit;
+    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.mf-back {
+    background: var(--back) var(--back-picture) center / cover no-repeat;
+}
+
+.mf-face {
+    display: grid;
+    grid-template: 100% / 100%; /* so a tall picture shrinks to fit */
+    place-items: center;
+    background: var(--paper);
+    transform: rotateY(180deg);
+}
+
+.mf-face img {
+    width: 84%;
+    height: 80%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* A found pair stays up, a little smaller, so what's left stands out */
+.mf-card--found .mf-inner {
+    transform: rotateY(180deg) scale(.9);
+}
+
+.mf-card--found .mf-face {
+    border-color: #1f9d55;
+}
+
+.mf-card--cheer {
+    animation: mf-cheer .6s .15s ease-out;
+}
+
+/* ---------- Under the board ---------- */
+
+.mf-foot {
+    display: flex;
+    align-items: center;
+    gap: .5rem 1rem;
+    min-height: 4.2rem;
+    padding: .3rem 1rem .8rem;
+}
+
+.mf-score {
+    display: flex;
+    gap: .5rem;
+}
+
+.mf-turns,
+.mf-player {
+    padding: .35rem .9rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper);
+    white-space: nowrap;
+}
+
+.mf-turns b,
+.mf-player b {
+    font: 1.3rem/1 var(--display);
+}
+
+.mf-player {
+    opacity: .55;
+}
+
+.mf-player--on {
+    color: #fff;
+    opacity: 1;
+}
+
+.mf-player--1.mf-player--on {
+    background: #1d5fd6;
+}
+
+.mf-player--2.mf-player--on {
+    background: #c42135;
+}
+
+.mf-message {
+    flex: 1;
+    margin: 0;
+    font-size: 1.15rem;
+    text-align: right;
+}
+
+.mf-message b {
+    font: 1.45rem/1.15 var(--display);
+}
+
+.mf-message span {
+    margin-left: .4rem;
+    white-space: nowrap;
+}
+
+/* ---------- Panels ---------- */
+
+.mf-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(20, 22, 30, .62);
+}
+
+.mf-panel {
+    width: min(660px, 100%);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.4rem;
+    overflow-y: auto;
+    border: 5px solid var(--ink);
+    border-radius: 24px;
+    background: var(--paper);
+    text-align: center;
+    animation: mf-pop .25s ease-out;
+}
+
+.mf-panel-title {
+    margin: .2rem 0 .4rem;
+    color: var(--accent);
+    font: 2rem/1.1 var(--display);
+}
+
+.mf-big {
+    margin: .4rem auto 1rem;
+    max-width: 32rem;
+    font-size: 1.2rem;
+}
+
+.mf-note {
+    margin: .4rem 0;
+}
+
+.mf-credit {
+    margin: 1rem 0 0;
+    font-size: .85rem;
+}
+
+.mf-go {
+    border-color: var(--ink);
+    background: var(--accent);
+    color: #fff;
+    font: 1.25rem var(--display);
+}
+
+.mf-choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+}
+
+.mf-samples {
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+    margin-bottom: .8rem;
+}
+
+.mf-samples > span {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    width: 5.6rem;
+    height: 5rem;
+    border: 3px solid var(--ink);
+    border-radius: 9px;
+    background: var(--paper);
+}
+
+.mf-samples img {
+    width: 82%;
+    height: 78%;
+    object-fit: contain;
+}
+
+.mf-name {
+    display: grid;
+    justify-items: center;
+    gap: .3rem;
+    margin-bottom: 1rem;
+}
+
+.mf-name input {
+    width: min(280px, 100%);
+    padding: .45rem .7rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    color: var(--ink);
+    font: 700 1.25rem var(--font);
+    text-align: center;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Everything that was on the board, to read and tap */
+.mf-found {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr));
+    gap: .5rem;
+    margin: 1.2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mf-found button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: .5rem .3rem;
+    border: 0;
+    border-radius: 12px;
+    background: #f3f3f0;
+    line-height: 1.25;
+}
+
+.mf-found img {
+    width: 88%;
+    height: 3.6rem;
+    margin-bottom: .35rem;
+    object-fit: contain;
+    mix-blend-mode: multiply; /* some logos come on a white box */
+}
+
+.mf-found small {
+    font-size: .8rem;
+}
+
+.mf-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: .7rem;
+    margin: .8rem 0 1rem;
+}
+
+.mf-theme {
+    padding: .8rem .5rem;
+    border: 4px solid #d9d9d4;
+    border-radius: 16px;
+    background: var(--paper);
+    font-size: 1.15rem;
+}
+
+.mf-theme--on {
+    border-color: var(--accent);
+}
+
+.mf-theme .mf-samples {
+    gap: .25rem;
+    margin-bottom: .4rem;
+}
+
+.mf-theme .mf-samples > span {
+    width: 3.4rem;
+    height: 3rem;
+    border-width: 2px;
+}
+
+.mf-level-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: .8rem 0;
+}
+
+.mf-level-pick b {
+    min-width: 7rem;
+    font: 1.25rem var(--display);
+}
+
+/* ---------- Confetti and movement ---------- */
+
+.mf-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mf-confetti i {
+    position: absolute;
+    top: -20px;
+    width: 11px;
+    height: 15px;
+    border-radius: 2px;
+    animation: mf-fall linear forwards;
+}
+
+@keyframes mf-deal {
+    from { transform: translateY(24px) scale(.8); opacity: 0; }
+}
+
+@keyframes mf-cheer {
+    40% { transform: scale(1.13); }
+}
+
+@keyframes mf-pop {
+    from { transform: scale(.9); opacity: 0; }
+}
+
+@keyframes mf-fall {
+    to { transform: translate(var(--drift), 112vh) rotate(var(--spin)); }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 760px) {
+    .mf-bar {
+        flex-wrap: wrap;
+        padding: .5rem .6rem .3rem;
+    }
+
+    .mf-title {
+        font-size: 1.3rem;
+    }
+
+    .mf-buttons {
+        width: 100%;
+        margin: 0;
+    }
+
+    .mf-button {
+        min-height: 2.6rem;
+        padding: .3rem .7rem;
+    }
+
+    .mf-main {
+        padding: .3rem .6rem;
+    }
+
+    .mf-foot {
+        flex-direction: column;
+        justify-content: center;
+        min-height: 6.6rem;
+        padding: .2rem .6rem .6rem;
+    }
+
+    .mf-message {
+        flex: none;
+        text-align: center;
+    }
+
+    .mf-message b {
+        font-size: 1.2rem;
+    }
+
+    .mf-samples > span {
+        width: 4rem;
+        height: 3.6rem;
+    }
+}
+
+/* A phone on its side: everything but the board gets small */
+@media (max-height: 480px) and (orientation: landscape) {
+    .mf-bar {
+        flex-wrap: nowrap;
+        padding: .3rem .8rem .1rem;
+    }
+
+    .mf-title {
+        font-size: 1.1rem;
+    }
+
+    .mf-buttons {
+        width: auto;
+        margin-left: auto;
+    }
+
+    .mf-button {
+        min-height: 2.2rem;
+        padding: .1rem .7rem;
+    }
+
+    .mf-foot {
+        flex-direction: row;
+        min-height: 2.6rem;
+        padding: .1rem .8rem .3rem;
+    }
+
+    .mf-message {
+        flex: 1;
+        font-size: 1rem;
+        text-align: right;
+    }
+
+    .mf-turns,
+    .mf-player {
+        padding: .1rem .6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: .01ms !important;
+    }
+}

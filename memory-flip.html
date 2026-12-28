@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <!-- First, before the game reads its save: one address for every game's save (see the script) -->
+    <script src="resources/js/one-address.js"></script>
+    <!-- Counts visits and levels beaten for the /stats page (no cookies; see the script) -->
+    <script src="resources/js/wave.js" defer></script>
+    <!-- Sized like an app: no pinch-zoom or double-tap zoom getting in the way of little fingers -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+    <!-- "Add to Home Screen" on an iPad opens this full screen, like an app -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Memory Flip">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#ffc72c">
+    <link rel="manifest" href="memory-flip.webmanifest">
+    <link rel="apple-touch-icon" href="resources/img/memory-flip-icon-180.png">
+    <link rel="icon" type="image/png" href="resources/img/memory-flip-icon-180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="resources/css/memory-flip.css">
+
+    <title>Memory Flip</title>
+</head>
+
+<body>
+    <!-- Everything inside is built by resources/js/memory-flip.js -->
+    <div id="memory-flip" class="memory-flip">
+        <noscript>Memory Flip needs JavaScript to play.</noscript>
+    </div>
+
+    <script src="resources/js/game-audio.js"></script>
+    <script src="resources/js/memory-flip-engine.js"></script>
+    <script src="resources/js/memory-flip-lines.js"></script>
+    <script src="resources/js/memory-flip.js"></script>
+</body>
+
+</html>
