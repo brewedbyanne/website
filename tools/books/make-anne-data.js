@@ -37,14 +37,16 @@ const books = BookStats.readExport(fs.readFileSync(csvPath, "utf8"));
 // { "<Book Id>": { "title": "...", "dateRead": "2026-01-24" } }. A book read more than once can
 // come out with a blank Date Read when one of its reading sessions has no finish date, even
 // though the Reading Challenge counts the session that has one. Only fills blanks.
+// When only the year is known, use just that ("2026"): the book counts toward the year but
+// stays off the /now page's finished list, which shows the day.
 const dateFixesPath = path.join(__dirname, "date-fixes.json");
 if (fs.existsSync(dateFixesPath)) {
     const dateFixes = JSON.parse(fs.readFileSync(dateFixesPath, "utf8"));
     for (const book of books) {
         const fix = dateFixes[book.id];
-        const m = fix && /^(\d{4})-\d{2}-\d{2}$/.exec(fix.dateRead || "");
+        const m = fix && /^(\d{4})(-\d{2}-\d{2})?$/.exec(fix.dateRead || "");
         if (m && !book.dateRead) {
-            book.dateRead = fix.dateRead;
+            if (m[2]) book.dateRead = fix.dateRead;
             book.yearRead = +m[1];
         }
     }
